@@ -230,7 +230,7 @@ Module Draw writes them all, with default values, into every hall plan's layout 
 
 Steps 5–7 are done in the apps (2026-11-28):
 
-- Step 5: the planner (app 1.8.0), Module Draw (0.12.0) and the Registry (1.20.0) use 5.0.0. Dispatch follows (decision 7 of section 6).
+- Step 5: the planner (app 1.8.0), Module Draw (0.12.0), the Registry (1.20.0) and Dispatch (4.0.0) use 5.0.0 (decision 7 of section 6).
 - Step 6: Module Draw has auto-draw and `SpatialIndex` back, and `ModuleView` has a measures layer (`ModuleLayers.Measures`). Its `EndProfileSheetView` draws an end profile with its measures, for the Registry too. Not done: auto-draw from a module's data downloaded from the Registry.
 - Step 7: on upload the Registry sets a module's rail systems, measures, through tracks and features from `ModuleRegistryData`, and the shared texts and values where the module has none. On download it writes what it owns or shares into the drawing. The gauges are read from the drawing and are no longer entered. The module pages show the drawing with measures. Not done: the `HasNormalGauge`/`HasNarrowGauge` columns are dropped in the Registry's next release. The standard and the prefix/number are not copied until the apps agree on them (`CrossAppReview.md` 3).
 
