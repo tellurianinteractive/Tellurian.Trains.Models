@@ -1,5 +1,5 @@
 using System.Text;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Importers.Services;
 

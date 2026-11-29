@@ -2,7 +2,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Importers.Services.Tests;
 

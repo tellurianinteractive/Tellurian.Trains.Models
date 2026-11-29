@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Schedules.Planning.Components.Services;
 
 namespace Tellurian.Trains.Schedules.Planning.Components.Tests;

@@ -1,6 +1,6 @@
 using System.Data.Odbc;
 using System.Diagnostics;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Importers.Xpln.Tests;
 

@@ -23,17 +23,7 @@
 		</None>
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\Model\Model.csproj" />
+	  <ProjectReference Include="..\Timetables\Timetables.csproj" />
 	  <ProjectReference Include="..\Model.Drawings\Model.Drawings.csproj" />
 	</ItemGroup>
-	<ItemGroup>
-	  <None Update="CSV\TrainCategories.csv">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </None>
-	  <None Update="JSON\OperatingCompanies.json">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </None>
-	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="CSV\" />
-	</ItemGroup></Project>
+</Project>

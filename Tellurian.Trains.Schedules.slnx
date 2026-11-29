@@ -15,8 +15,6 @@
   </Folder>
   <Project Path="Exporters.Drawing.Tests/Exporters.Drawing.Tests.csproj" />
   <Project Path="Exporters.Drawing/Exporters.Drawing.csproj" />
-  <Project Path="Exporters.Services.Tests/Exporters.Services.Tests.csproj" />
-  <Project Path="Exporters.Services/Exporters.Services.csproj" />
   <Project Path="Importers.Access.Tests/Importers.Access.Tests.csproj" />
   <Project Path="Importers.Access/Importers.Access.csproj" />
   <Project Path="Importers.Drawing.Tests/Importers.Drawing.Tests.csproj" />
@@ -33,8 +31,8 @@
   <Project Path="Layouts/Layouts.csproj" />
   <Project Path="Model.Databases.Tests/Model.Databases.Tests.csproj" />
   <Project Path="Model.Databases/Model.Databases.csproj" />
-  <Project Path="Model.Tests/Model.Tests.csproj" />
-  <Project Path="Model/Model.csproj" />
+  <Project Path="Timetables.Tests/Timetables.Tests.csproj" />
+  <Project Path="Timetables/Timetables.csproj" />
   <Project Path="Planning.App.Tests/Planning.App.Tests.csproj" />
   <Project Path="Planning.App.Translations/Planning.App.Translations.csproj" />
   <Project Path="Planning.App/Planning.App.csproj" />

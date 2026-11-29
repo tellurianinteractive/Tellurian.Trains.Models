@@ -16,8 +16,7 @@
     <PackageReference Include="Tellurian.Utilities" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Model\Model.csproj" />
-    <ProjectReference Include="..\Importers.Services\Importers.Services.csproj" />
+    <ProjectReference Include="..\Timetables\Timetables.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Resources\Strings.Designer.cs">

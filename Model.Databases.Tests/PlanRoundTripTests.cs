@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Tellurian.Trains.Schedules.Model.PlanFiles;
-using Tellurian.Trains.Schedules.Model.Tests;
+using Tellurian.Trains.Models.Timetables.Json;
+using Tellurian.Trains.Models.Timetables.Tests;
 
 namespace Tellurian.Trains.Schedules.Model.Databases.Tests;
 

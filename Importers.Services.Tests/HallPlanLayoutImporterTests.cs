@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Importers.Services.Tests;
 

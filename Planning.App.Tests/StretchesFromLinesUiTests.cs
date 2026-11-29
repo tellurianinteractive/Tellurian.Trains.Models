@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.Playwright;
-using Tellurian.Trains.Schedules.Model.Layouts;
+using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Schedules.Model.Drawings;
 using static Microsoft.Playwright.Assertions;
 

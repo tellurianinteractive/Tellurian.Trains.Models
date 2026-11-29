@@ -16,14 +16,14 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Model.Databases\Model.Databases.csproj" />
-    <ProjectReference Include="..\Model\Model.csproj" />
+    <ProjectReference Include="..\Timetables\Timetables.csproj" />
     <ProjectReference Include="..\Importers.Services\Importers.Services.csproj" />
     <ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Test data\**\*.ods" CopyToOutputDirectory="Always" />
-    <Content Include="..\Model.Tests\TestData\Plan.Varnamo-Moduldagar.json" Link="Test data\Plan.Varnamo-Moduldagar.json" CopyToOutputDirectory="PreserveNewest" />
-    <Compile Include="..\Model.Tests\PlanFingerprint.cs" Link="PlanFingerprint.cs" />
+    <Content Include="..\Timetables.Tests\TestData\Plan.Varnamo-Moduldagar.json" Link="Test data\Plan.Varnamo-Moduldagar.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\Timetables.Tests\PlanFingerprint.cs" Link="PlanFingerprint.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Update="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />

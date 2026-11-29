@@ -2,11 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Playwright;
-using Tellurian.Trains.Schedules.Model;
-using Tellurian.Trains.Schedules.Model.Layouts;
-using Tellurian.Trains.Schedules.Model.PlanFiles;
-using Tellurian.Trains.Schedules.Model.Schedules;
-using Tellurian.Trains.Schedules.Model.Timetables;
+using Tellurian.Trains.Models.Timetables;
+using Tellurian.Trains.Models.Timetables.Json;
 using static Microsoft.Playwright.Assertions;
 
 namespace Tellurian.Trains.Schedules.Planning.App.Tests;

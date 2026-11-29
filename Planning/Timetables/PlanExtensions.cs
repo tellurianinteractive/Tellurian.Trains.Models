@@ -1,4 +1,4 @@
-using Tellurian.Trains.Schedules.Model.Settings;
+using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Schedules.Planning.Layouts;
 
 namespace Tellurian.Trains.Schedules.Planning.Timetables;
@@ -186,7 +186,7 @@ public static class PlanExtensions
     {
         /// <summary>
         /// Gets whether the plan's operating window wraps around midnight, driven solely by
-        /// <see cref="Model.Settings.GeneralSettings.RunsOverMidnight"/>. When set, a train may start before
+        /// <see cref="GeneralSettings.RunsOverMidnight"/>. When set, a train may start before
         /// midnight and continue past it; otherwise every train must fit entirely within the window
         /// (see <c>FitsWithinOperatingWindow</c>). A plain 00:00–23:59 window without the flag does not wrap,
         /// so a train spilling into the next day is rejected.
@@ -197,10 +197,10 @@ public static class PlanExtensions
         /// Gets whether <paramref name="train"/> fits within the plan's operating window: its whole span, from the
         /// first call arrival (<see cref="Train.DriverStartTime"/>) to the last call departure
         /// (<see cref="Train.DriverEndTime"/>), must lie within
-        /// <see cref="Model.Settings.GeneralSettings.StartTime"/>–<see cref="Model.Settings.GeneralSettings.EndTime"/>.
+        /// <see cref="GeneralSettings.StartTime"/>–<see cref="GeneralSettings.EndTime"/>.
         /// When the window wraps midnight (see <c>IsWrappingMidnight</c>) the train's end may spill past
         /// midnight, so only the start is required to stay within the day. When
-        /// <see cref="Model.Settings.GeneralSettings.AllowPlanTimeExtend"/> is set, the train always fits: the
+        /// <see cref="GeneralSettings.AllowPlanTimeExtend"/> is set, the train always fits: the
         /// window's start and/or end are widened to cover it as a side effect. A train with no calls never fits.
         /// </summary>
         /// <param name="train">The train to test. Cannot be null.</param>
@@ -215,7 +215,7 @@ public static class PlanExtensions
         /// Gets whether <paramref name="train"/> would still fit the plan's operating window after being shifted by
         /// <paramref name="minutes"/> (see <c>FitsWithinOperatingWindow</c>). Used to validate a move or clone
         /// before it happens, without mutating the train — though when
-        /// <see cref="Model.Settings.GeneralSettings.AllowPlanTimeExtend"/> is set, the operating window itself
+        /// <see cref="GeneralSettings.AllowPlanTimeExtend"/> is set, the operating window itself
         /// is widened as a side effect and the shift always fits.
         /// </summary>
         /// <param name="train">The train to test. Cannot be null.</param>
@@ -248,7 +248,7 @@ public static class PlanExtensions
         /// <summary>
         /// Gets whether a clone of <paramref name="train"/> made with <c>Clone</c> would fit the plan's operating
         /// window (see <c>FitsWithinOperatingWindow</c>). Used to validate a clone before it happens, without
-        /// mutating anything — though when <see cref="Model.Settings.GeneralSettings.AllowPlanTimeExtend"/> is set,
+        /// mutating anything — though when <see cref="GeneralSettings.AllowPlanTimeExtend"/> is set,
         /// the operating window itself is widened as a side effect and the clone always fits.
         /// </summary>
         /// <param name="train">The train to be cloned. Cannot be null.</param>
@@ -310,7 +310,7 @@ public static class PlanExtensions
         /// </summary>
         /// <remarks>
         /// Run times come from <see cref="TrainExtensions.ScheduledLegMinutes"/> using the layout's
-        /// <see cref="Model.Settings.TimeAndSpeedSettings"/> and the train's effective speed: the train's
+        /// <see cref="TimeAndSpeedSettings"/> and the train's effective speed: the train's
         /// <paramref name="maxSpeed"/> is capped per stretch by the stretch's own maximum speed (see
         /// <see cref="TrainExtensions.EffectiveScaleSpeed"/>). When <paramref name="maxSpeed"/> is <c>null</c>
         /// the train's <see cref="Train.MaxSpeed"/> stays unset and the speed falls back to the category's
@@ -1005,7 +1005,7 @@ public static class PlanExtensions
             ArgumentNullException.ThrowIfNull(call);
             var previous = train.CallsInRunOrder.LastOrDefault();
             train.AddLast(call);
-            Model.Validations.StopRules.ApplyStopRules(plan);
+            Tellurian.Trains.Models.Timetables.StopRules.ApplyStopRules(plan);
             if (previous is null || plan.StretchBetween(previous.OperationLocation, call.OperationLocation) is not { } stretch) return call;
 
             var settings = plan.Timetable.Settings.TimeAndSpeed;
@@ -1034,7 +1034,7 @@ public static class PlanExtensions
             ArgumentNullException.ThrowIfNull(call);
             var next = train.CallsInRunOrder.FirstOrDefault();
             train.AddFirst(call);
-            Model.Validations.StopRules.ApplyStopRules(plan);
+            Tellurian.Trains.Models.Timetables.StopRules.ApplyStopRules(plan);
             if (next is null || plan.StretchBetween(call.OperationLocation, next.OperationLocation) is not { } stretch) return call;
 
             var settings = plan.Timetable.Settings.TimeAndSpeed;
@@ -1063,7 +1063,7 @@ public static class PlanExtensions
         /// has just become a stop (its times were equal) is given the standard dwell from
         /// <see cref="DwellMinutes"/>. Where the travel direction reverses that dwell allows for the loco
         /// runaround, unless the train is worked by a trainset or a reversible train (see
-        /// <see cref="Model.Schedules.PlanExtensions.NeedsLocoRunaround"/>) — and there the dwell is
+        /// <see cref="Tellurian.Trains.Models.Timetables.PlanExtensions.NeedsLocoRunaround"/>) — and there the dwell is
         /// recomputed rather than preserved, so long as it is no longer than the runaround allowance itself,
         /// so a train given such traction stops there no longer than anywhere else. A call
         /// that is now a pass-through gets equal arrival and departure times (no dwell). The change is

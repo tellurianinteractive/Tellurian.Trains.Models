@@ -1,10 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
-using Tellurian.Trains.Schedules.Model;
-using Tellurian.Trains.Schedules.Model.Layouts;
-using Tellurian.Trains.Schedules.Model.Schedules;
-using Tellurian.Trains.Schedules.Model.Timetables;
+using Tellurian.Trains.Models.Timetables;
 using static Microsoft.Playwright.Assertions;
 
 namespace Tellurian.Trains.Schedules.Planning.App.Tests;
@@ -174,7 +171,7 @@ public sealed class VehicleContributorsReportUiTests : PlaywrightTestBase
         plan.AddContributor(goods, bert, null);
         plan.CreateVehicle(ScheduledObjectType.Wagonset, "B", LocomotiveCount + 2, null).NumberOfUnits = 3;
 
-        return Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Write(plan);
+        return Tellurian.Trains.Models.Timetables.Json.PlanFile.Write(plan);
     }
 
     private static ScheduledObject Assigned(Plan plan, ScheduledObjectType type, string @class, int number, Train train)

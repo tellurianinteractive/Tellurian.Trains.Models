@@ -1,4 +1,4 @@
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Schedules.Planning.Layouts;
 
 namespace Tellurian.Trains.Schedules.Planning.Tests;

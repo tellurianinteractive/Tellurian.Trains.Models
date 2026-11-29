@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using System.Data.Odbc;
 using Tellurian.Trains.Schedules.Importers.Access.Extensions;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Importers.Access;
 

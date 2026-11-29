@@ -1,5 +1,5 @@
 using System.Globalization;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Schedules.Planning.App.Translations;
 
 namespace Tellurian.Trains.Schedules.Planning.Components;

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Schedules.Importers.Xpln;
 using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
 
@@ -294,7 +294,7 @@ public class ScheduleDbContextIntegrationTests
 
         schedule.Timetable.Settings.GraphicTimetable.KilometerSpacing = 99;
 
-        var restored = Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Read(Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Write(schedule));
+        var restored = Tellurian.Trains.Models.Timetables.Json.PlanFile.Read(Tellurian.Trains.Models.Timetables.Json.PlanFile.Write(schedule));
 
         Assert.IsNotNull(restored);
         Assert.AreEqual(99, restored.Timetable.Settings.GraphicTimetable.KilometerSpacing);
@@ -317,7 +317,7 @@ public class ScheduleDbContextIntegrationTests
         Assert.IsNotNull(noteBefore, "Expected at least one non-empty note in the imported plan.");
         var expected = noteBefore.ToText;
 
-        var restored = Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Read(Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Write(schedule));
+        var restored = Tellurian.Trains.Models.Timetables.Json.PlanFile.Read(Tellurian.Trains.Models.Timetables.Json.PlanFile.Write(schedule));
 
         var matching = restored!.Timetable.Trains
             .SelectMany(t => t.Calls).SelectMany(c => c.Notes)

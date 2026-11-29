@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
-using Tellurian.Trains.Schedules.Model;
-using Tellurian.Trains.Schedules.Model.PlanFiles;
+using Tellurian.Trains.Models.Timetables;
+using Tellurian.Trains.Models.Timetables.Json;
 
 namespace Tellurian.Trains.Schedules.Planning.Components.Services;
 

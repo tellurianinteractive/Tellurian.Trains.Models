@@ -14,9 +14,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Model\Model.csproj" />
+		<ProjectReference Include="..\Timetables\Timetables.csproj" />
 		<ProjectReference Include="..\Importers.Services\Importers.Services.csproj" />
-		<ProjectReference Include="..\Exporters.Services\Exporters.Services.csproj" />
 		<ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
 	</ItemGroup>
 

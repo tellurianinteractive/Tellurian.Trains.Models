@@ -4,7 +4,7 @@
     <RootNamespace>Tellurian.Trains.Schedules.Model.Drawings</RootNamespace>
     <PackageId>$(AssemblyName)</PackageId>
     <Title>$(AssemblyName)</Title>
-    <Description>The drawn model railway layout: modules with their drawings, end profiles, standards, catalogues, halls and hall plans, and the drawing file formats. What Module Draw makes and the Module Registry shows. A hall plan gives the operating layout (Tellurian.Trains.Schedules.Model.Layouts) with its track stretches worked out from the lines.</Description>
+    <Description>The drawn model railway layout: modules with their drawings, end profiles, standards, catalogues, halls and hall plans, and the drawing file formats. What Module Draw makes and the Module Registry shows. A hall plan gives the operating layout (Tellurian.Trains.Models.Layouts) with its track stretches worked out from the lines.</Description>
     <PackageTags>model-trains layouts modules drawings FREMO</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>

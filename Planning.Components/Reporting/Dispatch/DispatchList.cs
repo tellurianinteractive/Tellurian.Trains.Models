@@ -1,4 +1,4 @@
-using Tellurian.Trains.Schedules.Model.Dispatching;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Planning.Components.Reporting.Dispatch;
 

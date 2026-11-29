@@ -1,0 +1,37 @@
+<Project Sdk="MSTest.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Tellurian.Trains.Models.$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>$(AssemblyName)</RootNamespace>
+  </PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Tellurian.Utilities" Version="3.0.0" />
+	</ItemGroup>
+  <ItemGroup>
+    <Compile Remove="TestRepository.cs" />
+    <Compile Remove="TimetableTests.cs" />
+    <Compile Remove="TrackLayoutTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Timetables\Timetables.csproj" />
+    <ProjectReference Include="..\Model.Drawings\Model.Drawings.csproj" />
+    <ProjectReference Include="..\Importers.Services\Importers.Services.csproj" />
+    <ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- A plan document written by an earlier version, kept so that reading it stays a tested promise. -->
+    <Content Include="TestData\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Test data\**\*.ods" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="Microsoft.Testing.Extensions.TrxReport" Version="2.5.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="MSTest.TestAdapter" Version="4.5.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="MSTest.TestFramework" Version="4.5.2" />
+  </ItemGroup>
+</Project>

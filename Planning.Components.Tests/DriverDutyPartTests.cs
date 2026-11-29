@@ -111,7 +111,7 @@ public class DriverDutyPartTests
     {
         // The report reads the plan restored from browser storage, not the one just built in memory.
         var fixture = CreateFixture();
-        var restored = Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Read(Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Write(fixture.Plan));
+        var restored = Tellurian.Trains.Models.Timetables.Json.PlanFile.Read(Tellurian.Trains.Models.Timetables.Json.PlanFile.Write(fixture.Plan));
 
         var duty = restored.DriverDuties.Single();
         var part = new DriverDutyPart

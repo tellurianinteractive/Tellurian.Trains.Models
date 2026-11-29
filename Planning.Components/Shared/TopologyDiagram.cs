@@ -155,7 +155,7 @@ public sealed record TopologyDiagram(
     /// longest timetable stretch runs left to right along the top row, and everything else hangs from what
     /// is already placed — a branch reaching on past a location it leaves, a second route between two of
     /// them spread across the gap — each on the nearest row where it runs into nothing already drawn. A
-    /// location the planner has moved (see <see cref="Model.Layouts.TopologyPosition"/>) goes where they
+    /// location the planner has moved (see <see cref="TopologyPosition"/>) goes where they
     /// put it, which is the answer for the triangles, balloon loops and other cycles that no rule reading
     /// the track alone gets right. A timetable stretch shows only as the colour its track is drawn in: it
     /// is not numbered, the diagram being a picture of the railway rather than of the timetable.

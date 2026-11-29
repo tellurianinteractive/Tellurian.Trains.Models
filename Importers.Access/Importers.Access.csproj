@@ -35,5 +35,5 @@
 	  </None>
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\Model\Model.csproj" />
+	  <ProjectReference Include="..\Timetables\Timetables.csproj" />
 	</ItemGroup></Project>

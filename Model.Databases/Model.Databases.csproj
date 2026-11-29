@@ -6,7 +6,7 @@
     <PackageReleaseNotes>
     </PackageReleaseNotes>
     <Title>$(AssemblyName)</Title>
-    <Description>Entity Framework Core support for Tellurian.Trains.Schedules.Model.</Description>
+    <Description>Entity Framework Core support for Tellurian.Trains.Models.Timetables.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
@@ -18,7 +18,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Model\Model.csproj" />
+    <ProjectReference Include="..\Timetables\Timetables.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md">

@@ -1,4 +1,4 @@
-using Tellurian.Trains.Schedules.Model.Settings;
+using Tellurian.Trains.Models.Timetables;
 
 namespace Tellurian.Trains.Schedules.Planning.Components.Scheduling;
 

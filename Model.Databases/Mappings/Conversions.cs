@@ -7,12 +7,12 @@ namespace Tellurian.Trains.Schedules.Model.Databases.Mappings;
 internal static class Conversions
 {
     /// <summary>
-    /// A <see cref="Timetables.Time"/> is a value object wrapping a <see cref="TimeSpan"/>, kept as its ticks. EF Core applies
+    /// A <see cref="Tellurian.Trains.Models.Timetables.Time"/> is a value object wrapping a <see cref="TimeSpan"/>, kept as its ticks. EF Core applies
     /// it to <c>Time?</c> too, such as the overridden times of a driver duty.
     /// </summary>
     public static readonly ValueConverter<Time, long> Time = new(
         v => v.Value.Ticks,
-        v => Timetables.Time.FromTimeSpan(TimeSpan.FromTicks(v)));
+        v => Tellurian.Trains.Models.Timetables.Time.FromTimeSpan(TimeSpan.FromTicks(v)));
 
     /// <summary>The sessions a train, assignment or duty runs on, kept as their bit pattern.</summary>
     public static readonly ValueConverter<Sessions, int> Sessions = new(

@@ -4,7 +4,7 @@ using System.Data.Odbc;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Tellurian.Trains.Schedules.Importers.Access.Extensions;
-using Tellurian.Trains.Schedules.Model;
+using Tellurian.Trains.Models.Timetables;
 
 [assembly: InternalsVisibleTo("Tellurian.Trains.Schedules.Importers.Access.Tests")]
 

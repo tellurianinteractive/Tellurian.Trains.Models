@@ -1,8 +1,6 @@
 using System.Text.Json;
 using Microsoft.Playwright;
-using Tellurian.Trains.Schedules.Model;
-using Tellurian.Trains.Schedules.Model.Layouts;
-using Tellurian.Trains.Schedules.Model.Schedules;
+using Tellurian.Trains.Models.Timetables;
 using static Microsoft.Playwright.Assertions;
 
 namespace Tellurian.Trains.Schedules.Planning.App.Tests;
@@ -129,6 +127,6 @@ public sealed class OperationLocationsReportUiTests : PlaywrightTestBase
         layout.Add(new TrackStretch(1, bro, munkerod, 10));
         layout.Add(new TrackStretch(2, munkerod, rubjerg, 10));
 
-        return Tellurian.Trains.Schedules.Model.PlanFiles.PlanFile.Write(plan);
+        return Tellurian.Trains.Models.Timetables.Json.PlanFile.Write(plan);
     }
 }
