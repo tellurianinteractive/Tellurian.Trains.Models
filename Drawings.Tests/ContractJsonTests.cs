@@ -155,7 +155,7 @@ public class ContractJsonTests
         Assert.AreSame(read.OperationLocation.Tracks, read.Tracks, "the module's tracks are its location's");
     }
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
     public void TracksWrittenOnTheModuleBecomeItsLocationsWhenTheLocationHasNone(bool locationFirst)

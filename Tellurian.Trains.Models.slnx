@@ -3,10 +3,7 @@
     <File Path=".github/workflows/publish.yml" />
     <File Path="CLAUDE.md" />
     <File Path="Directory.Build.props" />
-    <File Path="Documentation/DriverDutiesReportSpecification.md" />
-    <File Path="Documentation/Implementation strategy.md" />
     <File Path="Documentation/Model.md" />
-    <File Path="Documentation/Requirements specification.md" />
     <File Path="Documentation/Validation.md" />
     <File Path="global.json" />
     <File Path="README.md" />
@@ -22,12 +19,4 @@
   <Project Path="Timetables.Database/Timetables.Database.csproj" />
   <Project Path="Timetables.Tests/Timetables.Tests.csproj" />
   <Project Path="Timetables/Timetables.csproj" />
-  <Project Path="Planning.App.Tests/Planning.App.Tests.csproj" />
-  <Project Path="Planning.App.Translations/Planning.App.Translations.csproj" />
-  <Project Path="Planning.App/Planning.App.csproj" />
-  <Project Path="Planning.Components.Tests/Planning.Components.Tests.csproj" />
-  <Project Path="Planning.Components/Planning.Components.csproj" />
-  <Project Path="Planning.Tests/Planning.Tests.csproj" />
-  <Project Path="Planning/Planning.csproj" />
-  <Project Path="tools/AppServer/AppServer.csproj" />
 </Solution>

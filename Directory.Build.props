@@ -42,9 +42,4 @@
 		<!-- Suppress runsettings compatibility warnings -->
 		<TestingPlatformShowPlatformModeCompatibilityWarnings>false</TestingPlatformShowPlatformModeCompatibilityWarnings>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(MSBuildProjectName)' == 'Planning.App' OR '$(MSBuildProjectName)' == 'Planning.Components'">
-		<!-- Executable app and internal UI/graph components: not documented public APIs. -->
-		<GenerateDocumentationFile>false</GenerateDocumentationFile>
-		<NoWarn>$(NoWarn);CS1591</NoWarn>
-	</PropertyGroup>
 </Project>
