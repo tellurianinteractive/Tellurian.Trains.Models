@@ -30,10 +30,10 @@ public sealed partial record XplnImportOptions(string Language, string CountryCo
         CultureFromFileName(fileName) is { } culture ? FromCulture(culture) : FromCurrentCulture();
 
     /// <summary>
-    /// The schedule name from <paramref name="fileName"/>, without the extension and without a
+    /// The plan name from <paramref name="fileName"/>, without the extension and without a
     /// trailing culture segment (for example <c>Givskud2021</c> from <c>Givskud2021.da-DK.ods</c>).
     /// </summary>
-    public static string ScheduleNameFrom(string fileName)
+    public static string PlanNameFrom(string fileName)
     {
         var name = Path.GetFileNameWithoutExtension(fileName);
         var lastDot = name.LastIndexOf('.');

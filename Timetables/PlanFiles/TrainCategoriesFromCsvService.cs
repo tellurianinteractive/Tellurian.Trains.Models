@@ -5,20 +5,21 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// Service for retrieving train category data from a CSV file.
 /// </summary>
 /// <param name="path">Optional path to the CSV file containing train category data. If not specified, the train categories embedded in this assembly are read.</param>
-public class TrainCategoriesFromCsvService(string? path = null) : ITrainCategoriesService
+public sealed class TrainCategoriesFromCsvService(string? path = null) : ITrainCategoriesService
 {
     private const string EmbeddedResourceName = "Tellurian.Trains.Models.Timetables.TrainCategories.csv";
 
     /// <summary>
     /// Retrieves all train categories from the configured CSV file asynchronously.
     /// </summary>
-    /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of train categories.</returns>
-    public async Task<IEnumerable<TrainCategory>> GetAllTrainCategoriesAsync()
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the train categories.</returns>
+    public async Task<IReadOnlyList<TrainCategory>> GetAllTrainCategoriesAsync(CancellationToken cancellationToken = default)
     {
         var categories = new List<TrainCategory>(50);
         bool isHeaderLine = true;
         using var reader = path is null ? new StreamReader(SeedData.Open(EmbeddedResourceName)) : new StreamReader(path);
-        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
+        while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
         {
             if (isHeaderLine) { isHeaderLine = false; continue; }
             categories.Add(FromCsvLine(line));

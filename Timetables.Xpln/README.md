@@ -139,7 +139,7 @@ using var importer = new XplnDataImporter(
     categoriesService,
     loggerFactory.CreateLogger<XplnDataImporter>());
 
-var result = await importer.ImportScheduleAsync("MySchedule");
+var result = await importer.ImportPlanAsync("MySchedule");
 
 if (result.IsSuccess)
 {

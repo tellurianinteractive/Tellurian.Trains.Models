@@ -2,21 +2,22 @@
 namespace Tellurian.Trains.Models.Timetables.Json;
 
 /// <summary>
-/// Service for importing schedule data from JSON files.
+/// Service for importing a plan from a plan file.
 /// </summary>
 /// <param name="source">The source file containing the JSON data to import.</param>
-public class JsonImportService(FileInfo source) : IImportService
+public sealed class JsonImportService(FileInfo source) : IImportService
 {
     private readonly FileInfo _source = source;
 
     /// <summary>
-    /// Imports a schedule from a JSON file asynchronously.
+    /// Imports a plan from a plan file asynchronously.
     /// </summary>
-    /// <param name="name">The expected name of the schedule. If provided and non-empty,
-    /// validates that the imported schedule has a matching name.</param>
+    /// <param name="name">The expected name of the plan. If provided and non-empty,
+    /// validates that the imported plan has a matching name.</param>
+    /// <param name="cancellationToken">Cancels the import.</param>
     /// <returns>A task that represents the asynchronous import operation. The task result contains an ImportResult object with
-    /// the imported schedule and status information.</returns>
-    public async Task<ImportResult<Plan>> ImportScheduleAsync(string name)
+    /// the imported plan and status information.</returns>
+    public async Task<ImportResult<Plan>> ImportPlanAsync(string name, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -26,15 +27,19 @@ public class JsonImportService(FileInfo source) : IImportService
             }
 
             await using var stream = _source.OpenRead();
-            var schedule = await PlanFile.ReadAsync(stream);
+            var plan = await PlanFile.ReadAsync(stream, cancellationToken).ConfigureAwait(false);
 
-            if (!string.IsNullOrEmpty(name) && schedule.Name != name)
+            if (!string.IsNullOrEmpty(name) && plan.Name != name)
             {
                 return ImportResult<Plan>.Failure(
-                    Message.System($"Schedule name mismatch: expected '{name}', got '{schedule.Name}'"));
+                    Message.System($"Schedule name mismatch: expected '{name}', got '{plan.Name}'"));
             }
 
-            return ImportResult<Plan>.Success(schedule);
+            return ImportResult<Plan>.Success(plan);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (PlanFileException ex)
         {

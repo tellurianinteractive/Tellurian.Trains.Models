@@ -26,7 +26,7 @@ internal static class ServiceCollectionExtensions
 
     public static IServiceCollection AddDatabaseExportService(this IServiceCollection services, string databasePath)
     {
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite($"DataSource={databasePath}")
             .Options;
         services.AddSingleton(options);

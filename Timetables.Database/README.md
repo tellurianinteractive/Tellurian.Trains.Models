@@ -18,18 +18,18 @@ dependencies.
 using Tellurian.Trains.Models.Timetables;
 using Tellurian.Trains.Models.Timetables.Database;
 
-var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+var options = new DbContextOptionsBuilder<PlanDbContext>()
     .UseSqlite("DataSource=plan.db")
     .Options;
 
 // Write a plan. The database holds one plan: it is created anew on each export.
-var exported = await new DatabaseExportService(options).ExportScheduleAsync(plan);
+var exported = await new DatabaseExportService(options).ExportPlanAsync(plan);
 
 // Read it back.
-var imported = await new DatabaseImportService(options).ImportScheduleAsync(plan.Name);
+var imported = await new DatabaseImportService(options).ImportPlanAsync(plan.Name);
 ```
 
-`context.ReadPlanAsync(name)` reads a whole plan from a `ScheduleDbContext` you already have.
+`context.ReadPlanAsync(name)` reads a whole plan from a `PlanDbContext` you already have.
 
 ## One plan per database
 

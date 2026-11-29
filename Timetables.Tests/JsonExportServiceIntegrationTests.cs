@@ -45,7 +45,7 @@ public class JsonExportServiceIntegrationTests
         Assert.IsTrue(odsFile.Exists, $"Test file {odsFile.FullName} not found");
 
         using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
-        var importResult = await importer.ImportScheduleAsync(scheduleName);
+        var importResult = await importer.ImportPlanAsync(scheduleName);
         Assert.IsTrue(importResult.IsSuccess, $"Import failed: {string.Join(", ", importResult.Messages.Select(m => m.ToString()))}");
 
         var schedule = importResult.Item;
@@ -58,7 +58,7 @@ public class JsonExportServiceIntegrationTests
             .AddJsonExportService(jsonFile)
             .BuildServiceProvider();
         var exportService = exportServiceProvider.GetRequiredService<IExportService>();
-        var exportResult = await exportService.ExportScheduleAsync(schedule);
+        var exportResult = await exportService.ExportPlanAsync(schedule);
 
         // Assert - Verify export succeeded
         Assert.IsTrue(exportResult.IsSuccess, $"Export failed: {string.Join(", ", exportResult.Messages)}");
@@ -105,7 +105,7 @@ public class JsonExportServiceIntegrationTests
         Assert.IsTrue(odsFile.Exists, $"Test file {odsFile.FullName} not found");
 
         using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
-        var xplnImportResult = await importer.ImportScheduleAsync(scheduleName);
+        var xplnImportResult = await importer.ImportPlanAsync(scheduleName);
         Assert.IsTrue(xplnImportResult.IsSuccess, $"XPLN import failed: {string.Join(", ", xplnImportResult.Messages.Select(m => m.ToString()))}");
 
         var originalSchedule = xplnImportResult.Item;
@@ -120,7 +120,7 @@ public class JsonExportServiceIntegrationTests
                 .AddJsonExportService(jsonFile)
                 .BuildServiceProvider();
             var exportService = exportServiceProvider.GetRequiredService<IExportService>();
-            var exportResult = await exportService.ExportScheduleAsync(originalSchedule);
+            var exportResult = await exportService.ExportPlanAsync(originalSchedule);
             Assert.IsTrue(exportResult.IsSuccess, $"Export failed: {string.Join(", ", exportResult.Messages)}");
 
             // Act - Import from JSON
@@ -129,7 +129,7 @@ public class JsonExportServiceIntegrationTests
                 .AddJsonImportService(jsonFile)
                 .BuildServiceProvider();
             var jsonImportService = importServiceProvider.GetRequiredService<IImportService>();
-            var jsonImportResult = await jsonImportService.ImportScheduleAsync(scheduleName);
+            var jsonImportResult = await jsonImportService.ImportPlanAsync(scheduleName);
 
             // Assert - Verify JSON import succeeded
             Assert.IsTrue(jsonImportResult.IsSuccess, $"JSON import failed: {string.Join(", ", jsonImportResult.Messages.Select(m => m.ToString()))}");

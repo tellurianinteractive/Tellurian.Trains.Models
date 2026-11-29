@@ -5,7 +5,7 @@
 /// Contains settings for which worksheets to read and how to process them.
 /// </summary>
 /// <param name="Name">The name of the data set configuration.</param>
-public record DataSetConfiguration(string Name)
+public sealed record DataSetConfiguration(string Name)
 {
     private readonly List<WorksheetConfiguration> _WorksheetConfigurations = [];
 
@@ -45,7 +45,7 @@ public record DataSetConfiguration(string Name)
 /// </summary>
 /// <param name="WorksheetName">The name of the worksheet to read.</param>
 /// <param name="MaxReadColumns">The maximum number of columns to read from the worksheet.</param>
-public record WorksheetConfiguration(string WorksheetName, int MaxReadColumns)
+public sealed record WorksheetConfiguration(string WorksheetName, int MaxReadColumns)
 {
     /// <summary>
     /// Gets or sets the maximum number of times a row can be repeated before reading stops.
@@ -57,7 +57,7 @@ public record WorksheetConfiguration(string WorksheetName, int MaxReadColumns)
     /// Gets the column index where background color information is stored.
     /// This is one beyond the maximum read columns.
     /// </summary>
-    public int BackgroundColorColumIndex => MaxReadColumns + 1;
+    public int BackgroundColorColumnIndex => MaxReadColumns + 1;
 };
 
 /// <summary>
@@ -72,11 +72,11 @@ public static class DataSetConfigurationExtensions
         /// </summary>
         /// <param name="worksheetName">The name of the worksheet.</param>
         /// <returns>The column index for background color data, or <c>null</c> if the worksheet is not configured.</returns>
-        public int? BackgroundColorColumIndex(string worksheetName)
+        public int? BackgroundColorColumnIndex(string worksheetName)
         {
             var worksheetConfiguration = configuration.WorksheetConfiguration(worksheetName);
             if (worksheetConfiguration is null) return null;
-            return worksheetConfiguration.BackgroundColorColumIndex;
+            return worksheetConfiguration.BackgroundColorColumnIndex;
         }
     }
 }

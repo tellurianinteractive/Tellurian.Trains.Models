@@ -1,4 +1,3 @@
-
 namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>
@@ -7,7 +6,8 @@ namespace Tellurian.Trains.Models.Timetables;
 /// </summary>
 public interface IExportService
 {
-    /// <summary>Exports <paramref name="schedule"/>; the result says whether it succeeded, with messages if not.</summary>
-    /// <param name="schedule">The <see cref="Plan"/> to export.</param>
-    Task<ExportResult<Plan>> ExportScheduleAsync(Plan schedule);
+    /// <summary>Exports <paramref name="plan"/>; the result says whether it succeeded, with messages if not.</summary>
+    /// <param name="plan">The <see cref="Plan"/> to export.</param>
+    /// <param name="cancellationToken">Cancels the export.</param>
+    Task<ExportResult<Plan>> ExportPlanAsync(Plan plan, CancellationToken cancellationToken = default);
 }

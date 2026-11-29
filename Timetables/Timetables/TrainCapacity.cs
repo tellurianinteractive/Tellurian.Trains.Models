@@ -46,7 +46,7 @@ public readonly struct TrainCapacity
 /// </summary>
 public static class TrainLengthExtensions
 {
-    extension(TrainCapacity lenght)
+    extension(TrainCapacity capacity)
     {
         /// <summary>
         /// Gets an unspecified train length.
@@ -89,20 +89,20 @@ public static class TrainLengthExtensions
         /// <summary>
         /// Gets the formatted axle string (e.g., "24ʘ").
         /// </summary>
-        internal string MaxAxles => lenght.HasAxles ? $"{lenght.Axles!.Value}ʘ" : string.Empty;
+        internal string MaxAxles => capacity.HasAxles ? $"{capacity.Axles!.Value}ʘ" : string.Empty;
 
         /// <summary>
         /// Gets the formatted axle string (e.g., "12■").
         /// </summary>
-        internal string MaxWagons => lenght.HasWagons ? $"{lenght.Wagons!.Value}■" : string.Empty;
+        internal string MaxWagons => capacity.HasWagons ? $"{capacity.Wagons!.Value}■" : string.Empty;
 
         /// <summary>
         /// Gets the formatted meter string (e.g., "2,5m").
         /// </summary>
-        internal string MaxMeters => lenght.HasMeters ? $"{lenght.Meters!.Value:F1}m" : string.Empty;
+        internal string MaxMeters => capacity.HasMeters ? $"{capacity.Meters!.Value:F1}m" : string.Empty;
 
-        internal bool HasAxles => lenght.Axles.HasValue;
-        internal bool HasWagons => lenght.Wagons.HasValue;
-        internal bool HasMeters => lenght.Meters.HasValue;
+        internal bool HasAxles => capacity.Axles.HasValue;
+        internal bool HasWagons => capacity.Wagons.HasValue;
+        internal bool HasMeters => capacity.Meters.HasValue;
     }
 }

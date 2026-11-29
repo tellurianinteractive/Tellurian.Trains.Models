@@ -1,4 +1,3 @@
-
 namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>
@@ -9,6 +8,7 @@ public interface ITrainCategoriesService
     /// <summary>
     /// Retrieves all available train categories asynchronously.
     /// </summary>
-    /// <returns>A collection of <see cref="TrainCategory"/> objects representing all available categories.</returns>
-    Task<IEnumerable<TrainCategory>> GetAllTrainCategoriesAsync();
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    /// <returns>All available train categories.</returns>
+    Task<IReadOnlyList<TrainCategory>> GetAllTrainCategoriesAsync(CancellationToken cancellationToken = default);
 }

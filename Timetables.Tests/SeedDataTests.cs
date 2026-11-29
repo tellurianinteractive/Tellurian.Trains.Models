@@ -29,7 +29,7 @@ public class SeedDataTests
     [TestMethod]
     public async Task DefaultConstructorReadsEmbeddedCompanies()
     {
-        var companies = (await new CompaniesFromJsonService().GetAllCompaiesAsync()).ToList();
+        var companies = (await new CompaniesFromJsonService().GetAllCompaniesAsync()).ToList();
         Assert.IsGreaterThan(1000, companies.Count);
         var vr = companies.Single(c => c.Id == 10);
         Assert.AreEqual("VR", vr.Signature);

@@ -624,7 +624,7 @@ All validation messages use resource strings in `Timetables/Resources/Strings.re
 
 ```csharp
 // After importing
-var result = await importer.ImportScheduleAsync(scheduleName);
+var result = await importer.ImportPlanAsync(scheduleName);
 if (result.IsSuccess)
 {
     var options = new ValidationSettings

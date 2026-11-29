@@ -6,7 +6,7 @@ using Tellurian.Trains.Models.Timetables.Xpln.Extensions;
 namespace Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 
 /// <summary>
-/// Provides functionality to read schedule data from XLSX (Excel) files.
+/// Provides functionality to read plan data from XLSX (Excel) files.
 /// This provider uses the ExcelDataReader library to parse Excel files
 /// and extract worksheet data.
 /// </summary>
@@ -23,7 +23,7 @@ public sealed class XlsxDataSetProvider(ILogger logger) : IDataSetProvider
     public static string[] GetRowData(DataRow row) => row.GetRowFields();
 
     /// <summary>
-    /// Imports schedule data from an XLSX (Excel) stream.
+    /// Imports plan data from an XLSX (Excel) stream.
     /// </summary>
     /// <param name="stream">The input stream containing the Excel file data.</param>
     /// <param name="configuration">Configuration specifying which worksheets to read.</param>
@@ -32,7 +32,7 @@ public sealed class XlsxDataSetProvider(ILogger logger) : IDataSetProvider
     /// filtered to include only the worksheets specified in the configuration.
     /// </returns>
     /// <exception cref="Exception">Thrown when an error occurs while reading the Excel file.</exception>
-    public DataSet? ImportSchedule(Stream stream, DataSetConfiguration configuration)
+    public DataSet? ImportDataSet(Stream stream, DataSetConfiguration configuration)
     {
         var worksheets = configuration.Worksheets;
         try

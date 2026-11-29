@@ -9,7 +9,7 @@ using Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 namespace Tellurian.Trains.Models.Timetables.Database.Tests;
 
 [TestClass]
-public class ScheduleDbContextIntegrationTests
+public class PlanDbContextIntegrationTests
 {
     public TestContext TestContext { get; set; } = null!;
     private CancellationToken CancellationToken => TestContext.CancellationToken;
@@ -41,12 +41,12 @@ public class ScheduleDbContextIntegrationTests
     public async Task CanCreateDatabaseSchema()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite("DataSource=:memory:")
             .Options;
 
         // Act
-        await using var context = new ScheduleDbContext(options);
+        await using var context = new PlanDbContext(options);
         await context.Database.OpenConnectionAsync(CancellationToken);
         await context.Database.EnsureCreatedAsync(CancellationToken);
 
@@ -76,11 +76,11 @@ public class ScheduleDbContextIntegrationTests
     public async Task CanSaveAndQueryBasicEntities()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite("DataSource=:memory:")
             .Options;
 
-        await using var context = new ScheduleDbContext(options);
+        await using var context = new PlanDbContext(options);
         await context.Database.OpenConnectionAsync(CancellationToken);
         await context.Database.EnsureCreatedAsync(CancellationToken);
 
@@ -120,11 +120,11 @@ public class ScheduleDbContextIntegrationTests
     public async Task RoundTripsLayoutAndStationRegions()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite("DataSource=:memory:")
             .Options;
 
-        await using var context = new ScheduleDbContext(options);
+        await using var context = new PlanDbContext(options);
         await context.Database.OpenConnectionAsync(CancellationToken);
         await context.Database.EnsureCreatedAsync(CancellationToken);
 
@@ -157,11 +157,11 @@ public class ScheduleDbContextIntegrationTests
     public async Task RoundTripsTrainPartOptions()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite("DataSource=:memory:")
             .Options;
 
-        await using var context = new ScheduleDbContext(options);
+        await using var context = new PlanDbContext(options);
         await context.Database.OpenConnectionAsync(CancellationToken);
         await context.Database.EnsureCreatedAsync(CancellationToken);
 
@@ -220,11 +220,11 @@ public class ScheduleDbContextIntegrationTests
     [TestMethod]
     public async Task RoundTripsWagonsetWagons()
     {
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite("DataSource=:memory:")
             .Options;
 
-        await using var context = new ScheduleDbContext(options);
+        await using var context = new PlanDbContext(options);
         await context.Database.OpenConnectionAsync(CancellationToken);
         await context.Database.EnsureCreatedAsync(CancellationToken);
 
@@ -263,7 +263,7 @@ public class ScheduleDbContextIntegrationTests
 
         // Act - Import from ODS
         using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
-        var importResult = await importer.ImportScheduleAsync(scheduleName);
+        var importResult = await importer.ImportPlanAsync(scheduleName);
 
         // Assert - Verify import succeeded and has expected data
         Assert.IsTrue(importResult.IsSuccess, $"Import failed: {string.Join(", ", importResult.Messages.Select(m => m.ToString()))}");
@@ -289,7 +289,7 @@ public class ScheduleDbContextIntegrationTests
         // survives (and that the full real graph serialises without throwing).
         var odsFile = new FileInfo(Path.Combine("Test data", "Barmstedt2022.ods"));
         using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
-        var schedule = (await importer.ImportScheduleAsync("Barmstedt2022")).Item;
+        var schedule = (await importer.ImportPlanAsync("Barmstedt2022")).Item;
         Assert.IsNotNull(schedule);
 
         schedule.Timetable.Settings.GraphicTimetable.KilometerSpacing = 99;
@@ -308,7 +308,7 @@ public class ScheduleDbContextIntegrationTests
         // text survives. If this passes, the round-trip is sound and empty Texts is pre-existing data.
         var odsFile = new FileInfo(Path.Combine("Test data", "Barmstedt2022.ods"));
         using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
-        var schedule = (await importer.ImportScheduleAsync("Barmstedt2022")).Item;
+        var schedule = (await importer.ImportPlanAsync("Barmstedt2022")).Item;
         Assert.IsNotNull(schedule);
 
         var noteBefore = schedule.Timetable.Trains
@@ -333,7 +333,7 @@ public class ScheduleDbContextIntegrationTests
         var odsFile = new FileInfo(Path.Combine("Test data", $"{scheduleName}.ods"));
 
         using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
-        var importResult = await importer.ImportScheduleAsync(scheduleName);
+        var importResult = await importer.ImportPlanAsync(scheduleName);
         Assert.IsTrue(importResult.IsSuccess);
 
         var schedule = importResult.Item;
@@ -348,14 +348,14 @@ public class ScheduleDbContextIntegrationTests
 
         // Act
         var exportService = exportServiceProvider.GetRequiredService<IExportService>();
-        var exportResult = await exportService.ExportScheduleAsync(schedule);
+        var exportResult = await exportService.ExportPlanAsync(schedule);
 
         // Assert
         Assert.IsTrue(exportResult.IsSuccess, $"Export failed: {string.Join(", ", exportResult.Messages)}");
         Console.WriteLine($"SQLite database created at: {dbPath}");
 
-        var options = exportServiceProvider.GetRequiredService<DbContextOptions<ScheduleDbContext>>();
-        await using var context = new ScheduleDbContext(options);
+        var options = exportServiceProvider.GetRequiredService<DbContextOptions<PlanDbContext>>();
+        await using var context = new PlanDbContext(options);
         var savedSchedule = await context.Plans.FirstAsync(CancellationToken);
         Assert.IsNotNull(savedSchedule);
         Assert.AreEqual(scheduleName, savedSchedule.Name);

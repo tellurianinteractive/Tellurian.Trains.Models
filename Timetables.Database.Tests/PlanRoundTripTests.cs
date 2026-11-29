@@ -103,12 +103,12 @@ public sealed class PlanRoundTripTests
 
     private async Task<Plan> ExportAndImportAsync(Plan plan, string fileName)
     {
-        var options = new DbContextOptionsBuilder<ScheduleDbContext>()
+        var options = new DbContextOptionsBuilder<PlanDbContext>()
             .UseSqlite($"DataSource={Path.Combine(TestContext.TestRunResultsDirectory ?? ".", fileName)};Pooling=False")
             .Options;
-        var exported = await new DatabaseExportService(options).ExportScheduleAsync(plan);
+        var exported = await new DatabaseExportService(options).ExportPlanAsync(plan);
         Assert.IsTrue(exported.IsSuccess, string.Join(", ", exported.Messages));
-        var imported = await new DatabaseImportService(options).ImportScheduleAsync(plan.Name);
+        var imported = await new DatabaseImportService(options).ImportPlanAsync(plan.Name);
         Assert.IsTrue(imported.IsSuccess, string.Join(", ", imported.Messages));
         return imported.Item;
     }

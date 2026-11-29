@@ -13,7 +13,7 @@ public class OdsDataSetProviderTests
         var path = Path.Combine("Test data", "Montan2023H0e.de-DE.ods");
         var target = new OdsDataSetProvider(NullLogger<OdsDataSetProvider>.Instance);
         using var stream = File.OpenRead(path);
-        var dataSet = target.ImportSchedule(stream, DataSetConfiguration());
+        var dataSet = target.ImportDataSet(stream, DataSetConfiguration());
         Assert.IsNotNull(dataSet);
         WriteDataSet(dataSet, path);
     }
@@ -27,7 +27,7 @@ public class OdsDataSetProviderTests
         var path = Path.Combine("Test data", "FREMODERN-2023-Final-1-1.da-DK.ods");
         var target = new OdsDataSetProvider(NullLogger<OdsDataSetProvider>.Instance);
         using var stream = File.OpenRead(path);
-        var dataSet = target.ImportSchedule(stream, DataSetConfiguration());
+        var dataSet = target.ImportDataSet(stream, DataSetConfiguration());
         Assert.IsNotNull(dataSet);
 
         var routes = dataSet.Tables["Routes"]!;

@@ -1,4 +1,3 @@
-
 namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>
@@ -9,6 +8,7 @@ public interface ICompaniesService
     /// <summary>
     /// Retrieves all available railway companies asynchronously.
     /// </summary>
-    /// <returns>A collection of <see cref="Company"/> objects representing all available companies.</returns>
-    Task<IEnumerable<Company>> GetAllCompaiesAsync();
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    /// <returns>All available companies.</returns>
+    Task<IReadOnlyList<Company>> GetAllCompaniesAsync(CancellationToken cancellationToken = default);
 }

@@ -6,19 +6,19 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// <see cref="PlanJsonExporter"/>.
 /// </summary>
 /// <param name="destination">The file to write; replaced if it exists.</param>
-public class JsonExportService(FileInfo destination) : IExportService
+public sealed class JsonExportService(FileInfo destination) : IExportService
 {
     private readonly PlanJsonExporter _exporter = new();
 
     /// <inheritdoc/>
-    public async Task<ExportResult<Plan>> ExportScheduleAsync(Plan schedule)
+    public async Task<ExportResult<Plan>> ExportPlanAsync(Plan plan, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(schedule);
+        ArgumentNullException.ThrowIfNull(plan);
         try
         {
             if (destination.Directory is { Exists: false } directory) directory.Create();
             await using var stream = destination.Create();
-            return await _exporter.ExportAsync(schedule, stream, ExportOptions.Default).ConfigureAwait(false);
+            return await _exporter.ExportAsync(plan, stream, ExportOptions.Default, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

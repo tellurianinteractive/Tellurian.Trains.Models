@@ -10,7 +10,7 @@ public static class CommonDayPatterns
     /// <summary>Monday only.</summary>
     public const ushort Monday = 0b____10_0000001_0000001;
     /// <summary>Tuesday only.</summary>
-    public const ushort Thuesday = 0b__10_0000010_0000010;
+    public const ushort Tuesday = 0b__10_0000010_0000010;
     /// <summary>Wednesday only.</summary>
     public const ushort Wednesday = 0b_10_0000100_0000100;
     /// <summary>Thursday only.</summary>

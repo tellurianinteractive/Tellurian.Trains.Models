@@ -69,7 +69,7 @@ Layouts/              → The operating layout: Layout, OperationLocation (close
                         the seed-data services. Never depends on Drawings
           ↑
           ├─ Timetables.Xpln/      → XPLN ODS/XLSX importer
-          └─ Timetables.Database/  → Entity Framework Core support (ScheduleDbContext, DatabaseExportService, DatabaseImportService)
+          └─ Timetables.Database/  → Entity Framework Core support (PlanDbContext, DatabaseExportService, DatabaseImportService)
 ```
 
 ### Key patterns
@@ -96,7 +96,7 @@ The layout types (`Layout`, `OperationLocation` with `Station`, `SignalControlle
 
 - `XplnDataImporter` - Main import orchestrator; `XplnImportOptions` gives the language and country of a file
 - `DataSetProviders/` - Spreadsheet reading abstraction
-- `Extensions/` - Data transformation logic (LayoutExtenstions, StringExtensions, XplnTrainExtensions, VehicleExtensions)
+- `Extensions/` - Data transformation logic (LayoutExtensions, StringExtensions, XplnTrainExtensions, VehicleExtensions)
 
 The XPLN import exists mostly to give realistic test data: change it only when asked.
 

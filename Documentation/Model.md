@@ -19,7 +19,7 @@
 - [x] XPLN importer: deterministic ID generation using rowNumber
 - [x] XPLN importer: three-step import (Layout → Timetable → Schedule)
 - [x] EF Core compatibility: FK properties, private constructors, `[JsonIgnore]` attributes
-- [x] Model.EntityFramework project with `ScheduleDbContext`
+- [x] Model.EntityFramework project with `PlanDbContext`
 - [x] Tellurian.Utilities integration (replaced local extension methods)
 - [x] All tests passing (73 tests)
 

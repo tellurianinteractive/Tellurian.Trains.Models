@@ -50,7 +50,7 @@ public class XplnDataImporterTests
         var inputStream = m.CreateViewStream();
 
         using var importer = new XplnDataImporter(inputStream, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Montan2023H0e");
+        var result = await importer.ImportPlanAsync("Montan2023H0e");
         if (result.IsFailure)
         {
             Assert.Fail();
@@ -72,7 +72,7 @@ public class XplnDataImporterTests
         // get a distinct, non-zero number, falling back to the vehicle's unique id.
         Assert.IsTrue(IsScheduleFileExisting("Barmstedt2022", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Barmstedt2022");
+        var result = await importer.ImportPlanAsync("Barmstedt2022");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         Assert.IsFalse(result.Item.ScheduledObjects.Any(v => v.Number == 0), "No vehicle should have number 0.");
@@ -86,7 +86,7 @@ public class XplnDataImporterTests
         // copy — otherwise a duty part has no schedule and its traction unit cannot be resolved.
         Assert.IsTrue(IsScheduleFileExisting("Rotebro2015", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Rotebro2015");
+        var result = await importer.ImportPlanAsync("Rotebro2015");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
         var plan = result.Item;
 
@@ -114,7 +114,7 @@ public class XplnDataImporterTests
         // trainset section with the same identifier. It must become a single railcar, not two vehicles.
         Assert.IsTrue(IsScheduleFileExisting("Kolding202009", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Kolding202009");
+        var result = await importer.ImportPlanAsync("Kolding202009");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var x2000 = result.Item.ScheduledObjects.Where(v => string.Equals(v.ExternalId, "X2000", StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -130,7 +130,7 @@ public class XplnDataImporterTests
         // no less - and each must have a distinct id so trains can reference it without collision.
         Assert.IsTrue(IsScheduleFileExisting("Barmstedt2022", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Barmstedt2022");
+        var result = await importer.ImportPlanAsync("Barmstedt2022");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var timetable = result.Item.Timetable;
@@ -151,7 +151,7 @@ public class XplnDataImporterTests
         // reference a company by id collide (selecting one resolves to the first with the shared id).
         Assert.IsTrue(IsScheduleFileExisting("Givskud-Modern-2025", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Givskud-Modern-2025");
+        var result = await importer.ImportPlanAsync("Givskud-Modern-2025");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var companies = result.Item.Timetable.Companies.ToArray();
@@ -167,7 +167,7 @@ public class XplnDataImporterTests
         Assert.IsTrue(IsScheduleFileExisting("Barmstedt2022", out var file));
 
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Barmstedt2022");
+        var result = await importer.ImportPlanAsync("Barmstedt2022");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var stretches = result.Item.Timetable.TimetableStretches.ToArray();
@@ -191,7 +191,7 @@ public class XplnDataImporterTests
         Assert.IsTrue(IsScheduleFileExisting("FREMODERN-2023-Final-1-1", out var file));
 
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("FREMODERN-2023-Final-1-1");
+        var result = await importer.ImportPlanAsync("FREMODERN-2023-Final-1-1");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var layout = result.Item.Timetable.Layout;
@@ -217,7 +217,7 @@ public class XplnDataImporterTests
         Assert.IsTrue(IsScheduleFileExisting("Värnamo2017", out var file));
 
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Värnamo2017");
+        var result = await importer.ImportPlanAsync("Värnamo2017");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var stretches = result.Item.Timetable.TimetableStretches.ToArray();
@@ -238,7 +238,7 @@ public class XplnDataImporterTests
         // falls back to station continuity: the chain breaks at SBG -> HIT, giving two lines.
         Assert.IsTrue(IsScheduleFileExisting("Montan2023H0e", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Montan2023H0e");
+        var result = await importer.ImportPlanAsync("Montan2023H0e");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var stretches = result.Item.Timetable.TimetableStretches.ToArray();
@@ -254,7 +254,7 @@ public class XplnDataImporterTests
         // order (Bgs@30 then Brg@27), so they must be sorted by start position into Brg-Bgs-Ccw.
         Assert.IsTrue(IsScheduleFileExisting("Rotebro2015", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Rotebro2015");
+        var result = await importer.ImportPlanAsync("Rotebro2015");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var stretches = result.Item.Timetable.TimetableStretches.ToArray();
@@ -270,7 +270,7 @@ public class XplnDataImporterTests
         // at Frw (non-zero position) and its positions then decrease, which the old position rules broke.
         Assert.IsTrue(IsScheduleFileExisting("Givskud-Modern-2025", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Givskud-Modern-2025");
+        var result = await importer.ImportPlanAsync("Givskud-Modern-2025");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var stretches = result.Item.Timetable.TimetableStretches.ToArray();
@@ -289,7 +289,7 @@ public class XplnDataImporterTests
         // and no station may appear twice on a stretch.
         Assert.IsTrue(IsScheduleFileExisting("Givskud2021", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Givskud2021");
+        var result = await importer.ImportPlanAsync("Givskud2021");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
         var stretches = result.Item.Timetable.TimetableStretches.ToArray();
@@ -310,7 +310,7 @@ public class XplnDataImporterTests
         // while FREMODERN-2023-Norge mixes both conventions in the same file.
         Assert.IsTrue(IsScheduleFileExisting("Värnamo2017", out var värnamo));
         using var värnamoImporter = new XplnDataImporter(värnamo, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var värnamoResult = await värnamoImporter.ImportScheduleAsync("Värnamo2017");
+        var värnamoResult = await värnamoImporter.ImportPlanAsync("Värnamo2017");
         Assert.IsTrue(värnamoResult.IsSuccess, "Import should succeed.");
 
         var s32 = värnamoResult.Item.Timetable.Trains.Single(t => t.Number == 32);
@@ -319,7 +319,7 @@ public class XplnDataImporterTests
 
         Assert.IsTrue(IsScheduleFileExisting("FREMODERN-2023-Norge", out var fremodern));
         using var fremodernImporter = new XplnDataImporter(fremodern, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var fremodernResult = await fremodernImporter.ImportScheduleAsync("FREMODERN-2023-Norge");
+        var fremodernResult = await fremodernImporter.ImportPlanAsync("FREMODERN-2023-Norge");
         Assert.IsTrue(fremodernResult.IsSuccess, "Import should succeed.");
         var trains = fremodernResult.Item.Timetable.Trains;
 
@@ -340,7 +340,7 @@ public class XplnDataImporterTests
         // Schedule.Vehicles resolving through the schedule assignments, so verify against real data.
         Assert.IsTrue(IsScheduleFileExisting("Givskud-Modern-2025", out var file));
         using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
-        var result = await importer.ImportScheduleAsync("Givskud-Modern-2025");
+        var result = await importer.ImportPlanAsync("Givskud-Modern-2025");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
         var plan = result.Item;
 
@@ -405,7 +405,7 @@ public class XplnDataImporterTests
         {
             using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
 
-            var result = await importer.ImportScheduleAsync(scheduleName);
+            var result = await importer.ImportPlanAsync(scheduleName);
             if (result.IsFailure)
             {
                 WriteLines(result.Messages.ToStrings(), file);

@@ -51,7 +51,7 @@ public sealed class PlanJsonExporterTests
         var file = new FileInfo(Path.Combine(folder.FullName, "plan.json"));
         try
         {
-            var result = await new JsonExportService(file).ExportScheduleAsync(TestPlan());
+            var result = await new JsonExportService(file).ExportPlanAsync(TestPlan());
 
             Assert.IsTrue(result.IsSuccess);
             Assert.AreEqual("Test plan", PlanFile.Read(await File.ReadAllTextAsync(file.FullName, TestContext.CancellationToken)).Name);

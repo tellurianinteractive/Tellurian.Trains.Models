@@ -4,10 +4,10 @@ using Tellurian.Trains.Models.Timetables.Database.Mappings;
 namespace Tellurian.Trains.Models.Timetables.Database;
 
 /// <summary>
-/// Entity Framework Core database context for persisting railway schedule data.
+/// Entity Framework Core database context for persisting a plan.
 /// </summary>
 /// <remarks>
-/// This context provides access to all schedule-related entities organized into three layers:
+/// This context provides access to all the entities of a plan, organised into three layers:
 /// <list type="bullet">
 /// <item><description>Layout layer: Physical infrastructure (layouts, stations, tracks, stretches)</description></item>
 /// <item><description>Timetable layer: Train scheduling (timetables, trains, station calls)</description></item>
@@ -15,7 +15,7 @@ namespace Tellurian.Trains.Models.Timetables.Database;
 /// </list>
 /// </remarks>
 /// <param name="options">The options to be used by this <see cref="DbContext"/>.</param>
-public class ScheduleDbContext(DbContextOptions<ScheduleDbContext> options) : DbContext(options)
+public sealed class PlanDbContext(DbContextOptions<PlanDbContext> options) : DbContext(options)
 {
 
     /// <summary>

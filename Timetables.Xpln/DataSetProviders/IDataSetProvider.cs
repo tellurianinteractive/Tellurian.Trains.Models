@@ -10,13 +10,13 @@ namespace Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 public interface IDataSetProvider
 {
     /// <summary>
-    /// Imports schedule data from a spreadsheet stream.
+    /// Imports plan data from a spreadsheet stream.
     /// </summary>
     /// <param name="stream">The input stream containing the spreadsheet data.</param>
-    /// <param name="configiration">Configuration specifying which worksheets to read and their column settings.</param>
+    /// <param name="configuration">Configuration specifying which worksheets to read and their column settings.</param>
     /// <returns>
     /// A <see cref="DataSet"/> containing the imported data tables, or <c>null</c> if the import fails.
     /// Each worksheet specified in the configuration becomes a <see cref="DataTable"/> in the result.
     /// </returns>
-    DataSet? ImportSchedule(Stream stream, DataSetConfiguration configiration);
+    DataSet? ImportDataSet(Stream stream, DataSetConfiguration configuration);
 }

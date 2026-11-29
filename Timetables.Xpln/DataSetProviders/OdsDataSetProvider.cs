@@ -10,7 +10,7 @@ using Tellurian.Trains.Models.Timetables;
 namespace Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 
 /// <summary>
-/// Provides functionality to read schedule data from ODS (OpenDocument Spreadsheet) files.
+/// Provides functionality to read plan data from ODS (OpenDocument Spreadsheet) files.
 /// This provider streams the XML structure within the ODS ZIP archive with a forward-only
 /// <see cref="XmlReader"/> (no DOM, no XPath) and extracts worksheet data including cell values
 /// and background colors.
@@ -31,7 +31,7 @@ public sealed class OdsDataSetProvider(ILogger<OdsDataSetProvider> logger) : IDa
     private const string FoNs = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
 
     /// <summary>
-    /// Imports schedule data from an ODS (OpenDocument Spreadsheet) stream.
+    /// Imports plan data from an ODS (OpenDocument Spreadsheet) stream.
     /// </summary>
     /// <param name="inputStream">The input stream containing the ODS file data.</param>
     /// <param name="dataSetConfiguration">Configuration specifying which worksheets to read.</param>
@@ -40,7 +40,7 @@ public sealed class OdsDataSetProvider(ILogger<OdsDataSetProvider> logger) : IDa
     /// or throws an exception if the file cannot be read.
     /// </returns>
     /// <exception cref="Exception">Thrown when an error occurs while reading the ODS file.</exception>
-    public DataSet? ImportSchedule(Stream inputStream, DataSetConfiguration dataSetConfiguration)
+    public DataSet? ImportDataSet(Stream inputStream, DataSetConfiguration dataSetConfiguration)
     {
         try
         {
@@ -166,7 +166,7 @@ public sealed class OdsDataSetProvider(ILogger<OdsDataSetProvider> logger) : IDa
             var row = dataTable.NewRow();
             for (var c = 0; c < configuration.MaxReadColumns; c++)
                 if (cells[c] is not null) row[c] = cells[c];
-            if (backgroundColor is not null) row[configuration.BackgroundColorColumIndex] = backgroundColor;
+            if (backgroundColor is not null) row[configuration.BackgroundColorColumnIndex] = backgroundColor;
             if (row.GetRowFields().Any(f => f.HasValue))
             {
                 dataTable.Rows.Add(row);

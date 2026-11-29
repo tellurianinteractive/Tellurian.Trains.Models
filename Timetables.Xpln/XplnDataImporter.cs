@@ -118,19 +118,20 @@ public sealed class XplnDataImporter : IImportService, IDisposable
 
 
     /// <summary>
-    /// Imports a complete schedule from the XPLN data source.
+    /// Imports a complete plan from the XPLN data source.
     /// </summary>
-    /// <param name="name">The name to assign to the imported schedule.</param>
+    /// <param name="name">The name to assign to the imported plan.</param>
+    /// <param name="cancellationToken">Cancels reading the companies and train categories.</param>
     /// <returns>
-    /// An <see cref="ImportResult{Schedule}"/> containing the imported schedule if successful,
+    /// An <see cref="ImportResult{Plan}"/> containing the imported plan if successful,
     /// or validation messages describing any errors encountered during import.
     /// </returns>
     /// <exception cref="IOException">Thrown when the input stream cannot be read.</exception>
-    public async Task<ImportResult<Plan>> ImportScheduleAsync(string name)
+    public async Task<ImportResult<Plan>> ImportPlanAsync(string name, CancellationToken cancellationToken = default)
     {
-        _operatingCompanies = [.. await _operatingCompaniesService.GetAllCompaiesAsync()];
-        _trainCategories = [.. await _trainCategoriesService.GetAllTrainCategoriesAsync()];
-        DataSet = _dataSetProvider.ImportSchedule(_inputStream, _dataSetConfiguration) ?? throw new IOException("Stream cannot be read.");
+        _operatingCompanies = [.. await _operatingCompaniesService.GetAllCompaniesAsync(cancellationToken).ConfigureAwait(false)];
+        _trainCategories = [.. await _trainCategoriesService.GetAllTrainCategoriesAsync(cancellationToken).ConfigureAwait(false)];
+        DataSet = _dataSetProvider.ImportDataSet(_inputStream, _dataSetConfiguration) ?? throw new IOException("Stream cannot be read.");
         return GetImportResult(name);
     }
 
@@ -216,7 +217,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
         const string WorkSheetName = "StationTrack";
         const int Signature = 0;
         const int TrackName = 2;
-        const int Lenght = 3;
+        const int Length = 3;
         const int Name = 4;
         const int Type = 5;
         const int SubType = 6;
@@ -333,8 +334,8 @@ public sealed class XplnDataImporter : IImportService, IDisposable
             var messages = new List<Message>();
             if (fields[TrackName].IsEmpty)
                 messages.Add(Message.Error(Resources.Strings.ColumnMustHaveAValue, sheetRow, "TrackName"));
-            if (!fields[Lenght].IsEmpty && !fields[Lenght].IsNumber)
-                messages.Add(Message.Error(Resources.Strings.ColumnMustBeANumber, sheetRow, "Length", fields[Lenght]));
+            if (!fields[Length].IsEmpty && !fields[Length].IsNumber)
+                messages.Add(Message.Error(Resources.Strings.ColumnMustBeANumber, sheetRow, "Length", fields[Length]));
             if (!fields[SubType].OrEmpty.IsAnyOf(["Main", "Side", "Siding", "Depot", "Goods"]))
                 messages.Add(Message.Error(Resources.Strings.UnsupportedSubType, sheetRow, fields[SubType]));
             return [.. messages];
@@ -678,7 +679,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                                 if (validationMessages.HasNoStoppingErrors())
                                 {
                                     var trainCategoryPrefix = fields[Object].TrainCategoryPrefix;
-                                    var category = FindOrCreateCategory(trainCategoryPrefix, row.BackgroundColor(_dataSetConfiguration.BackgroundColorColumIndex(WorkSheetName)));
+                                    var category = FindOrCreateCategory(trainCategoryPrefix, row.BackgroundColor(_dataSetConfiguration.BackgroundColorColumnIndex(WorkSheetName)));
                                     current = CreateTrain(rowNumber, fields, category);
                                 }
                                 messages.AddRange(validationMessages);

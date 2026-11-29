@@ -6,7 +6,7 @@ using Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 
 namespace Tellurian.Trains.Models.Timetables.Xpln.Tests;
 
-internal static class ServiceColletionExtensions
+internal static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {

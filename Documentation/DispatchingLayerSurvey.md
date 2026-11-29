@@ -239,7 +239,7 @@ None ──Request──▶ Requested ──Accept──▶ Accepted ──Depar
 
 ### 4.1 Where the tables go
 
-In the same `ScheduleDbContext` model, each with a mapping of its own in `Mappings\` like the others (`S\Model.Databases\ScheduleDbContext.cs:163-192`). A second context cannot be used with `EnsureCreated`, which creates nothing when the database already exists; one model also means one version. `Model.Databases` then references `Model.Dispatching`.
+In the same `PlanDbContext` model, each with a mapping of its own in `Mappings\` like the others (`S\Model.Databases\PlanDbContext.cs:163-192`). A second context cannot be used with `EnsureCreated`, which creates nothing when the database already exists; one model also means one version. `Model.Databases` then references `Model.Dispatching`.
 
 ### 4.2 Tables and columns (PascalCase)
 
@@ -265,7 +265,7 @@ In the same `ScheduleDbContext` model, each with a mapping of its own in `Mappin
 Today the export deletes and creates the database (`S\Model.Databases\DatabaseExportService.cs:36-37`), which would delete an operation.
 
 1. **Export before operation.** The planner's export creates the database with empty dispatch tables and writes `DatabaseInfo`.
-2. **A guard.** `ExportScheduleAsync` refuses when `OperatingSessions` has rows, unless the caller asks for replacement explicitly. One line of protection against the worst mistake at a meeting.
+2. **A guard.** `ExportPlanAsync` refuses when `OperatingSessions` has rows, unless the caller asks for replacement explicitly. One line of protection against the worst mistake at a meeting.
 3. **A corrected plan during a meeting.** A second service, e.g. `DatabaseUpdateService.ReplacePlanAsync(plan)`: reads the operation, recreates the database with the new plan, writes the operation back, in one transaction where the provider allows it, else to a new file that replaces the old. It works because ids are given once and never changed. Before writing back it checks every reference (train, call, track, dispatch stretch): a section whose calls are gone is reported and kept in the log only. Trains with `Origin = Dispatch` are carried over from the old database, since the planner's copy does not have them.
 4. **Reading back in the planner.** `ReadPlanAsync` (`S\Model.Databases\DatabaseImportService.cs:36`) already returns the trains, so it returns the additional ones too, marked by `Origin`. A separate `ReadOperationAsync` returns the `Operation`; the planner needs it only to show what was cancelled.
 5. **The WebAssembly planner cannot write SQLite** (`Requirements specification.md:1765-1787` plans a conversion service for this). With Dispatch on this model, the Dispatch server can do it itself: open a plan file, read it with `PlanFile`, export with `DatabaseExportService`. That removes the dependency on a service that does not exist yet (question 8.1).
