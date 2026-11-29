@@ -4,7 +4,8 @@ namespace Tellurian.Trains.Models.Drawings.Json;
 
 /// <summary>
 /// Source-generated JSON metadata for the content of Module Draw's drawing files; trim and AOT safe. The envelope is
-/// written by <see cref="FileEnvelope"/>. Enum values are written as in the code, e.g. <c>TwoRail</c>; values in
+/// written by <see cref="FileEnvelope"/>; <see cref="DrawingFile{TContent}"/> describes the whole file for the JSON
+/// Schemas (<see cref="DrawingFileSchema"/>). Enum values are written as in the code, e.g. <c>TwoRail</c>; values in
 /// another case, as earlier versions wrote them, are read. Grows kind by kind as the drawing types move here
 /// (<c>LayoutsLayerSurvey.md</c> §7 step 5).
 /// </summary>
@@ -32,4 +33,12 @@ namespace Tellurian.Trains.Models.Drawings.Json;
 [JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.HallPlan))]
 [JsonSerializable(typeof(ModuleFileContent))]
 [JsonSerializable(typeof(IReadOnlyList<DrawingRevision>))]
+[JsonSerializable(typeof(DrawingFile<EndProfile>))]
+[JsonSerializable(typeof(DrawingFile<ModuleFileContent>))]
+[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.Catalogue>))]
+[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.Hall>))]
+[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.HallPlan>))]
+[JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.ModuleStandard), TypeInfoPropertyName = "SharedModuleStandard")]
+[JsonSerializable(typeof(Scale), TypeInfoPropertyName = "SharedScale")]
+[JsonSerializable(typeof(DrawingFileKind))]
 public sealed partial class DrawingJsonContext : JsonSerializerContext;

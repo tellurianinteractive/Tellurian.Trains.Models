@@ -7,6 +7,14 @@
     <ProjectReference Include="..\Drawings\Drawings.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- bUnit for the shared view components (Components/). -->
+    <PackageReference Include="bunit" Version="2.15.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The sample catalogue of Module Draw's tests (TestData/SampleCatalogue.cs). -->
+    <EmbeddedResource Include="TestData\sample.catalogue.json" LogicalName="sample.catalogue.json" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="Json\TestData\**\*.json" Link="TestData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

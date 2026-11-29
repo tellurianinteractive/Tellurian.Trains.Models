@@ -72,3 +72,31 @@ var saved = result.Item;   // revision counted up, log entry added
 
 `HallPlanLayoutImporter` is the `ILayoutImporter` the planner uses: it reads only the operating layout of a hall plan
 file, or of a layout block written on its own, which is the open format for a layout made by any other tool.
+
+`DrawingFileSerializer` writes and reads every kind through these importers and exporters, with a failure to read as
+a `DrawingFileException`; `DrawingIdentity` reads what a file is called without its whole content, `DrawingImport`
+reads many files from a ZIP archive or a folder, `DrawingRevisionLog` works on the revision log in a file, and
+`DrawingFileSchema` generates the JSON Schemas of the files from the same source-generated metadata.
+
+## View components (`Tellurian.Trains.Models.Drawings.Components`)
+
+Read-only Blazor views of the drawings, for any render mode: they render statically without JavaScript, and add pan
+and zoom with JavaScript after the first render.
+
+| Component | What it shows |
+|---|---|
+| `ModuleView` | A module in plan view, with its end plates, shading, track designations, name and, when asked, its measures |
+| `HallView` | A hall: walls, obstacles, doors with their keep-free zones and symbols, no-go zones |
+| `EndProfileView` | An end profile in end view |
+| `EndProfileSheetView` | An end profile with its dimensions, as printed: a plain SVG |
+
+They are built from `DrawingCanvas` (the SVG canvas with grid, scale bar, pan and zoom), the `*Content` renderers,
+`WorldText`, `DimensionLine` and `EmergencyExitSign`, with `Viewport` and the sheet layouts (`EndProfileSheet`) they
+draw with. An app that uses them gets their scoped CSS and `DrawingCanvas.razor.js` as static web assets
+(`_content/Tellurian.Trains.Models.Drawings/`).
+
+```razor
+@using Tellurian.Trains.Models.Drawings.Components
+
+<ModuleView Json="@moduleJson" Layers="ModuleLayers.All | ModuleLayers.Measures" />
+```
