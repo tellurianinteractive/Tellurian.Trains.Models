@@ -1,0 +1,360 @@
+{
+  "format": "tellurian-drawing",
+  "kind": "Module",
+  "schemaVersion": 3,
+  "appVersion": "0.9.1",
+  "content": {
+    "module": {
+      "id": "b0ad5eae-21b7-415e-b6b7-09af4b6a3623",
+      "name": "Curve",
+      "hasFremoDesignation": false,
+      "standard": {
+        "id": "10000000-0000-0000-0000-000000000001",
+        "shortName": "FREMO/H0-RE",
+        "scale": {
+          "shortName": "H0"
+        }
+      },
+      "tracks": [],
+      "addOns": [],
+      "isTurntable": false,
+      "isEndProfileSwitcher": false,
+      "isSignalModule": false,
+      "isStandAlone": false,
+      "revision": 0,
+      "revisionLog": [],
+      "drawing": {
+        "exits": [
+          {
+            "label": "W",
+            "direction": "Left",
+            "endProfile": {
+              "id": "20000000-0000-0000-0000-000000000001",
+              "name": "FREMO-H0-B96"
+            },
+            "orientation": "Normal",
+            "railTopOffset": 0,
+            "pose": {
+              "x": 1.2246467991473532E-13,
+              "y": 0,
+              "heading": 180
+            },
+            "isPositionProvisional": false
+          },
+          {
+            "label": "E",
+            "direction": "Right",
+            "endProfile": {
+              "id": "20000000-0000-0000-0000-000000000001",
+              "name": "FREMO-H0-B96"
+            },
+            "orientation": "Normal",
+            "railTopOffset": 0,
+            "pose": {
+              "x": 1000.0000000000002,
+              "y": 267.9491924311228,
+              "heading": 30
+            },
+            "isPositionProvisional": false
+          }
+        ],
+        "mainPath": {
+          "start": {
+            "x": 1.2246467991473532E-13,
+            "y": 0
+          },
+          "steps": [
+            {
+              "type": "arc",
+              "center": {
+                "x": 0,
+                "y": 2000
+              },
+              "sweep": 30
+            }
+          ],
+          "isClosed": false
+        },
+        "sides": [
+          {
+            "fromExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 1.3777276490407724E-13,
+                "y": -250
+              },
+              "steps": [
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 0,
+                    "y": 2000
+                  },
+                  "sweep": 29.999999999999996
+                }
+              ],
+              "isClosed": false
+            }
+          },
+          {
+            "fromExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 875.0000000000002,
+                "y": 484.4555433772325
+              },
+              "steps": [
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 0,
+                    "y": 2000
+                  },
+                  "sweep": -29.999999999999996
+                }
+              ],
+              "isClosed": false
+            }
+          }
+        ],
+        "sections": [
+          {
+            "label": "1",
+            "outline": {
+              "start": {
+                "x": 1.3777276490407724E-13,
+                "y": -250
+              },
+              "steps": [
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 0,
+                    "y": 2000
+                  },
+                  "sweep": 29.999999999999996
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 875.0000000000002,
+                    "y": 484.4555433772325
+                  }
+                },
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 0,
+                    "y": 2000
+                  },
+                  "sweep": -29.999999999999996
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1.3777276490407724E-13,
+                    "y": -250
+                  }
+                }
+              ],
+              "isClosed": true
+            }
+          }
+        ],
+        "internalJoints": [],
+        "trackElements": [
+          {
+            "type": "flex",
+            "path": {
+              "start": {
+                "x": 1.2246467991473532E-13,
+                "y": 0
+              },
+              "steps": [
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 0,
+                    "y": 2000
+                  },
+                  "sweep": 30
+                }
+              ],
+              "isClosed": false
+            },
+            "id": 1,
+            "isNarrowGauge": false,
+            "isGenerated": true
+          }
+        ],
+        "operatorSpaces": [],
+        "publicSides": [],
+        "duckUnderAreas": [],
+        "labels": [],
+        "registryMeasures": {
+          "radius": 2000,
+          "angle": 30
+        },
+        "autoDraw": {
+          "generatorVersion": "1.2",
+          "parameters": {
+            "name": "Curve",
+            "standard": "FREMO/H0-RE",
+            "radius": 2000,
+            "angle": 30,
+            "exits": [
+              {
+                "label": "W",
+                "direction": "Left",
+                "endProfile": "FREMO-H0-B96"
+              },
+              {
+                "label": "E",
+                "direction": "Right",
+                "endProfile": "FREMO-H0-B96"
+              }
+            ],
+            "isEndOfLine": false,
+            "isDuckunder": false,
+            "isTurntable": false,
+            "isEndProfileSwitcher": false,
+            "isOperationPlace": false,
+            "curveDirection": "Left",
+            "straightPosition": "Before",
+            "wideningSide": "Left",
+            "taperAngle": 45
+          }
+        }
+      }
+    },
+    "endProfiles": [
+      {
+        "id": "20000000-0000-0000-0000-000000000001",
+        "designation": "FREMO-H0-B96",
+        "scale": "H0",
+        "standards": [],
+        "outline": {
+          "start": {
+            "x": -250,
+            "y": -140
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -140
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -40
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -250,
+                "y": -40
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -250,
+                "y": -140
+              }
+            }
+          ],
+          "isClosed": true
+        },
+        "groundLine": {
+          "start": {
+            "x": -250,
+            "y": -40
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -40
+              }
+            }
+          ],
+          "isClosed": false
+        },
+        "tracks": [
+          {
+            "offset": 0,
+            "gauges": [
+              16.5
+            ],
+            "railSystem": "TwoRail"
+          }
+        ],
+        "screwHoles": [
+          {
+            "center": {
+              "x": -150,
+              "y": -70
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": 150,
+              "y": -70
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": -150,
+              "y": -110
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": 150,
+              "y": -110
+            },
+            "diameter": 8
+          }
+        ],
+        "dowels": [],
+        "screwHolePattern": "FREMO-H0",
+        "revision": 0,
+        "revisionLog": []
+      }
+    ],
+    "measures": {
+      "length": 1047.1975511965977,
+      "straight": 0,
+      "radius": 2000,
+      "angle": 30,
+      "width": 500.00000000000045,
+      "trackLength": 1047.1975511965977,
+      "numberOfSections": 1
+    }
+  }
+}

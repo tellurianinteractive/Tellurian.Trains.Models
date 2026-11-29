@@ -1,0 +1,493 @@
+{
+  "format": "tellurian-drawing",
+  "kind": "Module",
+  "schemaVersion": 3,
+  "appVersion": "0.9.1",
+  "content": {
+    "module": {
+      "id": "7eb2fa11-dbd1-4429-a362-64fdcc432b53",
+      "name": "Straight",
+      "prefix": "AOw",
+      "number": 12,
+      "hasFremoDesignation": false,
+      "packageLabel": "Box 1",
+      "moduleOwners": "A. Owner, Club",
+      "standard": {
+        "id": "10000000-0000-0000-0000-000000000001",
+        "shortName": "FREMO/H0-RE",
+        "scale": {
+          "shortName": "H0"
+        }
+      },
+      "operationLocation": {
+        "kind": "Station",
+        "isShadow": false,
+        "isManned": false,
+        "hasTurntable": false,
+        "hasSignals": false,
+        "hasPassengerExchange": true,
+        "hasCargoExchange": true,
+        "id": 0,
+        "name": "Tellby",
+        "signature": "Tby",
+        "countryCode": "SE",
+        "isChangingTrainDirectionPossible": true,
+        "isTerminus": false,
+        "isHarbour": false,
+        "isKeyRequired": true,
+        "centre": 0.6,
+        "tracks": [
+          {
+            "id": 1,
+            "designation": "1",
+            "displayOrder": 1,
+            "isScheduled": true,
+            "isMain": true,
+            "length": 0.1,
+            "isLengthEntered": true,
+            "isStub": false,
+            "isStubEntered": false,
+            "platformLength": 0.3,
+            "isLockable": false,
+            "usage": "Passenger trains",
+            "direction": "LeftToRight",
+            "speedLimit": 40
+          }
+        ]
+      },
+      "addOns": [],
+      "representsFromYear": 1965,
+      "representsUptoYear": 1980,
+      "speedLimit": 60,
+      "isTurntable": false,
+      "isEndProfileSwitcher": false,
+      "isSignalModule": false,
+      "isStandAlone": false,
+      "note": "Note with \u0022quotes\u0022, \u00E5\u00E4\u00F6 and \u2030.",
+      "revision": 4,
+      "revisionLog": [],
+      "externalReferences": {
+        "moduleRegistry": {
+          "stationId": 1234,
+          "moduleId": 5678
+        }
+      },
+      "drawing": {
+        "exits": [
+          {
+            "label": "W",
+            "direction": "Left",
+            "endProfile": {
+              "id": "20000000-0000-0000-0000-000000000001",
+              "name": "FREMO-H0-B96"
+            },
+            "orientation": "Normal",
+            "railTopOffset": 0,
+            "pose": {
+              "x": 0,
+              "y": 0,
+              "heading": 180
+            },
+            "isPositionProvisional": false
+          },
+          {
+            "label": "E",
+            "direction": "Right",
+            "endProfile": {
+              "id": "20000000-0000-0000-0000-000000000001",
+              "name": "FREMO-H0-B96"
+            },
+            "orientation": "Normal",
+            "railTopOffset": 0,
+            "pose": {
+              "x": 1200,
+              "y": 0,
+              "heading": 0
+            },
+            "isPositionProvisional": false
+          }
+        ],
+        "mainPath": {
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 1200,
+                "y": 0
+              }
+            }
+          ],
+          "isClosed": false
+        },
+        "sides": [
+          {
+            "fromExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 0,
+                "y": -250
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": -250
+                  }
+                }
+              ],
+              "isClosed": false
+            }
+          },
+          {
+            "fromExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 1200,
+                "y": 250
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": 250
+                  }
+                }
+              ],
+              "isClosed": false
+            }
+          }
+        ],
+        "sections": [
+          {
+            "label": "1",
+            "outline": {
+              "start": {
+                "x": 0,
+                "y": -250
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": -250
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": 250
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": 250
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": -250
+                  }
+                }
+              ],
+              "isClosed": true
+            }
+          }
+        ],
+        "internalJoints": [],
+        "trackElements": [
+          {
+            "type": "flex",
+            "path": {
+              "start": {
+                "x": 0,
+                "y": 0
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": 0
+                  }
+                }
+              ],
+              "isClosed": false
+            },
+            "id": 1,
+            "isNarrowGauge": false,
+            "isGenerated": true
+          },
+          {
+            "type": "straight",
+            "start": {
+              "x": 100,
+              "y": 0,
+              "heading": 0
+            },
+            "length": 100,
+            "id": 2,
+            "stationTrackId": 1,
+            "isNarrowGauge": false,
+            "isGenerated": false
+          },
+          {
+            "type": "curve",
+            "start": {
+              "x": 200,
+              "y": 0,
+              "heading": 0
+            },
+            "radius": 1000,
+            "angle": -10,
+            "id": 3,
+            "isNarrowGauge": false,
+            "isGenerated": false
+          },
+          {
+            "type": "turnout",
+            "start": {
+              "x": 300,
+              "y": 0,
+              "heading": 0
+            },
+            "kind": "Left",
+            "length": 230,
+            "radius": 900,
+            "angle": 12,
+            "id": 4,
+            "isNarrowGauge": false,
+            "isGenerated": false
+          },
+          {
+            "type": "turnout",
+            "start": {
+              "x": 600,
+              "y": 0,
+              "heading": 0
+            },
+            "kind": "CurvedRight",
+            "length": 230,
+            "radius": 1200,
+            "angle": 15,
+            "innerRadius": 800,
+            "innerAngle": 20,
+            "id": 5,
+            "isNarrowGauge": false,
+            "isGenerated": false
+          },
+          {
+            "type": "crossing",
+            "center": {
+              "x": 900,
+              "y": 0,
+              "heading": 5
+            },
+            "length": 200,
+            "angle": 15,
+            "id": 6,
+            "isNarrowGauge": true,
+            "isGenerated": false
+          },
+          {
+            "type": "doubleSlip",
+            "center": {
+              "x": 1000,
+              "y": 0,
+              "heading": 0
+            },
+            "length": 200,
+            "angle": 15,
+            "id": 7,
+            "isNarrowGauge": false,
+            "isGenerated": false
+          },
+          {
+            "type": "bufferStop",
+            "pose": {
+              "x": 1100,
+              "y": 0,
+              "heading": 180
+            },
+            "id": 8,
+            "isNarrowGauge": false,
+            "isGenerated": false
+          }
+        ],
+        "operatorSpaces": [],
+        "publicSides": [
+          {
+            "attachment": {
+              "sideIndex": 1,
+              "from": 100,
+              "to": 500
+            }
+          }
+        ],
+        "duckUnderAreas": [],
+        "labels": [
+          {
+            "kind": "StationName",
+            "text": "Tellby",
+            "pose": {
+              "x": 600,
+              "y": 100,
+              "heading": 0
+            }
+          },
+          {
+            "kind": "PlatformEdge",
+            "pose": {
+              "x": 400,
+              "y": 0,
+              "heading": 0
+            },
+            "length": 300
+          }
+        ],
+        "registryMeasures": {
+          "straight": 1200
+        }
+      }
+    },
+    "endProfiles": [
+      {
+        "id": "20000000-0000-0000-0000-000000000001",
+        "designation": "FREMO-H0-B96",
+        "scale": "H0",
+        "standards": [],
+        "outline": {
+          "start": {
+            "x": -250,
+            "y": -140
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -140
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -40
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -250,
+                "y": -40
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -250,
+                "y": -140
+              }
+            }
+          ],
+          "isClosed": true
+        },
+        "groundLine": {
+          "start": {
+            "x": -250,
+            "y": -40
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -40
+              }
+            }
+          ],
+          "isClosed": false
+        },
+        "tracks": [
+          {
+            "offset": 0,
+            "gauges": [
+              16.5
+            ],
+            "railSystem": "TwoRail"
+          }
+        ],
+        "screwHoles": [
+          {
+            "center": {
+              "x": -150,
+              "y": -70
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": 150,
+              "y": -70
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": -150,
+              "y": -110
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": 150,
+              "y": -110
+            },
+            "diameter": 8
+          }
+        ],
+        "dowels": [],
+        "screwHolePattern": "FREMO-H0",
+        "revision": 0,
+        "revisionLog": []
+      }
+    ],
+    "measures": {
+      "length": 1200,
+      "straight": 1200,
+      "angle": 0,
+      "width": 500,
+      "trackLength": 3727.9906167256922,
+      "numberOfSections": 1
+    }
+  }
+}

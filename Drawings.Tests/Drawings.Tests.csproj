@@ -9,6 +9,8 @@
   <ItemGroup>
     <!-- bUnit for the shared view components (Components/). -->
     <PackageReference Include="bunit" Version="2.15.2" />
+    <!-- Validates drawing files against the generated JSON Schemas (Json/SchemaValidator.cs). -->
+    <PackageReference Include="JsonSchema.Net" Version="9.7.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- The sample catalogue of Module Draw's tests (TestData/SampleCatalogue.cs). -->
@@ -16,5 +18,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestData\**\*.json" Link="TestData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The published schemas and their examples, as in schemas/ of Module Draw's repository, to compare with what is generated. -->
+    <None Include="Json\Schemas\*.json" Link="Schemas\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Json\Examples\*.json" Link="Examples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

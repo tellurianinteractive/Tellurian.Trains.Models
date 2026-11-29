@@ -1,0 +1,435 @@
+{
+  "format": "tellurian-drawing",
+  "kind": "Module",
+  "schemaVersion": 3,
+  "appVersion": "0.11.1",
+  "content": {
+    "module": {
+      "id": "f699d4f8-b40f-4b8f-9adb-b5afaedfed24",
+      "name": "Summer curve",
+      "hasFremoDesignation": false,
+      "standard": {
+        "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4b02",
+        "shortName": "MMM-2R",
+        "scale": {
+          "shortName": "H0"
+        }
+      },
+      "tracks": [],
+      "addOns": [
+        {
+          "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4c01",
+          "name": "MMM-Summer"
+        }
+      ],
+      "isTurntable": false,
+      "isEndProfileSwitcher": false,
+      "isSignalModule": false,
+      "isStandAlone": false,
+      "revision": 0,
+      "revisionLog": [],
+      "drawing": {
+        "exits": [
+          {
+            "label": "W",
+            "direction": "Left",
+            "endProfile": {
+              "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4d03",
+              "name": "MMM480"
+            },
+            "orientation": "Normal",
+            "railTopOffset": 0,
+            "pose": {
+              "x": 0,
+              "y": 0,
+              "heading": 180
+            },
+            "isPositionProvisional": false
+          },
+          {
+            "label": "E",
+            "direction": "Right",
+            "endProfile": {
+              "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4d03",
+              "name": "MMM480"
+            },
+            "orientation": "Normal",
+            "railTopOffset": 0,
+            "pose": {
+              "x": 1316.7261889578035,
+              "y": 545.4058453981606,
+              "heading": 45
+            },
+            "isPositionProvisional": false
+          }
+        ],
+        "mainPath": {
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 150,
+                "y": 0
+              }
+            },
+            {
+              "type": "arc",
+              "center": {
+                "x": 150,
+                "y": 1500
+              },
+              "sweep": 45
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 1316.7261889578035,
+                "y": 545.4058453981606
+              }
+            }
+          ],
+          "isClosed": false
+        },
+        "sides": [
+          {
+            "fromExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 0,
+                "y": -240
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 150,
+                    "y": -240
+                  }
+                },
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 150,
+                    "y": 1500
+                  },
+                  "sweep": 45
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1486.431816442575,
+                    "y": 375.7002179133892
+                  }
+                }
+              ],
+              "isClosed": false
+            }
+          },
+          {
+            "fromExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 1147.020561473032,
+                "y": 715.111472882932
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1040.95454429505,
+                    "y": 609.04545570495
+                  }
+                },
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 150,
+                    "y": 1500
+                  },
+                  "sweep": -45
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": 240
+                  }
+                }
+              ],
+              "isClosed": false
+            }
+          }
+        ],
+        "sections": [
+          {
+            "label": "1",
+            "outline": {
+              "start": {
+                "x": 0,
+                "y": -240
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 150,
+                    "y": -240
+                  }
+                },
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 150,
+                    "y": 1500
+                  },
+                  "sweep": 45
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1486.431816442575,
+                    "y": 375.7002179133892
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1147.020561473032,
+                    "y": 715.111472882932
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1040.95454429505,
+                    "y": 609.04545570495
+                  }
+                },
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 150,
+                    "y": 1500
+                  },
+                  "sweep": -45
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": 240
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": -240
+                  }
+                }
+              ],
+              "isClosed": true
+            }
+          }
+        ],
+        "internalJoints": [],
+        "trackElements": [
+          {
+            "type": "flex",
+            "path": {
+              "start": {
+                "x": 0,
+                "y": 0
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 150,
+                    "y": 0
+                  }
+                },
+                {
+                  "type": "arc",
+                  "center": {
+                    "x": 150,
+                    "y": 1500
+                  },
+                  "sweep": 45
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1316.7261889578035,
+                    "y": 545.4058453981606
+                  }
+                }
+              ],
+              "isClosed": false
+            },
+            "id": 1,
+            "isNarrowGauge": false,
+            "isGenerated": true
+          }
+        ],
+        "operatorSpaces": [],
+        "publicSides": [],
+        "duckUnderAreas": [],
+        "labels": [],
+        "registryMeasures": {
+          "straight": 300,
+          "radius": 1500,
+          "angle": 45
+        },
+        "autoDraw": {
+          "generatorVersion": "1.2",
+          "parameters": {
+            "name": "Summer curve",
+            "standard": "MMM-2R/SSM",
+            "straight": 300,
+            "radius": 1500,
+            "angle": 45,
+            "exits": [],
+            "isEndOfLine": false,
+            "isDuckunder": false,
+            "isTurntable": false,
+            "isEndProfileSwitcher": false,
+            "isOperationPlace": false,
+            "curveDirection": "Left",
+            "straightPosition": "Split",
+            "wideningSide": "Left",
+            "taperAngle": 45
+          }
+        }
+      }
+    },
+    "endProfiles": [
+      {
+        "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4d03",
+        "designation": "MMM480",
+        "scale": "H0",
+        "standards": [
+          {
+            "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4b02",
+            "name": "MMM-2R"
+          }
+        ],
+        "outline": {
+          "start": {
+            "x": -240,
+            "y": -120
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 240,
+                "y": -120
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 240,
+                "y": -40
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -240,
+                "y": -40
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -240,
+                "y": -120
+              }
+            }
+          ],
+          "isClosed": true
+        },
+        "groundLine": {
+          "start": {
+            "x": -240,
+            "y": -40
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 240,
+                "y": -40
+              }
+            }
+          ],
+          "isClosed": false
+        },
+        "tracks": [
+          {
+            "offset": 0,
+            "gauges": [
+              16.5
+            ],
+            "railSystem": "TwoRail"
+          }
+        ],
+        "screwHoles": [
+          {
+            "center": {
+              "x": -200,
+              "y": -80
+            },
+            "diameter": 8
+          },
+          {
+            "center": {
+              "x": 200,
+              "y": -80
+            },
+            "diameter": 8
+          }
+        ],
+        "dowels": [],
+        "screwHolePattern": "MMM",
+        "source": {
+          "title": "MMM: MMM-2R end profile 480. Provisional values, to be drawn from the published MMM PDF.",
+          "revision": "provisional"
+        },
+        "revision": 0,
+        "revisionLog": []
+      }
+    ],
+    "measures": {
+      "length": 1478.0972450961724,
+      "straight": 299.9999999999999,
+      "radius": 1500,
+      "angle": 45,
+      "width": 480.0000000000002,
+      "trackLength": 1478.0972450961724,
+      "numberOfSections": 1
+    }
+  }
+}
