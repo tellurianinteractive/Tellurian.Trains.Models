@@ -10,11 +10,6 @@
 		<PackageReference Include="Tellurian.Utilities" Version="3.0.0" />
 	</ItemGroup>
   <ItemGroup>
-    <Compile Remove="TestRepository.cs" />
-    <Compile Remove="TimetableTests.cs" />
-    <Compile Remove="TrackLayoutTests.cs" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\Timetables\Timetables.csproj" />
     <ProjectReference Include="..\Drawings\Drawings.csproj" />
     <ProjectReference Include="..\Timetables.Xpln\Timetables.Xpln.csproj" />
