@@ -15,7 +15,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// left alone, as is one that exchanges no passengers. From version 3 the plan says which tracks have a platform, as a
 /// hall plan does, and nothing is added when it is read.
 /// </remarks>
-public static class SchemaVersion3
+internal static class SchemaVersion3
 {
     /// <summary>The step from schema version 2.</summary>
     public static FileMigration Migration { get; } = new(2, Migrate);

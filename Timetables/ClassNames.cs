@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Resources;
 
-namespace Tellurian.Trains.Models.Timetables.Resources;
+namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>
 /// Resolves a model class name to its localised display name in the current UI language, from the
@@ -14,7 +14,7 @@ namespace Tellurian.Trains.Models.Timetables.Resources;
 /// <see cref="CultureInfo.CurrentUICulture"/> at call time, which the application sets when the user
 /// chooses a language; an unknown key falls back to the key itself.
 /// </remarks>
-public static class ClassNames
+internal static class ClassNames
 {
     private static readonly ResourceManager Manager =
         new("Tellurian.Trains.Models.Timetables.Resources.Classes", typeof(ClassNames).Assembly);

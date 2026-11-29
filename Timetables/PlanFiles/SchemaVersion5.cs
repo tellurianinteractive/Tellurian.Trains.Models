@@ -13,7 +13,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// <c>standard</c>, moves to the Registry's entry of the standard's <c>externalReferences</c> (<c>standardId</c>), where
 /// every drawing file has it. A standard whose <c>id</c> is already a GUID is left as it is.
 /// </remarks>
-public static class SchemaVersion5
+internal static class SchemaVersion5
 {
     /// <summary>The step from schema version 4.</summary>
     public static FileMigration Migration { get; } = new(4, Migrate);

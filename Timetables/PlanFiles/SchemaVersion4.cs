@@ -16,7 +16,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// changed later takes a migration of its own, writing the old default where the value is missing.</item>
 /// </list>
 /// </remarks>
-public static class SchemaVersion4
+internal static class SchemaVersion4
 {
     /// <summary>The step from schema version 3.</summary>
     public static FileMigration Migration { get; } = new(3, Migrate);

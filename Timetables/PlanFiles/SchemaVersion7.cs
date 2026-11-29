@@ -15,7 +15,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// (<c>previousLocationId</c>, <c>nextLocationId</c>, <c>appliesInBothDirections</c>) moves to the timetable's
 /// <c>stationTrackRoutes</c>, by the location's and the track's ids.
 /// </remarks>
-public static class SchemaVersion7
+internal static class SchemaVersion7
 {
     /// <summary>The step from schema version 6.</summary>
     public static FileMigration Migration { get; } = new(6, Migrate);

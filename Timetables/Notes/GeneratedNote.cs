@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using Microsoft.AspNetCore.Components;
-using ClassNames = Tellurian.Trains.Models.Timetables.Resources.ClassNames;
 using NoteResources = Tellurian.Trains.Models.Timetables.Resources.Notes;
 
 namespace Tellurian.Trains.Models.Timetables;

@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -140,11 +139,10 @@ public sealed class DrawnLayout
 
 /// <summary>
 /// Writes and reads a <see cref="DrawnLayout"/> as the layout block of a hall plan file (<see cref="DrawnLayout.ToBlock"/>),
-/// with the layout's own options and metadata whatever options the hall plan around it has. Public, so that another
-/// app's source-generated serialiser that writes a hall plan uses it.
+/// with the layout's own options and metadata whatever options the hall plan around it has. A hall plan is serialised
+/// by this package's own JSON contexts only.
 /// </summary>
-[EditorBrowsable(EditorBrowsableState.Never)]
-public sealed class DrawnLayoutJsonConverter : JsonConverter<DrawnLayout>
+internal sealed class DrawnLayoutJsonConverter : JsonConverter<DrawnLayout>
 {
     /// <inheritdoc/>
     public override DrawnLayout? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>

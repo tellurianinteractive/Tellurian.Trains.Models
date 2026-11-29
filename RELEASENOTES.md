@@ -65,5 +65,21 @@ Tellurian.Trains.Schedules 5.0.0; plan files (schema version 7) and drawing file
   - `sessions.BitPattern`, the counterpart of `Sessions.FromBitPattern`.
   - `HallContent.HandlesOf`, a parameter giving the handles drawn for a selected hall item.
   - `DoorSymbols`: where a door's opening, entrance arrow, emergency exit sign and label are drawn in a hall.
+- **Plan, not schedule, in the service contracts.** `IImportService.ImportScheduleAsync(name)` is
+  `ImportPlanAsync(name, cancellationToken)`, `IExportService.ExportScheduleAsync(schedule)` is
+  `ExportPlanAsync(plan, cancellationToken)`, `ScheduleDbContext` is `PlanDbContext` (the database schema is unchanged),
+  the extension class `PlanReading` is `PlanDbContextExtensions`, `XplnImportOptions.ScheduleNameFrom` is `PlanNameFrom`
+  and `IDataSetProvider.ImportSchedule` is `ImportDataSet`.
+- **Lists and cancellation in the catalogue services.** `ICompaniesService.GetAllCompaniesAsync` (was
+  `GetAllCompaiesAsync`) and `ITrainCategoriesService.GetAllTrainCategoriesAsync` take a `CancellationToken` and return
+  `IReadOnlyList<T>`. All import and export services pass the token on to their reading and writing.
+- **Spelling.** `CommonDayPatterns.Thuesday` is `Tuesday`; `DataSetConfiguration.BackgroundColorColumIndex` is
+  `BackgroundColorColumnIndex`; the parameter of `IDataSetProvider.ImportDataSet` is `configuration`.
+- **Sealed:** `CompaniesFromJsonService`, `EmptyCompaniesService`, `JsonExportService`, `JsonImportService`,
+  `TrainCategoriesFromCsvService`, `DatabaseExportService`, `DatabaseImportService`, `PlanDbContext`,
+  `DataSetConfiguration` and `WorksheetConfiguration`.
+- **No longer public:** the plan file migration steps `SchemaVersion1` to `SchemaVersion7` (use
+  `PlanFileMigrations.All`), `ClassNames`, `DrawnLayoutJsonConverter` and, in the XPLN importer, `StringExtensions` and
+  `LayoutExtensions` (was `LayoutExtenstions`).
 - **Removed:** the Microsoft Access importer; the reflection-based JSON helpers on `ImportResult<T>` (`Json()` and
   `Write()`); the Planning utilities, which moved with the Timetable Planner to its own repository.

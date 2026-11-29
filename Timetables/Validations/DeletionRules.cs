@@ -1,5 +1,3 @@
-using Tellurian.Trains.Models.Timetables.Resources;
-
 namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>

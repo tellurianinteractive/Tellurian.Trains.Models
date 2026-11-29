@@ -22,7 +22,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// a country written as an object, and train parts without an id of their own.
 /// </para>
 /// </remarks>
-public static class SchemaVersion1
+internal static class SchemaVersion1
 {
     /// <summary>The step from schema version 0.</summary>
     public static FileMigration Migration { get; } = new(0, content => new Migrator(content).Run());

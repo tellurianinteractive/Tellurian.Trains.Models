@@ -15,7 +15,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// The codes are copied here as the catalogue had them, so the step doesn't depend on it.</item>
 /// </list>
 /// </remarks>
-public static class SchemaVersion2
+internal static class SchemaVersion2
 {
     /// <summary>The step from schema version 1.</summary>
     public static FileMigration Migration { get; } = new(1, Migrate);

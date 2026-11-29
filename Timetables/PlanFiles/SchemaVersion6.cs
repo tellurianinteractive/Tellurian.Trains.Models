@@ -16,7 +16,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// a stretch, and the order of the locations along the lines, are not in a version 5 plan; they come with the next
 /// update from the hall plan.
 /// </remarks>
-public static class SchemaVersion6
+internal static class SchemaVersion6
 {
     /// <summary>The step from schema version 5.</summary>
     public static FileMigration Migration { get; } = new(5, Migrate);

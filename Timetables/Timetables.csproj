@@ -26,6 +26,9 @@
     <ProjectReference Include="..\Layouts\Layouts.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Tellurian.Trains.Models.Timetables.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Update="Resources\Days.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
