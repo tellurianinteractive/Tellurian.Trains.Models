@@ -132,12 +132,6 @@
   <data name="FeatureIsNotSupported" xml:space="preserve">
     <value>Funktion {0} wird nicht unterstützt.</value>
   </data>
-  <data name="UseLoco" xml:space="preserve">
-    <value>Benutze Lok {0}.</value>
-  </data>
-  <data name="UseLocoClasses" xml:space="preserve">
-    <value>Benutze Lok {0}, Klasse {1}.</value>
-  </data>
   <data name="Warning" xml:space="preserve">
     <value>Warnung</value>
   </data>

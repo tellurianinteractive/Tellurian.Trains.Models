@@ -5,7 +5,7 @@ namespace Tellurian.Trains.Models.Timetables.Xpln.Extensions;
 
 /// <summary>
 /// Extension methods for string manipulation specific to XPLN data import.
-/// Provides utilities for parsing train identifiers, company signatures, and time values.
+/// Provides utilities for parsing train identifiers, vehicle numbers, and time values.
 /// </summary>
 internal static partial class StringExtensions
 {
@@ -14,16 +14,6 @@ internal static partial class StringExtensions
 
     extension(string value)
     {
-        /// <summary>
-        /// Extracts the operating company signature from a locomotive identifier.
-        /// The signature is the portion before the first delimiter (underscore, hyphen, period, or space).
-        /// </summary>
-        /// <example>
-        /// "DB_218" returns "DB", "SJ-Rc6" returns "SJ".
-        /// </example>
-        public string LocoOperatingCompanySignature =>
-            value.UntilOrEmpty(['_', '-', '.', ' ']);
-
         /// <summary>
         /// Extracts the vehicle number from a locomotive or trainset identifier as the trailing run of digits.
         /// Unlike <c>NumberOrZero</c>, this handles identifiers where the number follows a non-letter separator.

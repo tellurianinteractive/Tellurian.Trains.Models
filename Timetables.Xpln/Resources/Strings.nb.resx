@@ -150,12 +150,6 @@
   <data name="NotAllFieldsArePresent" xml:space="preserve">
     <value>{0}: Ikke alle felt er til stede, forventet antall er {1}, faktisk antall er {2}.</value>
   </data>
-  <data name="UseLoco" xml:space="preserve">
-    <value>Bruk lok {0}.</value>
-  </data>
-  <data name="UseLocoClasses" xml:space="preserve">
-    <value>Bruk lok {0}, type {1}.</value>
-  </data>
   <data name="Error" xml:space="preserve">
     <value>Feil</value>
   </data>

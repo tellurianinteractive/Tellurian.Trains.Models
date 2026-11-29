@@ -20,7 +20,6 @@ internal static class ServiceCollectionExtensions
                 config.AddFilter("Microsoft", LogLevel.Warning); // Filter for specific namespace
             });
             services.AddSingleton<IDataSetProvider, OdsDataSetProvider>();
-            services.AddSingleton<ICompaniesService, CompaniesFromJsonService>();
             services.AddSingleton<ITrainCategoriesService, TrainCategoriesFromCsvService>();
             return services;
         }

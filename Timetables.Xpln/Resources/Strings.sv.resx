@@ -153,12 +153,6 @@
   <data name="NotAllFieldsArePresent" xml:space="preserve">
     <value>{0}: Alla fält är inte närvarande, förväntat antal är {1}, faktisk antal är {2}.</value>
   </data>
-  <data name="UseLoco" xml:space="preserve">
-    <value>Använd lok {0}.</value>
-  </data>
-  <data name="UseLocoClasses" xml:space="preserve">
-    <value>Använd lok {0}, littera {1}.</value>
-  </data>
   <data name="Information" xml:space="preserve">
     <value>Information</value>
   </data>

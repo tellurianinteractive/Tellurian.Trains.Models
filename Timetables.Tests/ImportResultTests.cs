@@ -57,10 +57,9 @@ public class ImportResultTests
         if (file.Exists)
         {
             var provider = new OdsDataSetProvider(NullLogger<OdsDataSetProvider>.Instance);
-            var operatingCompainesService = new CompaniesFromJsonService();
             var trainCategoriesService = new TrainCategoriesFromCsvService();
 
-            using var importer = new XplnDataImporter(file, provider, operatingCompainesService, trainCategoriesService, NullLogger<XplnDataImporter>.Instance);
+            using var importer = new XplnDataImporter(file, provider, trainCategoriesService, NullLogger<XplnDataImporter>.Instance);
             return await importer.ImportPlanAsync(Path.GetFileNameWithoutExtension(testFilePath));
         }
         return ImportResult<Plan>.Failure(Message.System($"File {testFilePath} not found."));

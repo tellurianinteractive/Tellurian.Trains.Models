@@ -295,24 +295,6 @@ namespace Tellurian.Trains.Models.Timetables.Xpln.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use loco {0}..
-        /// </summary>
-        internal static string UseLoco {
-            get {
-                return ResourceManager.GetString("UseLoco", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use loco {0}, classes {1}..
-        /// </summary>
-        internal static string UseLocoClasses {
-            get {
-                return ResourceManager.GetString("UseLocoClasses", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Warning.
         /// </summary>
         internal static string Warning {

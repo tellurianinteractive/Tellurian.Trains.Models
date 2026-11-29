@@ -16,7 +16,6 @@ internal static class VehicleExtensions
     /// <param name="vehicleType">The type of vehicle (Locomotive, Trainset, etc.).</param>
     /// <param name="number">The vehicle number.</param>
     /// <param name="vehicleClass">The vehicle class (e.g., "BR 218").</param>
-    /// <param name="company">The operating company (optional).</param>
     /// <param name="externalId">External identifier (optional).</param>
     /// <param name="remark">Remark or description (optional).</param>
     /// <returns>The VehicleSchedule that TrainParts should be added to.</returns>
@@ -26,7 +25,6 @@ internal static class VehicleExtensions
         ScheduledObjectType vehicleType,
         int number,
         string? vehicleClass = null,
-        Company? company = null,
         string? externalId = null,
         string? remark = null)
     {
@@ -35,8 +33,6 @@ internal static class VehicleExtensions
         var vehicle = new ScheduledObject(id, vehicleType, number == 0 ? id : number)
         {
             Class = vehicleClass ?? string.Empty,
-            Company = company,
-            CompanyId = company?.Id,
             ExternalId = externalId,
             Remark = remark
         };

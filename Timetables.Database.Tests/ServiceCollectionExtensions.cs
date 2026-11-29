@@ -19,7 +19,6 @@ internal static class ServiceCollectionExtensions
             config.AddFilter("Microsoft", LogLevel.Warning);
         });
         services.AddSingleton<IDataSetProvider, OdsDataSetProvider>();
-        services.AddSingleton<ICompaniesService, CompaniesFromJsonService>();
         services.AddSingleton<ITrainCategoriesService, TrainCategoriesFromCsvService>();
         return services;
     }

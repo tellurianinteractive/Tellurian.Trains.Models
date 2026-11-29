@@ -9,7 +9,7 @@ Import railway schedules from XPLN spreadsheet files (ODS and XLSX) into a valid
 - **Complete data import** - Extracts layout, trains, schedules, vehicles, and driver duties
 - **Comprehensive validation** - Two-phase validation catches data integrity issues and scheduling conflicts
 - **Multi-language messages** - Error and warning messages in English, German, Danish, Norwegian, and Swedish
-- **Reference data integration** - Automatic lookup of operating companies and train categories from bundled data
+- **Reference data integration** - Automatic lookup of train categories from bundled data
 - **Cell styling support** - Extracts background colors from traindef rows for train category coloring
 - **Flexible time parsing** - Handles multiple time formats (HH:mm, HH:mm:ss, decimal day fractions)
 
@@ -58,7 +58,7 @@ The XPLN SubType field determines which `OperationLocation` subclass is created:
 |-----|--------------|-------------|
 | `traindef` | `Train` | Number, category (extracted from *Name* and color from row background color) |
 | `timetable` | `StationCall` | Station, track, arrival/departure times, remarks (see *Station call conventions* below) |
-| `locomotive` | `TextCallNote` | Adds loco info as driver/station note on first call; sets train's operating company |
+| `locomotive` | – | Not imported here; locos are read from the loco schedules. XPLN has no operating companies, so none are derived from loco names |
 | `trainset` | `TextCallNote` | Adds trainset info as driver note on first call |
 | `wheel` | `Train.Length` | Max train length: values below 100 are read as axles, 100 and above as centimetres and converted to metres |
 | `group` | `Train.Groups` | Train classification (e.g., *P_Zug* = Passenger, *G_Zug* = Freight or else actual value) |
@@ -127,7 +127,6 @@ using Microsoft.Extensions.Logging;
 
 // Create services
 var loggerFactory = LoggerFactory.Create(b => b.AddConsole());
-var companiesService = new CompaniesFromJsonService();
 var categoriesService = new TrainCategoriesFromCsvService();
 
 // Import from ODS file
@@ -135,7 +134,6 @@ var file = new FileInfo("schedule.ods");
 using var importer = new XplnDataImporter(
     file,
     new OdsDataSetProvider(loggerFactory.CreateLogger<OdsDataSetProvider>()),
-    companiesService,
     categoriesService,
     loggerFactory.CreateLogger<XplnDataImporter>());
 

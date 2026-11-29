@@ -29,11 +29,9 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     private readonly Stream _inputStream;
     private readonly IDataSetProvider _dataSetProvider;
     private readonly ILogger _logger;
-    private readonly ICompaniesService _operatingCompaniesService;
     private readonly ITrainCategoriesService _trainCategoriesService;
     private readonly XplnImportOptions _options;
     private readonly DataSetConfiguration _dataSetConfiguration = CreateDataSetConfiguration();
-    private List<Company> _operatingCompanies = [];
     private List<TrainCategory> _trainCategories = [];
     private DataSet? DataSet;
     private Timetable _currentTimetable = default!;
@@ -43,16 +41,14 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     /// </summary>
     /// <param name="inputStream">The input stream containing the XPLN spreadsheet data.</param>
     /// <param name="dataSetProvider">The provider for reading spreadsheet data (ODS or XLSX).</param>
-    /// <param name="operatingCompaniesService">Service for retrieving operating company information.</param>
     /// <param name="trainCategoriesService">Service for retrieving train category information.</param>
     /// <param name="logger">Logger for recording import progress and errors.</param>
     /// <param name="options">Per-import language and country settings. Defaults to the current culture.</param>
-    public XplnDataImporter(Stream inputStream, IDataSetProvider dataSetProvider, ICompaniesService operatingCompaniesService, ITrainCategoriesService trainCategoriesService, ILogger<XplnDataImporter> logger, XplnImportOptions? options = null)
+    public XplnDataImporter(Stream inputStream, IDataSetProvider dataSetProvider, ITrainCategoriesService trainCategoriesService, ILogger<XplnDataImporter> logger, XplnImportOptions? options = null)
     {
         _inputStream = inputStream;
         _dataSetProvider = dataSetProvider;
-        _operatingCompaniesService = operatingCompaniesService;
-        _trainCategoriesService = trainCategoriesService; ;
+        _trainCategoriesService = trainCategoriesService;
         _logger = logger;
         _options = options ?? XplnImportOptions.FromCurrentCulture();
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -63,37 +59,12 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     /// </summary>
     /// <param name="inputFile">The file containing the XPLN spreadsheet data.</param>
     /// <param name="dataSetProvider">The provider for reading spreadsheet data (ODS or XLSX).</param>
-    /// <param name="operatingCompaniesService">Service for retrieving operating company information.</param>
     /// <param name="trainCategoriesService">Service for retrieving train category information.</param>
     /// <param name="logger">Logger for recording import progress and errors.</param>
     /// <param name="options">Per-import language and country settings. Defaults to the current culture.</param>
-    public XplnDataImporter(FileInfo inputFile, IDataSetProvider dataSetProvider, ICompaniesService operatingCompaniesService, ITrainCategoriesService trainCategoriesService, ILogger<XplnDataImporter> logger, XplnImportOptions? options = null) :
-        this(File.OpenRead(inputFile.FullName), dataSetProvider, operatingCompaniesService, trainCategoriesService, logger, options ?? XplnImportOptions.FromFileName(inputFile.Name))
+    public XplnDataImporter(FileInfo inputFile, IDataSetProvider dataSetProvider, ITrainCategoriesService trainCategoriesService, ILogger<XplnDataImporter> logger, XplnImportOptions? options = null) :
+        this(File.OpenRead(inputFile.FullName), dataSetProvider, trainCategoriesService, logger, options ?? XplnImportOptions.FromFileName(inputFile.Name))
     { }
-
-    private Company? FindOrCreateCompany(string? companySignature)
-    {
-        if (companySignature.HasValue)
-        {
-            _ = _operatingCompanies.TryGetFirstValue(oc => oc.Signature.EqualsCaseInsensitive(companySignature), out var company);
-            if (company is not null)
-            {
-                if (!_currentTimetable.HasCompany(company))
-                {
-                    _currentTimetable.Add(company);
-                }
-                return company;
-            }
-            // Give each discovered company a unique (negative) transient id so trains, vehicles and
-            // duties can reference it by CompanyId without colliding; companies found in the catalogue
-            // keep their real (positive) ids. Mirrors how categories get NextCategoryId.
-            var newCompany = new Company(NextCompanyId, companySignature, companySignature);
-            _operatingCompanies.Add(newCompany);
-            _currentTimetable?.Add(newCompany);
-            return newCompany;
-        }
-        return null;
-    }
 
     private TrainCategory? FindOrCreateCategory(string? trainPrefix, string? backgroundColor)
     {
@@ -113,15 +84,12 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     private int _nextCategoryId = -3000;
     private int NextCategoryId => Interlocked.Decrement(ref _nextCategoryId);
 
-    private int _nextCompanyId = -2000;
-    private int NextCompanyId => Interlocked.Decrement(ref _nextCompanyId);
-
 
     /// <summary>
     /// Imports a complete plan from the XPLN data source.
     /// </summary>
     /// <param name="name">The name to assign to the imported plan.</param>
-    /// <param name="cancellationToken">Cancels reading the companies and train categories.</param>
+    /// <param name="cancellationToken">Cancels reading the train categories.</param>
     /// <returns>
     /// An <see cref="ImportResult{Plan}"/> containing the imported plan if successful,
     /// or validation messages describing any errors encountered during import.
@@ -129,7 +97,6 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     /// <exception cref="IOException">Thrown when the input stream cannot be read.</exception>
     public async Task<ImportResult<Plan>> ImportPlanAsync(string name, CancellationToken cancellationToken = default)
     {
-        _operatingCompanies = [.. await _operatingCompaniesService.GetAllCompaniesAsync(cancellationToken).ConfigureAwait(false)];
         _trainCategories = [.. await _trainCategoriesService.GetAllTrainCategoriesAsync(cancellationToken).ConfigureAwait(false)];
         DataSet = _dataSetProvider.ImportDataSet(_inputStream, _dataSetConfiguration) ?? throw new IOException("Stream cannot be read.");
         return GetImportResult(name);
@@ -201,7 +168,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     private ImportResult<Layout> GetLayout(string name)
     {
         var result = new Layout { Name = name };
-        // The timetable is made with the layout: the routes give its timetable stretches and the trains its companies.
+        // The timetable is made with the layout: the routes give its timetable stretches.
         _currentTimetable = new Timetable(name, result);
         var messages = new List<Message>();
         var stations = AddStations(result, messages);
@@ -708,29 +675,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                             break;
 
                         case "locomotive":
-                            {
-                                if (current.IsNullOrHasNoCalls()) continue;
-
-                                if (fields[Object].HasValue)
-                                {
-                                    var note = new TextCallNote(fields[Remark].HasValue ?
-                                            string.Format(CultureInfo.CurrentCulture, Resources.Strings.UseLocoClasses, fields[Object], fields[Remark]) :
-                                            string.Format(CultureInfo.CurrentCulture, Resources.Strings.UseLoco, fields[Object]),
-                                            _options.Language)
-                                    {
-                                        IsDriverNote = true,
-                                        IsStationNote = true,
-                                        IsForDeparture = true,
-                                    };
-                                    var train = result.Trains.SingleOrDefault(t => t.Equals(current));
-                                    if (train is not null)
-                                    {
-                                        train.Calls.First().Notes.Add(note);
-                                        var companySignature = fields[Object].LocoOperatingCompanySignature;
-                                        train.Company = FindOrCreateCompany(companySignature);
-                                    }
-                                }
-                            }
+                            if (current.IsNullOrHasNoCalls()) continue;
                             break;
 
                         case "trainset":
@@ -784,8 +729,8 @@ public sealed class XplnDataImporter : IImportService, IDisposable
         if (messages.HasStoppingErrors())
             return ImportResult<Timetable>.Failure(messages);
 
-        // Populate the timetable's category catalogue with exactly the categories the imported trains use
-        // (mirrors how only referenced companies are added to the layout). The colour each train is drawn
+        // Populate the timetable's category catalogue with exactly the categories the imported trains use.
+        // The colour each train is drawn
         // with rides on Train.Category; this makes the same categories available on the Train Categories tab.
         result.TrainCategories = [.. result.Trains.Select(t => t.Category).OfType<TrainCategory>().Distinct()];
         return ImportResult<Timetable>.Success(result, messages);
@@ -982,13 +927,10 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                                     var locoId = fields[Object];
                                     if (!locoSchedules.ContainsKey(locoId))
                                     {
-                                        var operatorSignature = fields[Object].LocoOperatingCompanySignature;
-                                        var company = FindOrCreateCompany(operatorSignature);
                                         var vehicleSchedule = schedule.CreateVehicleWithAllSessionsSchedule(
                                             id: rowNumber,
                                             vehicleType: ScheduledObjectType.Locomotive,
                                             number: locoId.LocoNumber,
-                                            company: company,
                                             externalId: locoId);
                                         locoSchedules.Add(locoId, vehicleSchedule);
                                     }

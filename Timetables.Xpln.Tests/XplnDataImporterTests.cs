@@ -15,7 +15,6 @@ public class XplnDataImporterTests
 
     private readonly IServiceProvider _serviceProvider = IServiceCollection.CreateTestsServiceProvider();
     private IDataSetProvider DataSetProvider => _serviceProvider.GetRequiredService<IDataSetProvider>();
-    private ICompaniesService OperatingCompaniesService => _serviceProvider.GetRequiredService<ICompaniesService>();
     private ITrainCategoriesService TrainCategoriesService => _serviceProvider.GetRequiredService<ITrainCategoriesService>();
     private ILogger<XplnDataImporter> Logger => _serviceProvider.GetRequiredService<ILogger<XplnDataImporter>>();
 
@@ -49,7 +48,7 @@ public class XplnDataImporterTests
         using var m = MemoryMappedFile.CreateFromFile(file.FullName);
         var inputStream = m.CreateViewStream();
 
-        using var importer = new XplnDataImporter(inputStream, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(inputStream, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Montan2023H0e");
         if (result.IsFailure)
         {
@@ -71,7 +70,7 @@ public class XplnDataImporterTests
         // Barmstedt2022 has locomotives whose identifier has no number (e.g. "DB_GLok"). These must still
         // get a distinct, non-zero number, falling back to the vehicle's unique id.
         Assert.IsTrue(IsScheduleFileExisting("Barmstedt2022", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Barmstedt2022");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -85,7 +84,7 @@ public class XplnDataImporterTests
         // import must link each duty segment to the existing traction schedule part(s), not mint a private
         // copy — otherwise a duty part has no schedule and its traction unit cannot be resolved.
         Assert.IsTrue(IsScheduleFileExisting("Rotebro2015", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Rotebro2015");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
         var plan = result.Item;
@@ -113,7 +112,7 @@ public class XplnDataImporterTests
         // In Kolding202009 the Swedish self-propelled X2000 is listed under both the locomotive and the
         // trainset section with the same identifier. It must become a single railcar, not two vehicles.
         Assert.IsTrue(IsScheduleFileExisting("Kolding202009", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Kolding202009");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -129,7 +128,7 @@ public class XplnDataImporterTests
         // catalogue (shown on the Train Categories tab) must also list those same categories - no more,
         // no less - and each must have a distinct id so trains can reference it without collision.
         Assert.IsTrue(IsScheduleFileExisting("Barmstedt2022", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Barmstedt2022");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -144,19 +143,20 @@ public class XplnDataImporterTests
     }
 
     [TestMethod]
-    public async Task AssignsDistinctIdsToImportedCompanies()
+    public async Task ImportsNoCompanies()
     {
-        // Givskud-Modern-2025 references operating companies that are not in the catalogue (e.g. CFLDK,
-        // DBSCH). Each discovered company must get a distinct id; otherwise trains and categories that
-        // reference a company by id collide (selecting one resolves to the first with the shared id).
+        // XPLN has no operating companies. Givskud-Modern-2025 names its locos with prefixes such as
+        // CFLDK_ and DBSCH_, which must not be taken for companies.
         Assert.IsTrue(IsScheduleFileExisting("Givskud-Modern-2025", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Givskud-Modern-2025");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
-        var companies = result.Item.Timetable.Companies.ToArray();
-        Assert.IsNotEmpty(companies, "The layout should have operating companies.");
-        Assert.AreEqual(companies.Length, companies.Select(c => c.Id).Distinct().Count(), "Every company should have a distinct id.");
+        var plan = result.Item;
+        Assert.IsEmpty(plan.Timetable.Companies, "The timetable should have no companies.");
+        Assert.IsTrue(plan.Timetable.Trains.All(t => t.Company is null && t.CompanyId is null), "No train should have a company.");
+        Assert.IsNotEmpty(plan.ScheduledObjects, "Precondition: the plan has vehicles.");
+        Assert.IsTrue(plan.ScheduledObjects.All(v => v.Company is null && v.CompanyId is null), "No vehicle should have a company.");
     }
 
     [TestMethod]
@@ -166,7 +166,7 @@ public class XplnDataImporterTests
         // by the start position resetting to zero. Barmstedt2022 has two lines: Vta..Ead and Ando..Ost.
         Assert.IsTrue(IsScheduleFileExisting("Barmstedt2022", out var file));
 
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Barmstedt2022");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -190,7 +190,7 @@ public class XplnDataImporterTests
         // so both lines must run over that one — not over a copy of it that the layout does not hold.
         Assert.IsTrue(IsScheduleFileExisting("FREMODERN-2023-Final-1-1", out var file));
 
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("FREMODERN-2023-Final-1-1");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -216,7 +216,7 @@ public class XplnDataImporterTests
         // positions do not reset to zero. The Routeid grouping must take precedence over the position rule.
         Assert.IsTrue(IsScheduleFileExisting("Värnamo2017", out var file));
 
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Värnamo2017");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -237,7 +237,7 @@ public class XplnDataImporterTests
         // Montan2023H0e has Routeid = "1" on every row, which cannot distinguish lines, so grouping
         // falls back to station continuity: the chain breaks at SBG -> HIT, giving two lines.
         Assert.IsTrue(IsScheduleFileExisting("Montan2023H0e", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Montan2023H0e");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -253,7 +253,7 @@ public class XplnDataImporterTests
         // Rotebro2015 groups by Routeid (10/20/30). Line 30's links are listed in reverse position
         // order (Bgs@30 then Brg@27), so they must be sorted by start position into Brg-Bgs-Ccw.
         Assert.IsTrue(IsScheduleFileExisting("Rotebro2015", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Rotebro2015");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -269,7 +269,7 @@ public class XplnDataImporterTests
         // Givskud-Modern-2025 has unique per-row Routeid, so it uses station continuity. Line 2 starts
         // at Frw (non-zero position) and its positions then decrease, which the old position rules broke.
         Assert.IsTrue(IsScheduleFileExisting("Givskud-Modern-2025", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Givskud-Modern-2025");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -288,7 +288,7 @@ public class XplnDataImporterTests
         // 24 single-link stretches); station continuity groups the branching network into 7 real lines,
         // and no station may appear twice on a stretch.
         Assert.IsTrue(IsScheduleFileExisting("Givskud2021", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Givskud2021");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
 
@@ -309,7 +309,7 @@ public class XplnDataImporterTests
         // train length in centimetres there instead. Värnamo2017 does throughout (100, 150, 200 cm),
         // while FREMODERN-2023-Norge mixes both conventions in the same file.
         Assert.IsTrue(IsScheduleFileExisting("Värnamo2017", out var värnamo));
-        using var värnamoImporter = new XplnDataImporter(värnamo, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var värnamoImporter = new XplnDataImporter(värnamo, DataSetProvider, TrainCategoriesService, Logger);
         var värnamoResult = await värnamoImporter.ImportPlanAsync("Värnamo2017");
         Assert.IsTrue(värnamoResult.IsSuccess, "Import should succeed.");
 
@@ -318,7 +318,7 @@ public class XplnDataImporterTests
         Assert.IsNull(s32.Length.Axles, "A centimetre value should not also set axles.");
 
         Assert.IsTrue(IsScheduleFileExisting("FREMODERN-2023-Norge", out var fremodern));
-        using var fremodernImporter = new XplnDataImporter(fremodern, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var fremodernImporter = new XplnDataImporter(fremodern, DataSetProvider, TrainCategoriesService, Logger);
         var fremodernResult = await fremodernImporter.ImportPlanAsync("FREMODERN-2023-Norge");
         Assert.IsTrue(fremodernResult.IsSuccess, "Import should succeed.");
         var trains = fremodernResult.Item.Timetable.Trains;
@@ -339,7 +339,7 @@ public class XplnDataImporterTests
         // out cargo-flow schedules (freight consignments, not turning vehicles). Both rely on
         // Schedule.Vehicles resolving through the schedule assignments, so verify against real data.
         Assert.IsTrue(IsScheduleFileExisting("Givskud-Modern-2025", out var file));
-        using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
         var result = await importer.ImportPlanAsync("Givskud-Modern-2025");
         Assert.IsTrue(result.IsSuccess, "Import should succeed.");
         var plan = result.Item;
@@ -395,7 +395,9 @@ public class XplnDataImporterTests
     [DataRow("Montan2023H0e", 5, 32, 3, 4, 24, 3, 5, 19)]
     [DataRow("Rotebro2015", 12, 39, 15, 0, 0, 31, 12, 63)]
     [DataRow("Rotebro2016", 16, 32, 12, 0, 0, 24, 16, 39)]
-    [DataRow("Timmele2015", 12, 37, 13, 0, 0, 33, 12, 31)]
+    // Timmele2015 has two trains numbered 200 in the same category (Y200 and Y200x). With no company to tell
+    // them apart, Y200x is the same train as Y200 and is not added, so its loco schedule rows fail.
+    [DataRow("Timmele2015", 0, 0, 0, 0, 0, 0, 0, 0, 1)]
     [DataRow("Värnamo2016", 8, 40, 13, 0, 0, 27, 8, 25)]
     [DataRow("Värnamo2017", 9, 40, 12, 0, 0, 29, 9, 19)]
 
@@ -403,14 +405,14 @@ public class XplnDataImporterTests
     {
         if (IsScheduleFileExisting(scheduleName, out var file))
         {
-            using var importer = new XplnDataImporter(file, DataSetProvider, OperatingCompaniesService, TrainCategoriesService, Logger);
+            using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
 
             var result = await importer.ImportPlanAsync(scheduleName);
             if (result.IsFailure)
             {
                 WriteLines(result.Messages.ToStrings(), file);
                 Assert.AreEqual(expectedStoppingErrors, result.Messages.Count(m => m.Severity == Severity.Error), "Stopping errors");
-                if (result.Name.IsAnyOf("LTK2020", "Magdeburg_v_DB33_DSB32_WTB11")) return; // these have severe errors.
+                if (result.Name.IsAnyOf("LTK2020", "Magdeburg_v_DB33_DSB32_WTB11", "Timmele2015")) return; // these have severe errors.
                 Assert.Fail("Stopping errors.");
             }
             else

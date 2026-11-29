@@ -87,6 +87,10 @@ read from the content, which is unchanged, so no schema version changes and noth
 
 ### Changes
 
+- **XPLN imports no longer guess operating companies from loco names; XPLN has no companies.** An imported plan has
+  no companies on its trains, vehicles or timetable. The `XplnDataImporter` constructors no longer take an
+  `ICompaniesService`. Trains with the same number and category in one XPLN file, which a guessed company could tell
+  apart, are now the same train (the Timmele2015 test file no longer imports).
 - **Five packages, one dependency direction.** Layouts depends on nothing; Drawings and Timetables depend on Layouts
   only; Timetables.Xpln and Timetables.Database depend on Timetables. Timetables no longer depends on the drawings.
 - **Shared drawing views.** `Tellurian.Trains.Models.Drawings` is built with the Razor SDK and holds the read-only

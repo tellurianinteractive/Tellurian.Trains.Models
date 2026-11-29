@@ -15,7 +15,6 @@ public class JsonExportServiceIntegrationTests
 
     private IServiceProvider _serviceProvider = null!;
     private IDataSetProvider DataSetProvider => _serviceProvider.GetRequiredService<IDataSetProvider>();
-    private ICompaniesService CompaniesService => _serviceProvider.GetRequiredService<ICompaniesService>();
     private ITrainCategoriesService TrainCategoriesService => _serviceProvider.GetRequiredService<ITrainCategoriesService>();
     private ILogger<XplnDataImporter> Logger => _serviceProvider.GetRequiredService<ILogger<XplnDataImporter>>();
 
@@ -44,7 +43,7 @@ public class JsonExportServiceIntegrationTests
         var odsFile = new FileInfo(Path.Combine("Test data", $"{scheduleName}.ods"));
         Assert.IsTrue(odsFile.Exists, $"Test file {odsFile.FullName} not found");
 
-        using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(odsFile, DataSetProvider, TrainCategoriesService, Logger);
         var importResult = await importer.ImportPlanAsync(scheduleName);
         Assert.IsTrue(importResult.IsSuccess, $"Import failed: {string.Join(", ", importResult.Messages.Select(m => m.ToString()))}");
 
@@ -104,7 +103,7 @@ public class JsonExportServiceIntegrationTests
         var odsFile = new FileInfo(Path.Combine("Test data", $"{scheduleName}.ods"));
         Assert.IsTrue(odsFile.Exists, $"Test file {odsFile.FullName} not found");
 
-        using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(odsFile, DataSetProvider, TrainCategoriesService, Logger);
         var xplnImportResult = await importer.ImportPlanAsync(scheduleName);
         Assert.IsTrue(xplnImportResult.IsSuccess, $"XPLN import failed: {string.Join(", ", xplnImportResult.Messages.Select(m => m.ToString()))}");
 

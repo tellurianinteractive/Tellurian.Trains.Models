@@ -25,13 +25,6 @@ public class StringExtensionsTests
     }
 
     [TestMethod]
-    public void ParsesLocoOperatingCompany()
-    {
-        Assert.AreEqual("DB", "DB_GLok2".LocoOperatingCompanySignature, "DB_GLok2");
-        Assert.AreEqual("SJ", "SJ-Rc6".LocoOperatingCompanySignature, "SJ-Rc6");
-    }
-
-    [TestMethod]
     public void ParsesTrainCategory()
     {
         Assert.AreEqual("GT", "054738.GT CN54738".TrainCategoryPrefix);

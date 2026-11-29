@@ -16,7 +16,6 @@ public class PlanDbContextIntegrationTests
 
     private IServiceProvider _serviceProvider = null!;
     private IDataSetProvider DataSetProvider => _serviceProvider.GetRequiredService<IDataSetProvider>();
-    private ICompaniesService CompaniesService => _serviceProvider.GetRequiredService<ICompaniesService>();
     private ITrainCategoriesService TrainCategoriesService => _serviceProvider.GetRequiredService<ITrainCategoriesService>();
     private ILogger<XplnDataImporter> Logger => _serviceProvider.GetRequiredService<ILogger<XplnDataImporter>>();
 
@@ -262,7 +261,7 @@ public class PlanDbContextIntegrationTests
         Assert.IsTrue(odsFile.Exists, $"Test file {odsFile.FullName} not found");
 
         // Act - Import from ODS
-        using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(odsFile, DataSetProvider, TrainCategoriesService, Logger);
         var importResult = await importer.ImportPlanAsync(scheduleName);
 
         // Assert - Verify import succeeded and has expected data
@@ -288,7 +287,7 @@ public class PlanDbContextIntegrationTests
         // options the browser store uses, then restore it, and confirm an edited graphical setting
         // survives (and that the full real graph serialises without throwing).
         var odsFile = new FileInfo(Path.Combine("Test data", "Barmstedt2022.ods"));
-        using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(odsFile, DataSetProvider, TrainCategoriesService, Logger);
         var schedule = (await importer.ImportPlanAsync("Barmstedt2022")).Item;
         Assert.IsNotNull(schedule);
 
@@ -307,7 +306,7 @@ public class PlanDbContextIntegrationTests
         // legacy data: import a real plan with notes, round-trip the whole graph, and confirm a note's
         // text survives. If this passes, the round-trip is sound and empty Texts is pre-existing data.
         var odsFile = new FileInfo(Path.Combine("Test data", "Barmstedt2022.ods"));
-        using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(odsFile, DataSetProvider, TrainCategoriesService, Logger);
         var schedule = (await importer.ImportPlanAsync("Barmstedt2022")).Item;
         Assert.IsNotNull(schedule);
 
@@ -332,7 +331,7 @@ public class PlanDbContextIntegrationTests
         var scheduleName = "Barmstedt2022";
         var odsFile = new FileInfo(Path.Combine("Test data", $"{scheduleName}.ods"));
 
-        using var importer = new XplnDataImporter(odsFile, DataSetProvider, CompaniesService, TrainCategoriesService, Logger);
+        using var importer = new XplnDataImporter(odsFile, DataSetProvider, TrainCategoriesService, Logger);
         var importResult = await importer.ImportPlanAsync(scheduleName);
         Assert.IsTrue(importResult.IsSuccess);
 
