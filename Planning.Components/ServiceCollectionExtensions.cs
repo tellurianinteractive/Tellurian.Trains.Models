@@ -3,7 +3,7 @@ using Tellurian.Localization;
 using Tellurian.Localization.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Tellurian.Trains.Models.Timetables;
-using Tellurian.Trains.Schedules.Importers.Services;
+using Tellurian.Trains.Models.Drawings.Json;
 using Tellurian.Trains.Models.Timetables.Json;
 using Tellurian.Trains.Schedules.Planning.App.Translations;
 using Tellurian.Trains.Schedules.Planning.App.Translations.Resources;

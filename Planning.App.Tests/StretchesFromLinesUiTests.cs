@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.Playwright;
 using Tellurian.Trains.Models.Timetables;
-using Tellurian.Trains.Schedules.Model.Drawings;
+using Tellurian.Trains.Models.Drawings;
 using static Microsoft.Playwright.Assertions;
 
 namespace Tellurian.Trains.Schedules.Planning.App.Tests;
@@ -104,9 +104,9 @@ public sealed class StretchesFromLinesUiTests : PlaywrightTestBase
     {
         var file = new JsonObject
         {
-            ["format"] = Model.Drawings.HallPlanFile.Format,
-            ["kind"] = Model.Drawings.HallPlanFile.Kind,
-            ["schemaVersion"] = Model.Drawings.HallPlanFile.NewestSchemaVersion,
+            ["format"] = Tellurian.Trains.Models.Drawings.HallPlanFile.Format,
+            ["kind"] = Tellurian.Trains.Models.Drawings.HallPlanFile.Kind,
+            ["schemaVersion"] = Tellurian.Trains.Models.Drawings.HallPlanFile.NewestSchemaVersion,
             ["content"] = new JsonObject { ["layout"] = layout.ToBlock() },
         };
         return Encoding.UTF8.GetBytes(file.ToJsonString());

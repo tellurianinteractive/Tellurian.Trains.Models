@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <AssemblyName>Tellurian.Trains.Models.$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>$(AssemblyName)</RootNamespace>
+    <!-- One namespace for the drawn model; the folders only group the files. Geometry and Json are namespaces of their own. -->
+    <NoWarn>$(NoWarn);IDE0130</NoWarn>
+    <PackageId>$(AssemblyName)</PackageId>
+    <Title>$(AssemblyName)</Title>
+    <Description>The drawn model railway layout: modules with their drawings, end profiles, standards, catalogues, halls and hall plans; the 2D geometry they are drawn with (Geometry); and reading and writing Module Draw's drawing files, with their migrations (Json). What Module Draw makes and the Module Registry shows. A hall plan gives the operating layout (Tellurian.Trains.Models.Layouts) with its track stretches worked out from the lines.</Description>
+    <PackageTags>model-trains layouts modules drawings geometry FREMO</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Layouts\Layouts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="True" PackagePath="\" />
+  </ItemGroup>
+</Project>

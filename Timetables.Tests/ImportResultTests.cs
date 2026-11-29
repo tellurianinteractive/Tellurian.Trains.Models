@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Tellurian.Trains.Schedules.Importers.Services;
 using Tellurian.Trains.Models.Timetables.Json;
 using Tellurian.Trains.Schedules.Importers.Xpln;
 using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;

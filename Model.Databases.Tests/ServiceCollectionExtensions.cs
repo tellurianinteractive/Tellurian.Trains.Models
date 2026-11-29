@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Tellurian.Trains.Models.Timetables;
-using Tellurian.Trains.Schedules.Importers.Services;
 using Tellurian.Trains.Models.Timetables.Json;
 using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
 

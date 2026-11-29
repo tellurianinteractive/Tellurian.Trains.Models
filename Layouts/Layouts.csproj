@@ -15,6 +15,6 @@
   <ItemGroup>
     <!-- The planner resolves the regions of a station after reading (Station.UnresolvedRegionIds); the drawn layout reads its operating layout with the layout's own JSON metadata. -->
     <InternalsVisibleTo Include="Tellurian.Trains.Models.Timetables" />
-    <InternalsVisibleTo Include="Tellurian.Trains.Schedules.Model.Drawings" />
+    <InternalsVisibleTo Include="Tellurian.Trains.Models.Drawings" />
   </ItemGroup>
 </Project>

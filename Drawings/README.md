@@ -1,0 +1,74 @@
+# Tellurian.Trains.Models.Drawings
+
+The drawn model railway layout: what Module Draw makes and the Module Registry shows. It builds on
+`Tellurian.Trains.Models.Layouts` (the operating layout and the file envelope).
+
+```
+dotnet add package Tellurian.Trains.Models.Drawings
+```
+
+## The drawn layout (`Tellurian.Trains.Models.Drawings`)
+
+| Type | What it is |
+|---|---|
+| `Module`, `ModuleDrawing` | A module with its drawing: exits, sides, sections, track elements, labels and areas |
+| `ModuleRegistryData` | Exactly what a module drawing shares with its row in the Module Registry: read and derived from a module file, and written back |
+| `EndProfile`, `PlateShape` | The end of a module, its plate and its tracks with their gauges and rail system |
+| `ModuleStandard`, `Catalogue` | A module standard, with its catalogue GUID, and the catalogue of standards, end profiles and overrides |
+| `Hall`, `HallPlan` | A hall, and a layout set up in it: the drawn layout, anchors, areas, paths and acknowledgements |
+| `DrawnLayout` | The operating layout with the modules it is made of, the lines that order them, the joints, and the end profiles, standards and overrides they need. `drawnLayout.ToLayout()` gives the operating layout with its stretches worked out from the lines |
+| `ModuleMeasurement`, `StationTrackMeasurement` | The measures of a module and the lengths of its station tracks, from its drawing |
+
+## Geometry (`Tellurian.Trains.Models.Drawings.Geometry`)
+
+Pure 2D geometry for the drawings: points, vectors, angles, poses and transforms; line and arc segments and paths
+built from them; projection onto paths, distances, joins, polygon offsets, areas, spatial indexing and shape
+comparison.
+
+- Units are millimetres and degrees; angles counter-clockwise from the X axis, Y up.
+- Tolerances are in one place, `Tolerance`.
+- No domain knowledge.
+
+## The drawing files (`Tellurian.Trains.Models.Drawings.Json`)
+
+`DrawingJsonContext` and `ModuleFileContent` describe the files; the importers read them, of any schema version up to
+the current one, and the exporters write them at the current schema version.
+
+| Kind | File | Importer | Exporter |
+|---|---|---|---|
+| End profile | `.endprofile.json` (and `.tdendprofile`) | `EndProfileImporter` | `EndProfileExporter` |
+| Catalogue | `.catalogue.json` (and `.tdcatalogue`) | `CatalogueImporter` | `CatalogueExporter` |
+| Hall | `.hall.json` (and `.tdhall`) | `HallImporter` | `HallExporter` |
+| Module | `.module.json` (and `.tdmodule`) | `ModuleImporter` | `ModuleExporter` |
+| Hall plan | `.hallplan.json`, schema version 2 and later | `HallPlanImporter` | `HallPlanExporter`, with the layout as `content.layout` in its own form, as `HallPlanFile.ReadLayout` reads it |
+
+Each importer is an `IImporter<T>` (stream in, `ImportResult<T>` out) and also has a synchronous `Import(string json)`
+for text already in memory, such as a draft in browser storage. An importer never throws because of what a file
+contains: a failure's message has a `Code` (`FileErrorCode`: `InvalidJson`, `NotThisFormat`, `WrongKind`,
+`NewerVersion`, `MigrationMissing`, `InvalidContent`) for the app to translate.
+
+```csharp
+var result = new EndProfileImporter().Import(json);
+if (result.IsSuccess) Use(result.Item);
+else Show(result.Messages);
+```
+
+`DrawingFileReader.ReadHeader(json, out var message)` reads what a file is (kind, schema version, app version) without
+its content. `DrawingMigrations` holds the steps between schema versions.
+
+Each exporter is an `IExporter<T>` (item and stream in, `ExportResult<T>` out) and also has a synchronous
+`Write(item, options)` that returns the text. `ExportOptions` says the app's version for the envelope and whether the
+write is a **new revision**: a save to a file counts up `Revision` and records who revised it, and when, in
+`RevisionLog`; a draft kept in browser storage is written as it is. The item given is never changed: the result holds
+what was written.
+
+```csharp
+var exporter = new EndProfileExporter();
+var options = new ExportOptions(AppVersion: "0.10.0", IsRevision: true, RevisedBy: "Stefan");
+await using var stream = File.Create($"B96{exporter.FileExtension}");
+var result = await exporter.ExportAsync(profile, stream, options);
+var saved = result.Item;   // revision counted up, log entry added
+```
+
+`HallPlanLayoutImporter` is the `ILayoutImporter` the planner uses: it reads only the operating layout of a hall plan
+file, or of a layout block written on its own, which is the open format for a layout made by any other tool.

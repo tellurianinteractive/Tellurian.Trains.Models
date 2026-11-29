@@ -4,6 +4,9 @@
     <RootNamespace>$(AssemblyName)</RootNamespace>
   </PropertyGroup>
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
 		<PackageReference Include="Tellurian.Utilities" Version="3.0.0" />
 	</ItemGroup>
   <ItemGroup>
@@ -13,8 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Timetables\Timetables.csproj" />
-    <ProjectReference Include="..\Model.Drawings\Model.Drawings.csproj" />
-    <ProjectReference Include="..\Importers.Services\Importers.Services.csproj" />
+    <ProjectReference Include="..\Drawings\Drawings.csproj" />
     <ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
   </ItemGroup>
   <ItemGroup>

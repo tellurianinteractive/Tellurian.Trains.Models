@@ -169,9 +169,9 @@ public sealed class LayoutChangesUiTests : PlaywrightTestBase
     {
         var file = new JsonObject
         {
-            ["format"] = Model.Drawings.HallPlanFile.Format,
-            ["kind"] = Model.Drawings.HallPlanFile.Kind,
-            ["schemaVersion"] = Model.Drawings.HallPlanFile.NewestSchemaVersion,
+            ["format"] = Tellurian.Trains.Models.Drawings.HallPlanFile.Format,
+            ["kind"] = Tellurian.Trains.Models.Drawings.HallPlanFile.Kind,
+            ["schemaVersion"] = Tellurian.Trains.Models.Drawings.HallPlanFile.NewestSchemaVersion,
             ["content"] = new JsonObject { ["layout"] = JsonNode.Parse(JsonSerializer.Serialize(layout, Layout.JsonSerializerOptions)) },
         };
         return Encoding.UTF8.GetBytes(file.ToJsonString());

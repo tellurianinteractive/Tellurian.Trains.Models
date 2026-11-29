@@ -58,7 +58,7 @@ public class HallPlanImportTests
 
     private static Module Drawn(Module module, double length)
     {
-        module.Drawing.MainPath = Tellurian.Trains.Schedules.Model.Drawings.PathDrawing.Polyline([new(0, 0), new(length, 0)]);
+        module.Drawing.MainPath = Tellurian.Trains.Models.Drawings.PathDrawing.Polyline([new(0, 0), new(length, 0)]);
         return module;
     }
 
