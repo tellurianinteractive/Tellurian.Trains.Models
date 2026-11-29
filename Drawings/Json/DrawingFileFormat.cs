@@ -150,12 +150,20 @@ public static class DrawingFileFormat
         return fileName.EndsWith(JsonExtension, StringComparison.OrdinalIgnoreCase) || KindOf(fileName) is not null;
     }
 
-    /// <summary>The file name with a legacy extension replaced by <see cref="Extension"/>; other names are kept.</summary>
+    /// <summary>
+    /// The file name with a <see cref="FormerExtension"/> or a <see cref="LegacyExtension"/> replaced by
+    /// <see cref="Extension"/>, so a file opened under an old name is saved under the current one, e.g.
+    /// <c>club.hall.json</c> and <c>club.tdhall</c> become <c>club.locality.json</c>; other names are kept.
+    /// </summary>
     public static string WithCurrentExtension(string fileName, DrawingFileKind kind)
     {
         ArgumentNullException.ThrowIfNull(fileName);
-        var legacy = LegacyExtension(kind);
-        return fileName.EndsWith(legacy, StringComparison.OrdinalIgnoreCase) ? $"{fileName[..^legacy.Length]}{Extension(kind)}" : fileName;
+        string?[] oldExtensions = [FormerExtension(kind), LegacyExtension(kind)];
+        foreach (var old in oldExtensions)
+        {
+            if (old is not null && fileName.EndsWith(old, StringComparison.OrdinalIgnoreCase)) return $"{fileName[..^old.Length]}{Extension(kind)}";
+        }
+        return fileName;
     }
 
     /// <summary>The version of this library, without build metadata: written as <c>appVersion</c> when the app gives none.</summary>

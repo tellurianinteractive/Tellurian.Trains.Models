@@ -84,6 +84,13 @@ and `DrawingFileFormat.FormerExtension(kind)`.
 `.layoutdrawing.json` (`DrawingFileFormat.Extension`, the exporters' `FileExtension`). Files named `.hall.json` or
 `.hallplan.json`, and the legacy `.tdhall` and `.tdhallplan`, are still opened (`DrawingFileFormat.KindOf`); the kind is
 read from the content, which is unchanged, so no schema version changes and nothing is migrated.
+`DrawingFileFormat.WithCurrentExtension` replaces the former extensions too, not only the legacy ones, so a file opened
+as `.hall.json` or `.hallplan.json` is saved as `.locality.json` or `.layoutdrawing.json`.
+
+**Stored kinds read in any case.** `CamelCaseEnumConverter<TEnum>` writes the camelCase of a member's
+`JsonStringEnumMemberName` when it has one, so `DrawingFileKind.Locality` and `.Layout` are stored as `"hall"` and
+`"hallPlan"`, as before the rename, and reads both that name and the member's name in any case (`"hall"`, `"Hall"`,
+`"locality"`, …). It is now a `JsonConverter<TEnum>` instead of a `JsonStringEnumConverter<TEnum>`.
 
 ### Changes
 
