@@ -1,10 +1,10 @@
 # Validation System Overview
 
-This document describes the validation system in the Tellurian.Trains.Schedules.Importers solution.
+This document describes the validation system in the Tellurian.Trains.Models solution (package `Tellurian.Trains.Models.Timetables`).
 
 ## Architecture
 
-The validation system is located in `Model/Validations/` and consists of three files:
+The validation system is located in `Timetables/Validations/` and consists of three files:
 
 | File | Purpose |
 |------|---------|
@@ -613,7 +613,7 @@ public enum Severity
 
 ## Resource Strings (Multi-Language)
 
-All validation messages use resource strings in `Model/Resources/Strings.resx` with translations for:
+All validation messages use resource strings in `Timetables/Resources/Strings.resx` with translations for:
 - English (default)
 - German (de)
 - Danish (da)

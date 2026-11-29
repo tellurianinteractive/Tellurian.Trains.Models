@@ -7,6 +7,16 @@ The drawn model railway layout: what Module Draw makes and the Module Registry s
 dotnet add package Tellurian.Trains.Models.Drawings
 ```
 
+```csharp
+using Tellurian.Trains.Models.Drawings;             // the drawn layout
+using Tellurian.Trains.Models.Drawings.Geometry;    // 2D geometry
+using Tellurian.Trains.Models.Drawings.Json;        // the drawing files
+using Tellurian.Trains.Models.Drawings.Components;  // the Blazor views
+```
+
+The package is built with the Razor SDK and depends on `Microsoft.AspNetCore.Components.Web`, so the views ship in
+the same package as the model.
+
 ## The drawn layout (`Tellurian.Trains.Models.Drawings`)
 
 | Type | What it is |

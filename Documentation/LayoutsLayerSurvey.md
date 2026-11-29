@@ -1,5 +1,7 @@
 # Survey: what the Layouts layer needs for Module Draw to work with it alone
 
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+
 Written 2026-11-20. Read-only: nothing was changed in either repository. A small throw-away console project was built outside the repositories to check what source-generated JSON can do (section 4.4); nothing else was built or run.
 
 Paths are relative to `C:\Utveckling\Github\Tellurian.Trains\`, shortened as in `CrossAppReview.md`:

@@ -1,5 +1,7 @@
 # Harmonising Model and Model.Layouts: analysis of the effect
 
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+
 Written 2026-11-19. Status: analysis. Nothing is built or changed. The decisions that are still open are in section 9.
 
 `Model.Layouts` (package `Tellurian.Trains.Schedules.Model.Layouts`, version 0.1.0) is the first attempt to take the layout part out of the planner's model, as the shared contract of `OperationLocations.md` (section 4.2, decision 23). The planner's own model, `Model`, is not yet moved onto it. This document says where the two clash, and what the move does to the plan file (JSON) and to the database.

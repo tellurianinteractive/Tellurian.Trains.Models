@@ -8,6 +8,7 @@
     <File Path="global.json" />
     <File Path="README.md" />
     <File Path="RELEASENOTES.md" />
+    <File Path="RELEASENOTES-Schedules.md" />
   </Folder>
   <Project Path="Timetables.Xpln.Tests/Timetables.Xpln.Tests.csproj" />
   <Project Path="Timetables.Xpln/Timetables.Xpln.csproj" />

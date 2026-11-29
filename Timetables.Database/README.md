@@ -1,19 +1,23 @@
-# Tellurian.Trains.Schedules.Model.Databases
+# Tellurian.Trains.Models.Timetables.Database
 
-Entity Framework Core support for the `Tellurian.Trains.Schedules.Model` domain model: a plan written to a relational
+Entity Framework Core support for the `Tellurian.Trains.Models.Timetables` timetable plan: a plan written to a relational
 database and read back.
 
 ## Installation
 
 ```bash
-dotnet add package Tellurian.Trains.Schedules.Model.Databases
+dotnet add package Tellurian.Trains.Models.Timetables.Database
 ```
 
-This will also install `Tellurian.Trains.Schedules.Model` as a transitive dependency.
+This will also install `Tellurian.Trains.Models.Timetables` and `Tellurian.Trains.Models.Layouts` as transitive
+dependencies.
 
 ## Usage
 
 ```csharp
+using Tellurian.Trains.Models.Timetables;
+using Tellurian.Trains.Models.Timetables.Database;
+
 var options = new DbContextOptionsBuilder<ScheduleDbContext>()
     .UseSqlite("DataSource=plan.db")
     .Options;

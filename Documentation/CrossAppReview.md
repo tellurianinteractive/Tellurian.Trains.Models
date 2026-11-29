@@ -1,5 +1,7 @@
 # Cross-app review: data exchange between the planner, the Module Registry, Module Draw and Dispatch
 
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+
 Written 2026-11-20 as a read-only review of the four repositories; nothing was changed, built or run in them. Kept here, in the repository that holds the shared model, so that the owner and the agents of every app can reach it. Section 0 was added afterwards with the owner's decisions on where things belong and what comes next; sections 1–6 are the review as written.
 
 ## 0. Direction (owner's decisions, 2026-11-20)

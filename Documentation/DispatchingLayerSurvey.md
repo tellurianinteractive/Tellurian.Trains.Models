@@ -1,5 +1,7 @@
 # Survey: what the Dispatching layer must contain
 
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+
 Written 2026-11-20. Read-only survey: nothing was changed, built or run in either repository. It builds on `Documentation/CrossAppReview.md` (section 0 is the direction; sections 1–6 are not repeated) and `Documentation/ModelHarmonisation.md` (decisions §9, progress §10).
 
 Paths: `S\` = `C:\Utveckling\Github\Tellurian.Trains\Tellurian.Trains.Schedules\`, `X\` = `C:\Utveckling\Github\Tellurian.Trains\Tellurian.Trains.Dispatch\`. Inside `X\`, `Core\` = `Tellurian.Trains.Dispatch\`, `Data\` = `Tellurian.Trains.Dispatch.Data\`, `Server\` = `Tellurian.Trains.Dispatch.Server\`, `Shared\` = `Tellurian.Trains.Dispatch.Shared\`. Facts have `path:line`; what I inferred without running it is marked *(unverified)*.

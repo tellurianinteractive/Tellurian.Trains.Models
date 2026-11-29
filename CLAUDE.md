@@ -2,105 +2,135 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project Overview
+## Project overview
 
-Tellurian.Trains.Schedules is a .NET 11.0 solution for validating and importing railway schedule data into an object model. It reads data from XPLN spreadsheets (ODS/XLSX) and Microsoft Access databases, with optional Entity Framework Core support for persistence.
+Tellurian.Trains.Models (formerly Tellurian.Trains.Schedules) is a .NET 11.0 solution that holds the shared model of the Tellurian Trains suite: the operating layout, the drawn layout with its read-only Blazor views, the timetable plan, and reading and writing them in every format (plan and drawing files, XPLN spreadsheets, relational databases through Entity Framework Core). It publishes five NuGet packages, all with the one version in `Directory.Build.props`:
 
-## Build Commands
+| Package (folder) | Namespaces | Depends on |
+|---|---|---|
+| `Tellurian.Trains.Models.Layouts` (`Layouts/`) | root, `.Json` | nothing |
+| `Tellurian.Trains.Models.Drawings` (`Drawings/`, Razor SDK) | root, `.Components`, `.Geometry`, `.Json` | Layouts |
+| `Tellurian.Trains.Models.Timetables` (`Timetables/`) | root, `.Json` | Layouts |
+| `Tellurian.Trains.Models.Timetables.Xpln` (`Timetables.Xpln/`) | root, `.DataSetProviders`, `.Extensions` | Timetables |
+| `Tellurian.Trains.Models.Timetables.Database` (`Timetables.Database/`) | root, `.Mappings` | Timetables |
+
+`AssemblyName` and `RootNamespace` are `Tellurian.Trains.Models.$(MSBuildProjectName)`. Folders inside a project only group files: Drawings and Timetables each have one flat root namespace (`IDE0130` is suppressed there), plus the sub-namespaces listed above.
+
+The Timetable Planner is in its own repository, `Tellurian.Trains.Planning`, and uses these packages. The Drawing repository (Module Draw) publishes nothing; it uses `Tellurian.Trains.Models.Drawings`.
+
+## Build commands
 
 ```bash
-# Build entire solution
-dotnet build
+# Build the solution
+dotnet build Tellurian.Trains.Models.slnx
 
-# Build release
-dotnet build --configuration Release
+# Build release (also packs, GeneratePackageOnBuild; Directory.Build.targets copies the packages to C:\NuGets)
+dotnet build Tellurian.Trains.Models.slnx --configuration Release
 
-# Run all tests (CI runs Model.Tests, Interfaces.Tests, Xpln.Tests)
-dotnet test
+# Run one test project (Microsoft.Testing.Platform; a wrong path gives "Zero tests ran", exit code 5)
+dotnet test Timetables.Tests/Timetables.Tests.csproj
 
-# Run a single test project
-dotnet test Model.Tests/Model.Tests.csproj
-
-# Run specific test by name
-dotnet test --filter "FullyQualifiedName~TrainTests"
+# Run specific tests by name (the filter goes after --)
+dotnet test Timetables.Tests/Timetables.Tests.csproj -- --filter "FullyQualifiedName~TrainTests"
 
 # Pack for NuGet
-dotnet pack --configuration Release --output ./nupkgs
+dotnet pack Tellurian.Trains.Models.slnx --configuration Release --output ./nupkgs
 ```
 
-Note: Access.Tests and Model.Databases.Tests are excluded from CI (require Windows-specific drivers).
+Test projects: `Layouts.Tests`, `Drawings.Tests`, `Timetables.Tests`, `Timetables.Xpln.Tests` and `Timetables.Database.Tests` (SQLite, so it runs on Linux too).
 
 ## Architecture
 
 ### Role in the suite (owner's decision 2026-11-20)
 
-This repository holds the complete model of the Tellurian Trains suite, in three layers: **Layouts** (`Model.Layouts`, what Module Draw makes), **Timetables** (`Model`, what the planner adds) and **Dispatching** (what Dispatch adds; not here yet). Module Draw, the Timetable Planner and Tellurian Dispatch use these models and add only app-specific functionality and user interface; the Module Registry keeps its own model and is extended later from the gaps. JSON import/export must use source-generated serialisation (`JsonSerializerContext`, `[JsonSerializable]`, `[JsonPolymorphic]`/`[JsonDerivedType]`), never reflection, for AOT. All reading and writing of data in every format (importers, and exporters still to be added) and all serialisation code belong here, so files, databases and API calls share one implementation. When an app needs something the model lacks, extend the model here instead of adding types or mapping code in the app. Background: `Documentation/CrossAppReview.md` (section 0 and the cross-app findings), `Documentation/ModelHarmonisation.md` (decisions and progress), `Documentation/OperationLocations.md`.
+This repository holds the complete model of the Tellurian Trains suite, in three layers: **Layouts** (`Tellurian.Trains.Models.Layouts`, with the drawn layout in `Tellurian.Trains.Models.Drawings`: what Module Draw makes), **Timetables** (`Tellurian.Trains.Models.Timetables`, what the planner adds) and **Dispatching** (what Dispatch adds; not here yet). Module Draw, the Timetable Planner and Tellurian Dispatch use these models and add only app-specific functionality and user interface; the Module Registry keeps its own model and is extended later from the gaps. JSON import/export must use source-generated serialisation (`JsonSerializerContext`, `[JsonSerializable]`, `[JsonPolymorphic]`/`[JsonDerivedType]`), never reflection, for AOT. All reading and writing of data in every format (importers, and exporters still to be added) and all serialisation code belong here, so files, databases and API calls share one implementation. When an app needs something the model lacks, extend the model here instead of adding types or mapping code in the app. Background: `Documentation/CrossAppReview.md` (section 0 and the cross-app findings), `Documentation/ModelHarmonisation.md` (decisions and progress), `Documentation/OperationLocations.md`.
 
 ```
-Importers.Interfaces/  → Reading contracts: IImporter<T> (ILayoutImporter is IImporter<Layout>), IImportService, ImportResult<T>
-Exporters.Interfaces/  → Writing contracts: IExporter<T>, ExportOptions, IExportService, ExportResult<T> (reading and writing are separate packages, CrossAppReview decision 18)
-    ↓
-Model.Files/           → The file envelope and the chain of migrations (FileEnvelope, FileKind, FileMigration, FileError); no dependencies
-Model.Geometry/        → Pure 2D geometry (points, poses, transforms, line/arc segments, paths, distances); millimetres and degrees; no domain knowledge, no dependencies
-Model.Layouts/         → The operating layout: Layout, OperationLocation (closed hierarchy), StationTrack, TrackStretch (with what was measured), StretchLine, LayoutModule (a module without its drawing), LayoutComparison/LayoutUpdate; no dependencies
-    ↓
-Model.Drawings/        → The drawn layout (ModelSurfaceAnalysis.md 5): Module with ModuleDrawing, EndProfiles/, Catalogues/, Halls/ (HallPlan), Measures/, Modules/, Tracks/, Lines/, DrawnLayout (drawnLayout.ToLayout() gives the operating layout), ModuleRegistryData, Files/ (drawing file kinds, DrawingJsonContext); builds on Model.Layouts, Model.Geometry and Model.Files
-Model/                 → Planning model: Plan, Timetable (settings, companies, timetable/dispatch stretches, LocationPlanning and StationTrackRoute records by id), Train, schedules, duties; plan files (PlanFiles/); builds on Model.Layouts and Model.Files, never on the drawings
-    ↓
-├─ Importers.Xpln/     → XPLN ODS/XLSX importer (published to NuGet)
-├─ Importers.Access/   → Microsoft Access importer (experimental, Windows-only)
-├─ Importers.Services/ → Shared import services (JSON/CSV data files, hall plans via Model.Drawings)
-├─ Exporters.Services/ → Plan file writing: PlanJsonExporter, JsonExportService
-├─ Importers.Drawing/  → Reads Module Draw's drawing files (end profiles, catalogues, halls, modules, hall plans), with the migrations
-├─ Exporters.Drawing/  → Writes Module Draw's drawing files, counting up revisions
-├─ Planning/           → Planning utilities for creating layouts and schedules
-└─ Model.Databases/    → Entity Framework Core support (ScheduleDbContext)
+Layouts/              → The operating layout: Layout, OperationLocation (closed hierarchy), StationTrack, TrackStretch (with what
+                        was measured), StretchLine, LayoutModule (a module without its drawing), LayoutComparison/LayoutUpdate;
+                        Message and Severity; the contracts IImporter<T> (ILayoutImporter is IImporter<Layout>), ImportResult<T>,
+                        IExporter<T>, ExportOptions, ExportResult<T>.
+                        .Json: the file envelope and the chain of migrations (FileEnvelope, FileKind, FileMigration,
+                        FileFormatException). No dependencies
+    ↑
+    ├─ Drawings/      → The drawn layout (ModelSurfaceAnalysis.md 5): Module with ModuleDrawing, end profiles, catalogues, halls
+    │                   and HallPlan, measures, tracks, lines, DrawnLayout (drawnLayout.ToLayout() gives the operating layout),
+    │                   ModuleRegistryData.
+    │                   .Geometry: pure 2D geometry (millimetres and degrees, no domain knowledge).
+    │                   .Json: reading and writing Module Draw's drawing files with their migrations (importers, exporters,
+    │                   DrawingJsonContext, DrawingFileSerializer), HallPlanLayoutImporter.
+    │                   .Components: the shared read-only Razor views (ModuleView, HallView, EndProfileView,
+    │                   EndProfileSheetView, DrawingCanvas), used by Module Draw and the Module Registry
+    │
+    └─ Timetables/    → The planning model: Plan, Timetable (settings, companies, timetable/dispatch stretches, LocationPlanning
+                        and StationTrackRoute records by id), Train, StationCall, schedules, duties, notes, validation; the
+                        timetable contracts IImportService, IExportService, ICompaniesService, ITrainCategoriesService.
+                        .Json: plan files (PlanFile and its migrations), PlanJsonExporter, JsonExportService, JsonImportService,
+                        the seed-data services. Never depends on Drawings
+          ↑
+          ├─ Timetables.Xpln/      → XPLN ODS/XLSX importer
+          └─ Timetables.Database/  → Entity Framework Core support (ScheduleDbContext, DatabaseExportService, DatabaseImportService)
 ```
 
-### Key Patterns
+### Key patterns
 
-- **Rich Results**: `ImportResult<T>` encapsulates success/failure with detailed validation messages
-- **Two-Phase Validation**: First referential integrity, then scheduling conflicts (see VALIDATION.md)
-- **Provider Pattern**: `IDataSetProvider` abstracts spreadsheet formats (OdsDataSetProvider, XlsxDataSetProvider)
-- **Multi-Language Validation**: Messages in English, German, Danish, Norwegian, Swedish via .resx resources
-- **Severity Levels**: None, Information, Warning, Error, System
+- **Rich results**: `ImportResult<T>` and `ExportResult<T>` carry success or failure with messages
+- **Two-phase validation**: first referential integrity, then scheduling conflicts (see `Documentation/Validation.md`)
+- **Provider pattern**: `IDataSetProvider` abstracts spreadsheet formats (`OdsDataSetProvider`, `XlsxDataSetProvider`)
+- **Multi-language messages**: English, German, Danish, Norwegian and Swedish via .resx resources
+- **Severity levels**: None, Information, Warning, Error, System
 
-### Core Domain Types (in Model/)
+### Core domain types (in Timetables/)
 
-- `Schedule` - Complete schedule with timetables, equipment assignments, driver duties
-- `Timetable` - Collection of trains within a track layout
-- `Train` / `TrainPart` - Train with station calls and locomotive/trainset assignments
-- `Layout` / `TrackStretch` / `DispatchStretch` - Physical railway infrastructure
-- `OperationLocation` (abstract) - Base class for locations; subclasses: `Station`, `SignalControlledLocation`, `OtherLocation`
-- `StationCall` - Scheduled stop with arrival/departure times
-- `LocoSchedule` / `TrainsetSchedule` - Equipment assignments (implement `VehicleSchedule`)
-- `ValidationSettings` - Configurable validation parameters (part of `LayoutSettings`)
+- `Plan` - The whole plan: the timetable, scheduled objects (vehicles), schedules, driver duties, participants and vehicle contributions
+- `Timetable` - The trains on a layout, with the planner's settings (`PlanSettings`), companies, train categories and stretches
+- `Train` / `TrainPart` / `ScheduledTrainPart` - A train with its station calls, and the parts of it that schedules and duties work
+- `StationCall` - A call at a station track with arrival and departure times; `IsStop` decides whether the train stops
+- `Schedule` / `ScheduledObject` - A vehicle's schedule (turnus) of train parts, and the vehicle that works it
+- `DriverDuty` - A loco driver's duty of train parts
+- `ValidationSettings` - Configurable validation parameters (`PlanSettings.Validation`)
 
-### XPLN Importer (in Importers.Xpln/)
+The layout types (`Layout`, `OperationLocation` with `Station`, `SignalControlledLocation`, `IndustrialArea` and `OtherLocation`, `StationTrack`, `TrackStretch`) are in Layouts; `DispatchStretch` and `TimetableStretch` are in Timetables.
 
-- `XplnDataImporter` - Main import orchestrator
+### XPLN importer (in Timetables.Xpln/)
+
+- `XplnDataImporter` - Main import orchestrator; `XplnImportOptions` gives the language and country of a file
 - `DataSetProviders/` - Spreadsheet reading abstraction
-- `Extensions/` - Data transformation logic (DataSetExtensions, LayoutExtensions, TrainExtensions, StringExtensions)
+- `Extensions/` - Data transformation logic (LayoutExtenstions, StringExtensions, XplnTrainExtensions, VehicleExtensions)
+
+The XPLN import exists mostly to give realistic test data: change it only when asked.
 
 ## Testing
 
-Test projects use MSTest.Sdk with Microsoft.Testing.Platform runner (parallel execution enabled). Test data includes real-world XPLN files with intentional data integrity issues to demonstrate validation.
+Test projects use MSTest.Sdk (version in `global.json`) with the Microsoft.Testing.Platform runner (parallel execution enabled). Test data includes real-world XPLN files with intentional data integrity issues to demonstrate validation.
 
 ## CI/CD
 
-Single workflow (`.github/workflows/publish.yml`, named after the nuget.org Trusted Publishing policy) with three jobs:
+Single workflow (`.github/workflows/publish.yml`; the file name is part of the nuget.org Trusted Publishing policy, so never rename it) with three jobs:
 
-1. **build** - Always runs: checkout, restore, build, upload artifacts
-2. **test** - Always runs after build: runs Model.Tests, Importers.Interfaces.Tests, Importers.Xpln.Tests
-3. **publish** - Only runs when version in Directory.Build.props is bumped: packs and publishes to NuGet.org
+1. **build** - Restores and builds the solution in Release, uploads the artifacts
+2. **test** - Runs all five test projects
+3. **publish** - Only when the version in `Directory.Build.props` changed (or on a manual run): packs the solution and pushes `Tellurian.Trains.Models.*` to NuGet.org with Trusted Publishing
 
-## Language & Framework
+The workflow runs only on changes to `Directory.Build.props`, and on manual runs.
+
+## Language & framework
 
 - C# with nullable reference types enabled
 - Implicit usings enabled
 - SourceLink GitHub integration for debugging
-- Local NuGet output configured to `C:\NuGets\`
+- A local Release build copies the packages to the local feed `C:\NuGets\` (`Directory.Build.targets`)
 
-## Code Review
+## Local NuGet development
+
+This repo produces NuGet packages consumed by other Tellurian.Trains projects. During active development, iterate through the local feed `C:\NuGets` instead of publishing every experimental version to nuget.org.
+
+- Per iteration: bump `<Version>` in `Directory.Build.props` (patch), `dotnet pack`, push to `C:\NuGets`. Do NOT edit `RELEASENOTES.md`.
+- At publication: consolidate iterations into one `RELEASENOTES.md` entry, decide patch/minor/major, push to nuget.org.
+- CI runners don't have `C:\NuGets` — a consumer pinned to a local-only version cannot ship (NU1101). Intended safety net.
+
+Full workflow: user-level `local-nuget-development` skill.
+
+## Code review
 
 Reviews and the definition of done follow the user-level `tellurian-review` skill, the strict baseline common to all Tellurian.Trains repos. Rules in this file add to it; where they contradict it, raise the conflict.

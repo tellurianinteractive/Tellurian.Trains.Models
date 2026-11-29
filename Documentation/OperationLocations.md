@@ -1,5 +1,7 @@
 # Operation locations: one model for four systems
 
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+
 Written 2026-11-18 in the Module Registry repository and moved here the same day, so that the work on the shared model can be done here. Status: analysis and design direction. Nothing is built. What is decided and what is still open is listed in section 2 and section 9.
 
 Updated 2026-11-19 with the structure of the shared model as built in `Model.Layouts` 0.2.0: decisions 26 to 33, and sections 4.2, 4.3, 4.6 and 4.7. What the planner's own move onto it takes is in `ModelHarmonisation.md`.

@@ -14,7 +14,7 @@ namespace Tellurian.Trains.Models.Timetables;
 /// everything else is referred to by id, and no parent is written (<see cref="PlanReferences"/>). Nothing is written
 /// that is null or the default of its type; a property whose initial value is something else carries
 /// <c>[JsonIgnore(Condition = JsonIgnoreCondition.Never)]</c> and is always written. The metadata is source-generated:
-/// the layout's types from <c>Model.Layouts</c>, the plan's own from <see cref="PlanJsonContext"/>, so reading and
+/// the layout's types from <c>Tellurian.Trains.Models.Layouts</c>, the plan's own from <see cref="PlanJsonContext"/>, so reading and
 /// writing a plan needs no reflection.
 /// </remarks>
 public static class PlanJson

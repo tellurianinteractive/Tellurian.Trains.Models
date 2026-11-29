@@ -1,96 +1,79 @@
-# Tellurian.Trains.Schedules
+# Tellurian.Trains.Models
 
-**This repository contains features to read schedule data into an object model,
-and write it to `JSON` or relational databases.**
+**The shared model of the Tellurian Trains suite: the operating and drawn model railway layout, the timetable plan,
+and reading and writing them in every format.**
 
-## NuGet Packages
+Module Draw, the Timetable Planner, Tellurian Dispatch and the Module Registry use these packages and add only their
+own functionality and user interface. The repository was formerly Tellurian.Trains.Schedules; see
+[RELEASENOTES-Schedules.md](RELEASENOTES-Schedules.md) for the history of the old packages.
 
-The following packages are published to [NuGet.org](https://www.nuget.org/):
+## NuGet packages
 
-| Package | Description |
-|---------|-------------|
-| [Tellurian.Trains.Schedules.Model](Model/README.md) | Domain model for layouts, timetables, trains, schedules, vehicle-schedule (turnus) building, cargo flow, call notes and validation |
-| [Tellurian.Trains.Schedules.Importers.Interfaces](Importers.Interfaces/README.md) | Contracts for import/export operations (`IImportService`, `ImportResult<T>`) |
-| [Tellurian.Trains.Schedules.Importers.Services](Importers.Services/README.md) | Shared import/export services for JSON schedule files and reference data |
-| [Tellurian.Trains.Schedules.Model.Databases](Model.Databases/README.md) | Entity Framework Core persistence (`ScheduleDbContext`) |
-| [Tellurian.Trains.Schedules.Importers.Xpln](Importers.Xpln/README.md) | XPLN ODS/XLSX file importer with two-phase validation |
-
-**Read more:** [Model](Model/README.md) | [Interfaces](Importers.Interfaces/README.md) | [Services](Importers.Services/README.md) | [Databases](Model.Databases/README.md) | [Xpln](Importers.Xpln/README.md)
-
-The following packages are not yet published (experimental):
+All five packages share one version.
 
 | Package | Description |
 |---------|-------------|
-| [Tellurian.Trains.Schedules.Importers.Access](Importers.Access/README.md) | Microsoft Access database importer (Windows-only) |
-| [Tellurian.Trains.Schedules.Planning](Planning/README.md) | Planning utilities for creating layouts and schedules |
+| [Tellurian.Trains.Models.Layouts](Layouts/README.md) | The operating layout: operation locations, their tracks and the stretches between them; messages; the file envelope and migrations; the contracts for reading and writing a format (`IImporter<T>`, `IExporter<T>`). No dependencies |
+| [Tellurian.Trains.Models.Drawings](Drawings/README.md) | The drawn layout: modules with their drawings, end profiles, catalogues, halls and hall plans; 2D geometry; Module Draw's drawing files; the read-only Blazor views of them |
+| [Tellurian.Trains.Models.Timetables](Timetables/README.md) | The timetable plan: trains and station calls, timetable settings, companies, schedules, driver duties, call notes, validation; plan files |
+| [Tellurian.Trains.Models.Timetables.Xpln](Timetables.Xpln/README.md) | Imports XPLN ODS/XLSX spreadsheets into a plan, with validation |
+| [Tellurian.Trains.Models.Timetables.Database](Timetables.Database/README.md) | Entity Framework Core support: a plan written to a relational database and read back |
 
-## Domain Model
+```
+dotnet add package Tellurian.Trains.Models.Layouts
+dotnet add package Tellurian.Trains.Models.Drawings
+dotnet add package Tellurian.Trains.Models.Timetables
+dotnet add package Tellurian.Trains.Models.Timetables.Xpln
+dotnet add package Tellurian.Trains.Models.Timetables.Database
+```
 
-The **Model** package holds the whole railway domain, independent of any importer.
-See the [Model README](Model/README.md) for the full type reference. Key capabilities:
+```
+Layouts  ←  Drawings
+Layouts  ←  Timetables  ←  Timetables.Xpln
+                        ←  Timetables.Database
+```
 
-- **Layouts** — stations, signal-controlled and other locations, track and timetable
-  stretches, dispatch stretches, and a `Theme`/`Scale`/country identity.
-- **Timetables** — trains with station calls, categories, and `IsStop`/`IsPassthrough`
-  as the single source of truth for whether a train stops.
-- **Schedules** — vehicles, driver duties, and vehicle schedules built from train parts.
-- **Vehicle-schedule (turnus) building** — turn a timetable into vehicle workings with
-  `Plan` and `PlanFactory`, derive complementary schedules for the sessions a plan
-  leaves out, and enumerate the unique session/day combinations a vehicle works.
-- **Cargo-flow planning** — model freight wagons coupled and uncoupled along a train's
-  route from a reusable cargo-flow catalogue on the timetable.
-- **Call notes** — localised coupling, parking, reinforcement and free-text instructions
-  attached to station calls.
-- **Structured settings** — layout, graphic-timetable, identity, integration and
-  time/speed settings grouped on the layout.
-- **Validation** — two-phase referential-integrity and scheduling-conflict checks with
-  multi-language messages.
+Timetables never depends on Drawings: a hall plan gives a `Layout` (`drawnLayout.ToLayout()`), and the plan keeps only
+that.
 
-## Import Data
+## Reading and writing
 
-### XPLN Importer
-Imports and validates `ODS`/`XLSX` files containing XPLN planning data.
-XPLN is the defacto tool within the FREMO community to create model railway schedules.
-Because an XPLN file carries no language or country, `XplnImportOptions` supplies these
-per import — read from a culture segment in the file name (for example
-`Givskud2021.da-DK.ods`) or falling back to the current culture.
-See the [Xpln README](Importers.Xpln/README.md) for detailed information.
+| Format | Read | Write | Package |
+|--------|------|-------|---------|
+| Plan file (`JSON`) | `PlanFile.Read`, `JsonImportService` | `PlanFile.Write`, `PlanJsonExporter`, `JsonExportService` | Timetables |
+| Drawing files (end profile, catalogue, hall, module, hall plan) | `EndProfileImporter`, `CatalogueImporter`, `HallImporter`, `ModuleImporter`, `HallPlanImporter` | the matching exporters | Drawings |
+| The operating layout of a hall plan | `HallPlanLayoutImporter` | | Drawings |
+| XPLN spreadsheet (`ODS`/`XLSX`) | `XplnDataImporter` | | Timetables.Xpln |
+| Relational database | `DatabaseImportService` | `DatabaseExportService` | Timetables.Database |
 
-### JSON Importer
-Imports and validated `JSON` files saved according to the data model.
-It is a way to store work in progress or to read data created by any
-other application that can write data in the correct format.
+Every file is written in one envelope (format, kind, schema version, app version), and an older file is migrated step
+by step when it is read. All `JSON` uses source-generated serialisation, so the packages work with trimming and AOT.
 
-### Database Importer
-Reads a plan back from a database written by the database exporter.
-The database importer uses **Entity Framework Core**
-that is supported by almost all common database brands.
-
-### Access Importer
-Validates and imports timetable data from the [timetable prototype app](https://github.com/fjallemark/TimetablePlanningApp).
-It is currently experimental and incomplete.
-
-## Export Data
-
-### JSON Exporter
-Writes the complete schedule to a `JSON` file. 
-
-### Database Exporter
-Writes the complete plan to a relational database of choice, which holds one plan:
-the database is created anew on each export.
-Uses **Entity Framework Core** that is supported by almost all common database brands.
+### XPLN
+XPLN is the de facto tool within the FREMO community for creating model railway schedules. Because an XPLN file
+carries no language or country, `XplnImportOptions` supplies these per import, read from a culture segment in the file
+name (for example `Givskud2021.da-DK.ods`) or falling back to the current culture. See the
+[Xpln README](Timetables.Xpln/README.md).
 
 ## Validation
-The importers perform extensive validation in two phases:
-1. **Referential integrity** - ensures all references between objects are valid before import.
-2. **Scheduling conflicts** - detects potential issues like track occupation conflicts,
-   single-track collisions, unrealistic train speeds, and overlapping vehicle assignments.
 
-### Language Support
-Validation messages are available in English, German, Danish, Norwegian, and Swedish.
-See the [Model README](Model/README.md#validation) for details on all validation checks.
+A plan is validated in two phases:
+1. **Referential integrity**: all references between objects are valid before import.
+2. **Scheduling conflicts**: track occupation conflicts, single-track collisions, unrealistic train speeds,
+   overlapping vehicle assignments and more.
+
+Messages are available in English, German, Danish, Norwegian and Swedish. See
+[Documentation/Validation.md](Documentation/Validation.md).
 
 ## Development
+
+```bash
+dotnet build Tellurian.Trains.Models.slnx
+dotnet test Timetables.Tests/Timetables.Tests.csproj
+```
+
+The test projects are `Layouts.Tests`, `Drawings.Tests`, `Timetables.Tests`, `Timetables.Xpln.Tests` and
+`Timetables.Database.Tests`.
 
 ### Line endings
 This repository uses **LF** line endings for all text files. This is enforced by two
@@ -105,3 +88,8 @@ you can also disable Git's automatic conversion once per machine:
 ```bash
 git config --global core.autocrlf false
 ```
+
+## Related repositories
+
+- [Tellurian.Trains.Planning](https://github.com/tellurianinteractive/Tellurian.Trains.Planning): the Timetable Planner.
+- Module Draw (Tellurian.Trains.Drawing) uses Tellurian.Trains.Models.Drawings and publishes no packages.

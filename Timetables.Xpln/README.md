@@ -1,6 +1,7 @@
-# Tellurian.Trains.Schedules.Importers.Xpln
+# Tellurian.Trains.Models.Timetables.Xpln
 
-Import railway schedules from XPLN spreadsheet files (ODS format) into a validated, strongly-typed object model.
+Import railway schedules from XPLN spreadsheet files (ODS and XLSX) into a validated timetable plan of
+`Tellurian.Trains.Models.Timetables`.
 
 ## Features
 
@@ -15,7 +16,7 @@ Import railway schedules from XPLN spreadsheet files (ODS format) into a validat
 ## Installation
 
 ```
-dotnet add package Tellurian.Trains.Schedules.Importers.Xpln
+dotnet add package Tellurian.Trains.Models.Timetables.Xpln
 ```
 
 ## About XPLN
@@ -24,7 +25,7 @@ XPLN is the de facto tool within the FREMO community for creating model railway 
 
 Unlike databases, spreadsheet files cannot guarantee consistent data. In XPLN, users can run macros to help achieve consistency, but any cell can be modified without automatic validation. This makes proper validation essential before using XPLN data.
 
-## What Gets Imported
+## What gets imported
 
 ### Layout (from StationTrack worksheet)
 
@@ -33,7 +34,7 @@ Unlike databases, spreadsheet files cannot guarantee consistent data. In XPLN, u
 | `station` | `Station`, `SignalControlledLocation`, or `OtherLocation` | Name, signature, shadow/depot flag. The subtype determines the class (see below). |
 | `track` | `StationTrack` | Track number, subtype (Main, Side, Siding, Depot, Goods), display order, usage notes |
 
-#### Station SubTypes
+#### Station subtypes
 
 The XPLN SubType field determines which `OperationLocation` subclass is created:
 
@@ -89,7 +90,7 @@ The location type adds a further rule, independent of the call flags:
 
 So the effective stop is `call.IsStop && call.Station is not SignalControlledLocation`.
 
-### Vehicle Schedules (from Trains worksheet)
+### Vehicle schedules (from Trains worksheet)
 
 | Tag | Model Object | Description |
 |-----|--------------|-------------|
@@ -99,13 +100,13 @@ So the effective stop is `call.IsStop && call.Station is not SignalControlledLoc
 | `trainset` | **Ignored** | When object ID and a remark are empty cells |
 
 
-### Driver Duties (from Trains worksheet)
+### Driver duties (from Trains worksheet)
 
 | Tag | Model Object | Description |
 |-----|--------------|-------------|
 | `job` | `DriverDuty` | All train parts with same *Object Id* are combined into one duty |
 
-## Required Worksheets
+## Required worksheets
 
 The spreadsheet must contain these worksheets:
 
@@ -118,9 +119,10 @@ The spreadsheet must contain these worksheets:
 ## Usage
 
 ```csharp
-using Tellurian.Trains.Schedules.Importers.Xpln;
-using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
-using Tellurian.Trains.Schedules.Importers.Services;
+using Tellurian.Trains.Models.Timetables;
+using Tellurian.Trains.Models.Timetables.Json;
+using Tellurian.Trains.Models.Timetables.Xpln;
+using Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 using Microsoft.Extensions.Logging;
 
 // Create services
@@ -141,13 +143,13 @@ var result = await importer.ImportScheduleAsync("MySchedule");
 
 if (result.IsSuccess)
 {
-    var schedule = result.Item;
+    var plan = result.Item;
 
     // Access the imported data
-    Console.WriteLine($"Locations: {schedule.Timetable.Layout.OperationLocations.Count}");
-    Console.WriteLine($"Trains: {schedule.Timetable.Trains.Count}");
-    Console.WriteLine($"Vehicles: {schedule.Vehicles.Count}");
-    Console.WriteLine($"Driver duties: {schedule.DriverDuties.Count}");
+    Console.WriteLine($"Locations: {plan.Timetable.Layout.OperationLocations.Count}");
+    Console.WriteLine($"Trains: {plan.Timetable.Trains.Count}");
+    Console.WriteLine($"Vehicles: {plan.ScheduledObjects.Count}");
+    Console.WriteLine($"Driver duties: {plan.DriverDuties.Count}");
 }
 
 // Check and display messages
@@ -163,7 +165,7 @@ foreach (var message in result.Messages)
 
 ## Validation
 
-### Import Validation
+### Import validation
 
 The importer validates **referential integrity** during import, ensuring all references are valid
 (stations, tracks, routes, loco schedules, etc. exist and are correctly linked).
@@ -186,12 +188,12 @@ foreach (var message in result.Messages)
     Console.WriteLine(message);
 ```
 
-### Import Message Features
+### Import message features
 
 - Row numbers indicate exact location of issues in the XPLN file
 - Available in multiple languages (English, German, Danish, Norwegian, Swedish)
 
-### Schedule Validation
+### Schedule validation
 
 After a successful import, you can run additional **schedule validation** to detect
 timing conflicts and scheduling issues using the `ValidationError` type:
@@ -203,7 +205,7 @@ if (result.IsSuccess)
     {
         ValidateStationTracks = true,      // Track occupation conflicts
         ValidateStretches = true,          // Single-track conflicts
-        ValidateVehicleSchedules = true,   // Vehicle schedule overlaps
+        ValidateSchedules = true,          // Vehicle schedule overlaps
         ValidateLocomotiveCoverage = true  // Locomotive coverage gaps
     };
 
@@ -218,9 +220,9 @@ if (result.IsSuccess)
 }
 ```
 
-See the [Model README](../Model/README.md#validation) for details on `ValidationError` types and options.
+See the [Timetables README](../Timetables/README.md#validation) for details on `ValidationError` types and options.
 
-## How ODS Reading Works
+## How ODS reading works
 
 XPLN files are stored in ODS format (OpenDocument Spreadsheet). The importer:
 

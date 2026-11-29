@@ -233,7 +233,7 @@ public record StationCallState
 
 ### Model Comparison (Importers vs Dispatch)
 
-| Concept | Schedule.Importers | Dispatch |
+| Concept | Models (formerly Schedule.Importers) | Dispatch |
 |---------|-------------------|----------|
 | Operating Location | `OperationLocation` | `OperationPlace` (abstract) with subtypes |
 | Station Track | `StationTrack` | Similar + MaxLength, PlatformLength |
