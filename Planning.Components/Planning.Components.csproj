@@ -15,6 +15,6 @@
     <ProjectReference Include="..\Planning\Planning.csproj" />
     <ProjectReference Include="..\Planning.App.Translations\Planning.App.Translations.csproj" />
     <ProjectReference Include="..\Drawings\Drawings.csproj" />
-    <ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
+    <ProjectReference Include="..\Timetables.Xpln\Timetables.Xpln.csproj" />
   </ItemGroup>
 </Project>

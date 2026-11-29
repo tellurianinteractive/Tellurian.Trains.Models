@@ -222,18 +222,6 @@
   <data name="VehicleScheduleContainsOverlappingTrainParts" xml:space="preserve">
     <value>Vognløb {0} er overlappende {1} og {2}.</value>
   </data>
-  <data name="Warning" xml:space="preserve">
-    <value>Advarsel</value>
-  </data>
-  <data name="Error" xml:space="preserve">
-    <value>Fejl</value>
-  </data>
-  <data name="Information" xml:space="preserve">
-    <value>Information</value>
-  </data>
-  <data name="System" xml:space="preserve">
-    <value>System</value>
-  </data>
   <data name="ThereIsNoFromStationWithSignatureOrName" xml:space="preserve">
     <value>Der er ikke nogen fra-station med signatur eller navn {0}.</value>
   </data>

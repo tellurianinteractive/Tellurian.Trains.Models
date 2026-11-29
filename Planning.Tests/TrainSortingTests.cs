@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Tellurian.Trains.Models.Timetables.Json;
-using Tellurian.Trains.Schedules.Importers.Xpln;
-using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
+using Tellurian.Trains.Models.Timetables.Xpln;
+using Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 using Tellurian.Trains.Schedules.Planning.Timetables;
 
 namespace Tellurian.Trains.Schedules.Planning.Tests;
@@ -10,7 +10,7 @@ namespace Tellurian.Trains.Schedules.Planning.Tests;
 public class TrainSortingTests
 {
     // Import the stable, checked-in XPLN file rather than a volatile JSON export; the file is copied
-    // into the test output from Importers.Xpln.Tests via a linked item in the project file.
+    // into the test output from Timetables.Xpln.Tests via a linked item in the project file.
     private const string ScheduleName = "Givskud-Modern-2025";
     private static readonly string OdsFilePath =
         Path.Combine("Test data", $"{ScheduleName}.da-DK.ods");

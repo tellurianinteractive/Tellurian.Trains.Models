@@ -9,7 +9,8 @@ namespace Tellurian.Trains.Models.Timetables;
 /// <remarks>
 /// The scale and country are stored by their stable <c>Id</c> reference rather than as whole
 /// records, so a saved layout does not embed a copy of the reference data. Resolve them through
-/// <c>ScalesService.ById</c> and <c>CountriesService.ById</c> in <c>Importers.Services</c>.
+/// <c>Scale.ById</c> and <c>Country.ById</c> in <c>Tellurian.Trains.Models.Layouts</c>, or the
+/// country through the layout's own catalogue with <c>Layout.CountryById</c>.
 /// </remarks>
 public sealed class IdentitySettings
 {

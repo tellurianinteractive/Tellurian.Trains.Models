@@ -150,12 +150,6 @@
   <data name="DuplicateTrainInLocoSchedule" xml:space="preserve">
     <value>Doppelte Zugnummer {0} im Lokfahrplan {1}.</value>
   </data>
-  <data name="Error" xml:space="preserve">
-    <value>Fehler</value>
-  </data>
-  <data name="Information" xml:space="preserve">
-    <value>Information</value>
-  </data>
   <data name="LocoScheduleMustHaveAnIdentity" xml:space="preserve">
     <value>Ein Lokfahrplan muss eine Identität haben.</value>
   </data>
@@ -200,9 +194,6 @@
   </data>
   <data name="StretchToString" xml:space="preserve">
     <value>{0} bis {1}</value>
-  </data>
-  <data name="System" xml:space="preserve">
-    <value>System</value>
   </data>
   <data name="ThereIsNoFromStationWithSignatureOrName" xml:space="preserve">
     <value>Es gibt keine Von-Station mit Signatur oder Name {0}.</value>
@@ -251,9 +242,6 @@
   </data>
   <data name="VehicleScheduleContainsOverlappingTrainParts" xml:space="preserve">
     <value>Fahrzeugplan {0} enthält überlappende {1} und {2}.</value>
-  </data>
-  <data name="Warning" xml:space="preserve">
-    <value>Warnung</value>
   </data>
   <data name="TrainBetweenPassingOverlapsInTimeWithTrainBetweenPassing" xml:space="preserve">
     <value>Zug {0} zwischen {1} überschneidet sich zeitlich mit Zug {2} zwischen {3}.</value>

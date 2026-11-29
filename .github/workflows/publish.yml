@@ -125,8 +125,8 @@ jobs:
       - name: Test Timetables
         run: dotnet test Timetables.Tests/Timetables.Tests.csproj --configuration Release --no-build --verbosity normal
 
-      - name: Test Importers.Xpln
-        run: dotnet test Importers.Xpln.Tests/Importers.Xpln.Tests.csproj --configuration Release --no-build --verbosity normal
+      - name: Test Timetables.Xpln
+        run: dotnet test Timetables.Xpln.Tests/Timetables.Xpln.Tests.csproj --configuration Release --no-build --verbosity normal
 
       - name: Test Planning.Components
         run: dotnet test Planning.Components.Tests/Planning.Components.Tests.csproj --configuration Release --no-build --verbosity normal

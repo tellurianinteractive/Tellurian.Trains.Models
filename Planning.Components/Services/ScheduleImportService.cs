@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Tellurian.Trains.Models.Timetables;
-using Tellurian.Trains.Schedules.Importers.Xpln;
-using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
+using Tellurian.Trains.Models.Timetables.Xpln;
+using Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 using Tellurian.Trains.Models.Timetables.Json;
 
 namespace Tellurian.Trains.Schedules.Planning.Components.Services;

@@ -259,24 +259,6 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error.
-        /// </summary>
-        internal static string Error {
-            get {
-                return ResourceManager.GetString("Error", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Information.
-        /// </summary>
-        internal static string Information {
-            get {
-                return ResourceManager.GetString("Information", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Track stretch {0}–{1} has no speed; trains run at their own speed, at most {2} km/h..
         /// </summary>
         internal static string TrackStretchSpeedMissing {
@@ -534,15 +516,6 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         internal static string StretchToString {
             get {
                 return ResourceManager.GetString("StretchToString", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to System.
-        /// </summary>
-        internal static string System {
-            get {
-                return ResourceManager.GetString("System", resourceCulture);
             }
         }
         
@@ -912,15 +885,6 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         internal static string VehiclesShareOperatorAndNumber {
             get {
                 return ResourceManager.GetString("VehiclesShareOperatorAndNumber", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Warning.
-        /// </summary>
-        internal static string Warning {
-            get {
-                return ResourceManager.GetString("Warning", resourceCulture);
             }
         }
         

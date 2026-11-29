@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Tellurian.Trains.Models.Layouts;
@@ -140,38 +138,3 @@ public readonly struct ImportResult<T>
     [JsonIgnore] public T Item => Items.First();
 }
 
-/// <summary>
-/// Provides extension methods for <see cref="ImportResult{T}"/>.
-/// </summary>
-public static class ImportResultExtensions
-{
-    // Diagnostic helpers for tests and tools: they serialise with reflection, so they are not for trimmed or AOT apps.
-    private const string ReflectionJson = "Serialises the import result with reflection-based System.Text.Json.";
-
-    static readonly JsonSerializerOptions options = new() { WriteIndented = true, ReferenceHandler = ReferenceHandler.Preserve };
-
-    /// <summary>
-    /// Serializes the import result to a JSON string.
-    /// </summary>
-    /// <typeparam name="T">The type of items in the result.</typeparam>
-    /// <param name="me">The import result to serialize.</param>
-    /// <returns>A JSON string representation of the import result.</returns>
-    [RequiresUnreferencedCode(ReflectionJson)]
-    [RequiresDynamicCode(ReflectionJson)]
-    public static string Json<T>(this ImportResult<T> me)
-    {
-        return JsonSerializer.Serialize(me, options);
-    }
-
-    /// <summary>
-    /// Writes the import result to a JSON file in the system's temp directory.
-    /// </summary>
-    /// <typeparam name="T">The type of items in the result.</typeparam>
-    /// <param name="me">The import result to write.</param>
-    [RequiresUnreferencedCode(ReflectionJson)]
-    [RequiresDynamicCode(ReflectionJson)]
-    public static void Write<T>(this ImportResult<T> me)
-    {
-        File.WriteAllText(Path.Combine(Path.GetTempPath(), $"{me.Item}.json"), me.Json());
-    }
-}

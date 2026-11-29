@@ -17,7 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Timetables\Timetables.csproj" />
     <ProjectReference Include="..\Drawings\Drawings.csproj" />
-    <ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
+    <ProjectReference Include="..\Timetables.Xpln\Timetables.Xpln.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- A plan document written by an earlier version, kept so that reading it stays a tested promise. -->
