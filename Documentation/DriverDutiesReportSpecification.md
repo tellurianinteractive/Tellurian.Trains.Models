@@ -274,7 +274,7 @@ the booklet, and why their fields must sit in fixed positions rather than flow w
 The proven layout satisfies all three by putting the duty number in the optical centre of the page
 at the largest size used anywhere in the report, with the choosing fields immediately below it.
 
-Reference layout — see `Documentation/DutyFromPageExample.PNG`:
+Reference layout:
 
 | # | Content | Example | Source | Typographic role |
 |---|---|---|---|---|
