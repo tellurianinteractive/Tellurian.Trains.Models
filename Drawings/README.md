@@ -25,8 +25,8 @@ the same package as the model.
 | `ModuleRegistryData` | Exactly what a module drawing shares with its row in the Module Registry: read and derived from a module file, and written back |
 | `EndProfile`, `PlateShape` | The end of a module, its plate and its tracks with their gauges and rail system |
 | `ModuleStandard`, `Catalogue` | A module standard, with its catalogue GUID, and the catalogue of standards, end profiles and overrides |
-| `Hall`, `HallPlan` | A hall, and a layout set up in it: the drawn layout, anchors, areas, paths and acknowledgements |
-| `DrawnLayout` | The operating layout with the modules it is made of, the lines that order them, the joints, and the end profiles, standards and overrides they need. `drawnLayout.ToLayout()` gives the operating layout with its stretches worked out from the lines |
+| `LocalityDrawing`, `LayoutDrawing` | The drawing of a locality, the room a layout is set up in, and a layout drawing: the layout set up in a locality, with the drawn layout, anchors, areas, paths and acknowledgements |
+| `LayoutDrawingContent` | The drawn layout: the operating layout with the modules it is made of, the lines that order them, the joints, and the end profiles, standards and overrides they need. `content.ToLayout()` gives the operating layout with its stretches worked out from the lines |
 | `ModuleMeasurement`, `StationTrackMeasurement` | The measures of a module and the lengths of its station tracks, from its drawing |
 
 ## Geometry (`Tellurian.Trains.Models.Drawings.Geometry`)
@@ -48,9 +48,15 @@ the current one, and the exporters write them at the current schema version.
 |---|---|---|---|
 | End profile | `.endprofile.json` (and `.tdendprofile`) | `EndProfileImporter` | `EndProfileExporter` |
 | Catalogue | `.catalogue.json` (and `.tdcatalogue`) | `CatalogueImporter` | `CatalogueExporter` |
-| Hall | `.hall.json` (and `.tdhall`) | `HallImporter` | `HallExporter` |
+| Locality drawing | `.locality.json` (and `.hall.json`, `.tdhall`) | `LocalityDrawingImporter` | `LocalityDrawingExporter` |
 | Module | `.module.json` (and `.tdmodule`) | `ModuleImporter` | `ModuleExporter` |
-| Hall plan | `.hallplan.json`, schema version 2 and later | `HallPlanImporter` | `HallPlanExporter`, with the layout as `content.layout` in its own form, as `HallPlanFile.ReadLayout` reads it |
+| Layout drawing | `.layoutdrawing.json` (and `.hallplan.json`, `.tdhallplan`), schema version 2 and later | `LayoutDrawingImporter` | `LayoutDrawingExporter`, with the layout as `content.layout` in its own form, as `LayoutDrawingFile.ReadLayout` reads it |
+
+Files are written with the first extension and opened with any of them; the kind is always read from the content, so a
+file with any name ending in `.json` can be opened. Locality and layout drawings were written as `.hall.json` and
+`.hallplan.json` before they were renamed: their `kind` in the file is still `Hall` and `HallPlan`
+(`DrawingFileFormat.KindValue`), the property that holds a layout drawing's locality is still `hall`, and their schemas
+are still published as `hall.vN.json` and `hallplan.vN.json`.
 
 Each importer is an `IImporter<T>` (stream in, `ImportResult<T>` out) and also has a synchronous `Import(string json)`
 for text already in memory, such as a draft in browser storage. An importer never throws because of what a file
@@ -80,8 +86,8 @@ var result = await exporter.ExportAsync(profile, stream, options);
 var saved = result.Item;   // revision counted up, log entry added
 ```
 
-`HallPlanLayoutImporter` is the `ILayoutImporter` the planner uses: it reads only the operating layout of a hall plan
-file, or of a layout block written on its own, which is the open format for a layout made by any other tool.
+`LayoutDrawingLayoutImporter` is the `ILayoutImporter` the planner uses: it reads only the operating layout of a layout
+drawing file, or of a layout block written on its own, which is the open format for a layout made by any other tool.
 
 `DrawingFileSerializer` writes and reads every kind through these importers and exporters, with a failure to read as
 a `DrawingFileException`; `DrawingIdentity` reads what a file is called without its whole content, `DrawingImport`
@@ -96,7 +102,7 @@ and zoom with JavaScript after the first render.
 | Component | What it shows |
 |---|---|
 | `ModuleView` | A module in plan view, with its end plates, shading, track designations, name and, when asked, its measures |
-| `HallView` | A hall: walls, obstacles, doors with their keep-free zones and symbols, no-go zones |
+| `LocalityDrawingView` | A locality drawing: walls, obstacles, doors with their keep-free zones and symbols, no-go zones |
 | `EndProfileView` | An end profile in end view |
 | `EndProfileSheetView` | An end profile with its dimensions, as printed: a plain SVG |
 

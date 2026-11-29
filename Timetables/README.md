@@ -32,7 +32,7 @@ using Tellurian.Trains.Models.Timetables.Json;  // plan files and seed data
 | `ValidationSettings`, `ValidationError` | What to validate (`PlanSettings.Validation`), and a conflict found, with its location, time and trains |
 
 `PlanFactory.CreatePlan(name, language)` makes a new plan with default settings, countries, regions, train categories
-and sessions; `PlanFactory.CreatePlan(layout, language)` makes one from a layout read from a hall plan.
+and sessions; `PlanFactory.CreatePlan(layout, language)` makes one from a layout read from a layout drawing.
 
 ## Plan files (`Tellurian.Trains.Models.Timetables.Json`)
 

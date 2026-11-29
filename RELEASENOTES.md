@@ -23,7 +23,7 @@ Tellurian.Trains.Schedules 5.0.0; plan files (schema version 7) and drawing file
 | `Tellurian.Trains.Schedules.Exporters.Drawing` | `Tellurian.Trains.Models.Drawings` |
 | `Tellurian.Trains.Schedules.Model` | `Tellurian.Trains.Models.Timetables` |
 | `Tellurian.Trains.Schedules.Exporters.Services` | `Tellurian.Trains.Models.Timetables` |
-| `Tellurian.Trains.Schedules.Importers.Services` | `Tellurian.Trains.Models.Timetables` (JSON and CSV services), `Tellurian.Trains.Models.Drawings` (hall-plan layout importer) |
+| `Tellurian.Trains.Schedules.Importers.Services` | `Tellurian.Trains.Models.Timetables` (JSON and CSV services), `Tellurian.Trains.Models.Drawings` (layout drawing layout importer) |
 | `Tellurian.Trains.Schedules.Importers.Xpln` | `Tellurian.Trains.Models.Timetables.Xpln` |
 | `Tellurian.Trains.Schedules.Model.Databases` | `Tellurian.Trains.Models.Timetables.Database` |
 | `Tellurian.Trains.Schedules.Importers.Access` | Dropped |
@@ -45,12 +45,52 @@ Tellurian.Trains.Schedules 5.0.0; plan files (schema version 7) and drawing file
 | `Tellurian.Trains.Schedules.Importers.Xpln` (`.DataSetProviders`, `.Extensions`) | `Tellurian.Trains.Models.Timetables.Xpln` (`.DataSetProviders`, `.Extensions`) |
 | `Tellurian.Trains.Schedules.Model.Databases` (`.Mappings`) | `Tellurian.Trains.Models.Timetables.Database` (`.Mappings`) |
 
+### Locality and layout drawings
+
+What Module Draw called a hall is a **locality drawing**, the drawing of the locality (the room) a layout is set up in,
+and a hall plan is a **layout drawing** (owner's decision 2026-11-29). Every name with *Hall* or *HallPlan* is renamed;
+what is in the files is not: the `kind` values `Hall` and `HallPlan`, the property `hall` of a layout drawing, the schema
+versions and file names (`hall.v2.json`, `hallplan.v3.json`) and the names of their definitions stay as they were.
+
+| Tellurian.Trains.Schedules 5.0.0 | Tellurian.Trains.Models 1.0.0 |
+|---|---|
+| `Hall` | `LocalityDrawing` |
+| `HallPlan` | `LayoutDrawing` |
+| `HallPlan.Hall` | `LayoutDrawing.Locality` (written as `hall`) |
+| `DrawnLayout` | `LayoutDrawingContent` (`ToLayout()` as before) |
+| `HallPlanSettings` | `LayoutDrawingSettings` |
+| `HallPlanPlacement` | `LayoutPlacement` |
+| `HallPlanPlacing` (`plan.Placement()`) | `LayoutDrawingExtensionsForPlacement` (`Placement()` as before) |
+| `HallElementKind`, `HallElementReference` | `LocalityElementKind`, `LocalityElementReference` |
+| `ModulePlacement.ToHall(…)` | `ModulePlacement.ToLocality(…)` |
+| `HallPlanFile` (`IsHallPlan`, `ReadDrawnLayout`) | `LayoutDrawingFile` (`IsLayoutDrawing`, `ReadLayoutDrawingContent`; `ReadLayout` as before) |
+| `DrawingFileKind.Hall`, `.HallPlan` | `DrawingFileKind.Locality`, `.Layout` |
+| `DrawingFileSerializer.DeserializeHall`, `.DeserializeHallPlan` | `DeserializeLocalityDrawing`, `DeserializeLayoutDrawing` |
+| `DrawingMigrations.HallToVersion2`, `.HallPlanToVersion3` | `LocalityDrawingToVersion2`, `LayoutDrawingToVersion3` |
+| `HallImporter`, `HallExporter` | `LocalityDrawingImporter`, `LocalityDrawingExporter` |
+| `HallPlanImporter`, `HallPlanExporter`, `HallPlanLayoutImporter` | `LayoutDrawingImporter`, `LayoutDrawingExporter`, `LayoutDrawingLayoutImporter` |
+| Resource keys `ModuleDrawHall`, `ModuleDrawHallPlan` | `ModuleDrawLocalityDrawing`, `ModuleDrawLayoutDrawing` |
+| `HallView` (parameter `Hall`), `HallContent` (parameter `Hall`) | `LocalityDrawingView`, `LocalityDrawingContent` (parameter `Drawing`) |
+| `HallItem`, `HallItemKind`, `HallLayers` | `LocalityDrawingItem`, `LocalityDrawingItemKind`, `LocalityDrawingLayers` |
+| CSS classes `hall-view`, `hl-*` | `locality-drawing-view`, `ld-*` |
+| `HallPlanImport` (`plan.UpdateFromHallPlan(hallPlan)`) | `PlanExtensionsForLayoutUpdate` (`plan.UpdateFromSource(source)`) |
+| `HallPlanUpdate` | `SourceUpdate` |
+| `DrawingJsonContext.Hall`, `.HallPlan`, `.DrawingFileHall`, `.DrawingFileHallPlan` | `.LocalityDrawing`, `.LayoutDrawing`, `.DrawingFileLocalityDrawing`, `.DrawingFileLayoutDrawing` |
+
+New members: `DrawingFileFormat.KindValue(kind)` and `KindOfValue(value)`, the `kind` written for each kind and back,
+and `DrawingFileFormat.FormerExtension(kind)`.
+
+**New file extensions.** Locality drawings are written as `.locality.json` and layout drawings as
+`.layoutdrawing.json` (`DrawingFileFormat.Extension`, the exporters' `FileExtension`). Files named `.hall.json` or
+`.hallplan.json`, and the legacy `.tdhall` and `.tdhallplan`, are still opened (`DrawingFileFormat.KindOf`); the kind is
+read from the content, which is unchanged, so no schema version changes and nothing is migrated.
+
 ### Changes
 
 - **Five packages, one dependency direction.** Layouts depends on nothing; Drawings and Timetables depend on Layouts
   only; Timetables.Xpln and Timetables.Database depend on Timetables. Timetables no longer depends on the drawings.
 - **Shared drawing views.** `Tellurian.Trains.Models.Drawings` is built with the Razor SDK and holds the read-only
-  Blazor views from Module Draw in `.Components`: `ModuleView`, `HallView`, `EndProfileView` and `EndProfileSheetView`,
+  Blazor views from Module Draw in `.Components`: `ModuleView`, `LocalityDrawingView`, `EndProfileView` and `EndProfileSheetView`,
   with `DrawingCanvas`, the content renderers, `WorldText`, `DimensionLine`, `EmergencyExitSign` and their CSS and
   JavaScript as static web assets. Module Draw and the Module Registry use them. Module Draw's catalogue merge types
   (`StandardMerge`, `EndProfileImport` and others), its drawing value types (`Dimension`, `PathCorners`,
@@ -63,8 +103,8 @@ Tellurian.Trains.Schedules 5.0.0; plan files (schema version 7) and drawing file
 - **New public members:**
   - `Station.ResolveRegionIds(catalogue)` looks up the region ids read for a station in the layout's regions.
   - `sessions.BitPattern`, the counterpart of `Sessions.FromBitPattern`.
-  - `HallContent.HandlesOf`, a parameter giving the handles drawn for a selected hall item.
-  - `DoorSymbols`: where a door's opening, entrance arrow, emergency exit sign and label are drawn in a hall.
+  - `LocalityDrawingContent.HandlesOf`, a parameter giving the handles drawn for a selected item of a locality drawing.
+  - `DoorSymbols`: where a door's opening, entrance arrow, emergency exit sign and label are drawn in a locality.
 - **Plan, not schedule, in the service contracts.** `IImportService.ImportScheduleAsync(name)` is
   `ImportPlanAsync(name, cancellationToken)`, `IExportService.ExportScheduleAsync(schedule)` is
   `ExportPlanAsync(plan, cancellationToken)`, `ScheduleDbContext` is `PlanDbContext` (the database schema is unchanged),

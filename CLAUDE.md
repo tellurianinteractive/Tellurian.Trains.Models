@@ -53,13 +53,14 @@ Layouts/              → The operating layout: Layout, OperationLocation (close
                         .Json: the file envelope and the chain of migrations (FileEnvelope, FileKind, FileMigration,
                         FileFormatException). No dependencies
     ↑
-    ├─ Drawings/      → The drawn layout (ModelSurfaceAnalysis.md 5): Module with ModuleDrawing, end profiles, catalogues, halls
-    │                   and HallPlan, measures, tracks, lines, DrawnLayout (drawnLayout.ToLayout() gives the operating layout),
+    ├─ Drawings/      → The drawn layout (ModelSurfaceAnalysis.md 5): Module with ModuleDrawing, end profiles, catalogues,
+    │                   LocalityDrawing and LayoutDrawing, measures, tracks, lines, LayoutDrawingContent (content.ToLayout()
+    │                   gives the operating layout),
     │                   ModuleRegistryData.
     │                   .Geometry: pure 2D geometry (millimetres and degrees, no domain knowledge).
     │                   .Json: reading and writing Module Draw's drawing files with their migrations (importers, exporters,
-    │                   DrawingJsonContext, DrawingFileSerializer), HallPlanLayoutImporter.
-    │                   .Components: the shared read-only Razor views (ModuleView, HallView, EndProfileView,
+    │                   DrawingJsonContext, DrawingFileSerializer), LayoutDrawingLayoutImporter.
+    │                   .Components: the shared read-only Razor views (ModuleView, LocalityDrawingView, EndProfileView,
     │                   EndProfileSheetView, DrawingCanvas), used by Module Draw and the Module Registry
     │
     └─ Timetables/    → The planning model: Plan, Timetable (settings, companies, timetable/dispatch stretches, LocationPlanning

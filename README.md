@@ -14,7 +14,7 @@ All five packages share one version.
 | Package | Description |
 |---------|-------------|
 | [Tellurian.Trains.Models.Layouts](Layouts/README.md) | The operating layout: operation locations, their tracks and the stretches between them; messages; the file envelope and migrations; the contracts for reading and writing a format (`IImporter<T>`, `IExporter<T>`). No dependencies |
-| [Tellurian.Trains.Models.Drawings](Drawings/README.md) | The drawn layout: modules with their drawings, end profiles, catalogues, halls and hall plans; 2D geometry; Module Draw's drawing files; the read-only Blazor views of them |
+| [Tellurian.Trains.Models.Drawings](Drawings/README.md) | The drawn layout: modules with their drawings, end profiles, catalogues, locality drawings and layout drawings; 2D geometry; Module Draw's drawing files; the read-only Blazor views of them |
 | [Tellurian.Trains.Models.Timetables](Timetables/README.md) | The timetable plan: trains and station calls, timetable settings, companies, schedules, driver duties, call notes, validation; plan files |
 | [Tellurian.Trains.Models.Timetables.Xpln](Timetables.Xpln/README.md) | Imports XPLN ODS/XLSX spreadsheets into a plan, with validation |
 | [Tellurian.Trains.Models.Timetables.Database](Timetables.Database/README.md) | Entity Framework Core support: a plan written to a relational database and read back |
@@ -33,16 +33,16 @@ Layouts  ←  Timetables  ←  Timetables.Xpln
                         ←  Timetables.Database
 ```
 
-Timetables never depends on Drawings: a hall plan gives a `Layout` (`drawnLayout.ToLayout()`), and the plan keeps only
-that.
+Timetables never depends on Drawings: a layout drawing gives a `Layout` (`layoutDrawing.Layout.ToLayout()`), and the plan
+keeps only that.
 
 ## Reading and writing
 
 | Format | Read | Write | Package |
 |--------|------|-------|---------|
 | Plan file (`JSON`) | `PlanFile.Read`, `JsonImportService` | `PlanFile.Write`, `PlanJsonExporter`, `JsonExportService` | Timetables |
-| Drawing files (end profile, catalogue, hall, module, hall plan) | `EndProfileImporter`, `CatalogueImporter`, `HallImporter`, `ModuleImporter`, `HallPlanImporter` | the matching exporters | Drawings |
-| The operating layout of a hall plan | `HallPlanLayoutImporter` | | Drawings |
+| Drawing files (end profile, catalogue, locality drawing, module, layout drawing) | `EndProfileImporter`, `CatalogueImporter`, `LocalityDrawingImporter`, `ModuleImporter`, `LayoutDrawingImporter` | the matching exporters | Drawings |
+| The operating layout of a layout drawing | `LayoutDrawingLayoutImporter` | | Drawings |
 | XPLN spreadsheet (`ODS`/`XLSX`) | `XplnDataImporter` | | Timetables.Xpln |
 | Relational database | `DatabaseImportService` | `DatabaseExportService` | Timetables.Database |
 

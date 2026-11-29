@@ -50,7 +50,7 @@ by validation, not enforced by the database.
   dispatch stretch, the train parts of a driver duty).
 - **JSON columns** hold what is read and written as a whole and never queried: the layout settings, the country
   catalogue, the topology positions, a station's staffing, the participants and vehicle contributions, and, in the
-  shared model's own JSON form, the hall plan's modules and standard and a location's lock key. What these refer to by
+  shared model's own JSON form, the layout drawing's modules and standard and a location's lock key. What these refer to by
   id is restored after reading.
 - **Unknown properties** (`ExtensionData`) and **external references** are kept as JSON text, so nothing read from
   another system is lost on the way through the database.

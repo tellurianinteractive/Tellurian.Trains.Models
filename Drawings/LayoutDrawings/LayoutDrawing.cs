@@ -6,7 +6,7 @@ namespace Tellurian.Trains.Models.Drawings;
 /// <summary>
 /// A layout and where it stands in a locality (<c>LayoutsLayerSurvey.md</c> 2.8). The <see cref="Layout"/> is the drawn
 /// layout: the operating layout with the modules, the lines that order them, the joints, and the end profiles, standards
-/// and overrides they need; the planner takes the result of it (<c>layoutDrawing.ToLayout()</c>). The layout drawing adds the
+/// and overrides they need; the planner takes the result of it (<c>layoutDrawing.Layout.ToLayout()</c>). The layout drawing adds the
 /// locality, where each connected group stands in it (<see cref="Anchors"/>), and what only matters for setting up in that
 /// locality. Module poses are not stored: they follow from the anchors and the lines.
 /// </summary>
