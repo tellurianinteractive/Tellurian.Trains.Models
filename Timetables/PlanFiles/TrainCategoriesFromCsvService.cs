@@ -4,10 +4,10 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// <summary>
 /// Service for retrieving train category data from a CSV file.
 /// </summary>
-/// <param name="path">Optional path to the CSV file containing train category data. If not specified, defaults to 'CSV/TrainCategories.csv' in the application base directory.</param>
+/// <param name="path">Optional path to the CSV file containing train category data. If not specified, the train categories embedded in this assembly are read.</param>
 public class TrainCategoriesFromCsvService(string? path = null) : ITrainCategoriesService
 {
-    private readonly string _path = path ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CSV", "TrainCategories.csv");
+    private const string EmbeddedResourceName = "Tellurian.Trains.Models.Timetables.TrainCategories.csv";
 
     /// <summary>
     /// Retrieves all train categories from the configured CSV file asynchronously.
@@ -17,7 +17,8 @@ public class TrainCategoriesFromCsvService(string? path = null) : ITrainCategori
     {
         var categories = new List<TrainCategory>(50);
         bool isHeaderLine = true;
-        await foreach (var line in File.ReadLinesAsync(_path))
+        using var reader = path is null ? new StreamReader(SeedData.Open(EmbeddedResourceName)) : new StreamReader(path);
+        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
         {
             if (isHeaderLine) { isHeaderLine = false; continue; }
             categories.Add(FromCsvLine(line));

@@ -1,12 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>
-/// Takes the layout of a hall plan (<see cref="HallPlanFile.ReadLayout"/>, <c>drawnLayout.ToLayout()</c>), with its track
+/// Takes the layout of a hall plan (<c>HallPlanFile.ReadLayout</c>, <c>drawnLayout.ToLayout()</c>), with its track
 /// stretches worked out from its lines and what was measured, into the planner: as the layout of a new plan
-/// (<see cref="PlanFactory.CreatePlan(Layout, string)"/>), or as a newer revision of the hall plan an existing plan was
+/// (<see cref="PlanFactory.CreatePlan(Layout, string, string?)"/>), or as a newer revision of the hall plan an existing plan was
 /// made from (<c>plan.UpdateFromHallPlan(layout)</c>).
 /// </summary>
 public static class HallPlanImport
@@ -49,7 +50,7 @@ public static class HallPlanImport
     }
 
     /// <summary>
-    /// Moves what <paramref name="hallPlan"/> has into <paramref name="layout"/>, a new layout with the planner's
+    /// Moves what <paramref name="hallPlan"/> has into the layout of <paramref name="timetable"/>, a new layout with the planner's
     /// defaults: the locations with their tracks, the stretches with a running time worked out from distance and speed,
     /// the modules, the order of the locations along the lines, and the hall plan's identity, scale and standard.
     /// </summary>
@@ -97,7 +98,7 @@ public static class HallPlanImport
     {
         var options = PlanJson.CreateOptions();
         if (Taken(location, LocationPlanningData, "locationId") is { } planningJson &&
-            planningJson.Deserialize<LocationPlanning>(options) is { } planning &&
+            planningJson.Deserialize(TypeInfo<LocationPlanning>(options)) is { } planning &&
             !IsDefault(planning, new LocationPlanning { LocationId = location.Id }, options))
         {
             timetable.ForgetPlanningOf(location);
@@ -105,7 +106,7 @@ public static class HallPlanImport
         }
         foreach (var track in location.Tracks)
         {
-            if (Taken(track, TrackRouteData, "trackId") is not { } routeJson || routeJson.Deserialize<StationTrackRoute>(options) is not { } route || !route.IsGiven) continue;
+            if (Taken(track, TrackRouteData, "trackId") is not { } routeJson || routeJson.Deserialize(TypeInfo<StationTrackRoute>(options)) is not { } route || !route.IsGiven) continue;
             route.LocationId = location.Id;
             timetable.ForgetRouteOf(track);
             timetable.StationTrackRoutes.Add(route);
@@ -128,7 +129,9 @@ public static class HallPlanImport
     }
 
     private static bool IsDefault<T>(T value, T defaults, JsonSerializerOptions options) =>
-        JsonSerializer.Serialize(value, options) == JsonSerializer.Serialize(defaults, options);
+        JsonSerializer.Serialize(value, TypeInfo<T>(options)) == JsonSerializer.Serialize(defaults, TypeInfo<T>(options));
+
+    private static JsonTypeInfo<T> TypeInfo<T>(JsonSerializerOptions options) => (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
 
     /// <summary>The country most of the hall plan's locations are in, if any of them has one the planner knows.</summary>
     internal static int? MostCommonCountryId(Layout hallPlan) =>

@@ -24,8 +24,10 @@ public static class TrackCrossSection
     /// <summary>The height of the sleeper of a track <paramref name="trackHeight"/> high: the lower half.</summary>
     public static double SleeperHeight(double trackHeight) => trackHeight - RailHeight(trackHeight);
 
+    /// <summary>The width of a rail of a track of <paramref name="gauge"/>, in the same unit as the gauge.</summary>
     public static double RailWidth(double gauge) => gauge * RailWidthPerGauge;
 
+    /// <summary>The length of a sleeper of a track of <paramref name="gauge"/>, in the same unit as the gauge.</summary>
     public static double SleeperLength(double gauge) => gauge * SleeperLengthPerGauge;
 
     /// <summary>

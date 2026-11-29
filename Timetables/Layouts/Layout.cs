@@ -176,15 +176,7 @@ public static class LayoutRegionExtensions
         public void ResolveCatalogueReferences()
         {
             layout = layout.ValueOrException(nameof(layout));
-            foreach (var station in layout.OperationLocations.OfType<Station>())
-            {
-                foreach (var id in station.UnresolvedRegionIds)
-                {
-                    if (layout.Regions.FirstOrDefault(region => region.Id == id) is { } region)
-                        station.Add(region);
-                }
-                station.UnresolvedRegionIds = [];
-            }
+            foreach (var station in layout.OperationLocations.OfType<Station>()) station.ResolveRegionIds(layout.Regions);
         }
     }
 }
@@ -251,7 +243,7 @@ public static class LayoutOperationLocationExtensions
         /// The locations directly connected to <paramref name="location"/> by a track stretch, either way
         /// round, in name order. These are the only places a train calling here can have come from or go
         /// on to, so they are what a track's route may name (see
-        /// <see cref="StationTrack.PreviousLocationId"/>).
+        /// <see cref="StationTrackRoute.PreviousLocationId"/>).
         /// </summary>
         /// <param name="location">The location whose neighbours are wanted.</param>
         public IReadOnlyList<OperationLocation> NeighboursOf(OperationLocation? location)

@@ -22,6 +22,7 @@ public static class RequiredStopTimes
         /// The least time a train must stand at a stop at <paramref name="location"/>, in fast-clock minutes.
         /// </summary>
         /// <param name="location">The location the train stops at.</param>
+        /// <param name="timings">The location's own stop times, which take precedence over the settings where given.</param>
         /// <param name="locoRunsRound">Whether the loco is run round to the other end of the train there.</param>
         public int RequiredStopMinutes(OperationLocation location, StationTimings timings, bool locoRunsRound)
         {

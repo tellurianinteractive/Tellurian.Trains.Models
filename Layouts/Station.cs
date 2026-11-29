@@ -64,6 +64,22 @@ public sealed class Station : OperationLocation
     /// <summary>The region ids read that have yet to be looked up in the layout's catalogue; emptied once resolved.</summary>
     internal IList<int> UnresolvedRegionIds { get; set; } = [];
 
+    /// <summary>
+    /// Looks up the region ids read for the station in <paramref name="catalogue"/>, the layout's
+    /// <see cref="Layout.Regions"/>, and adds each region found to <see cref="Regions"/> unless it is there already. An
+    /// id the catalogue doesn't know is dropped. Call it once the whole layout has been read.
+    /// </summary>
+    /// <param name="catalogue">The regions the ids are looked up in.</param>
+    public void ResolveRegionIds(IEnumerable<Region> catalogue)
+    {
+        ArgumentNullException.ThrowIfNull(catalogue);
+        foreach (var id in UnresolvedRegionIds)
+        {
+            if (catalogue.FirstOrDefault(region => region.Id == id) is { } region && !Regions.Contains(region)) Regions.Add(region);
+        }
+        UnresolvedRegionIds = [];
+    }
+
     /// <summary>Always true at a shadow station, which stands for everything beyond the layout; otherwise as set.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public override bool HasPassengerExchange

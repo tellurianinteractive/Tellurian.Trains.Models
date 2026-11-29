@@ -10,7 +10,7 @@ namespace Tellurian.Trains.Models.Timetables;
 /// station. The meeting has to be worked with passenger tickets at all
 /// (<see cref="GeneralSettings.UsePassengerTickets"/>) — with no tickets in use there is
 /// nobody to hand over — and the station has to be one of the places marked for it
-/// (<see cref="Station.IsPassengerInterchange"/>).
+/// (<see cref="LocationPlanning.IsPassengerInterchange"/>).
 /// </para>
 /// <para>
 /// A meeting that drops the tickets keeps its stations marked, and nothing is derived from the marks

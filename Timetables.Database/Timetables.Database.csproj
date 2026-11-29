@@ -6,7 +6,8 @@
     <PackageReleaseNotes>
     </PackageReleaseNotes>
     <Title>$(AssemblyName)</Title>
-    <Description>Entity Framework Core support for Tellurian.Trains.Models.Timetables.</Description>
+    <Description>Entity Framework Core support for Tellurian.Trains.Models.Timetables: a timetable plan written to a relational database and read back.</Description>
+    <PackageTags>model-trains timetables entity-framework-core database FREMO</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>

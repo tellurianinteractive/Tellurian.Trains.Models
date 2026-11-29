@@ -38,7 +38,7 @@ public static class GeneralSettingsExtensions
 
         /// <summary>
         /// The span of one session or day that the shifts divide between them: from
-        /// <see cref="SessionStart"/> to the end of the operating window, or to the same time the next
+        /// <see cref="extension(GeneralSettings).SessionStart"/> to the end of the operating window, or to the same time the next
         /// day when the layout runs over midnight (a session is then a whole round of the clock).
         /// </summary>
         public (TimeSpan Start, TimeSpan End) SessionSpan
@@ -53,7 +53,7 @@ public static class GeneralSettingsExtensions
 
         /// <summary>
         /// The start and end of each shift when a session is divided into <paramref name="shiftCount"/>
-        /// (1–3) shifts of equal length, the first beginning at <see cref="SessionStart"/>. The boundaries
+        /// (1–3) shifts of equal length, the first beginning at <see cref="extension(GeneralSettings).SessionStart"/>. The boundaries
         /// fall on whole five minutes, so a shift is announced as 10:00–14:30 rather than 14:27. Times
         /// past 24 hours belong to the day after.
         /// </summary>

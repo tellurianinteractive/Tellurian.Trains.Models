@@ -112,7 +112,7 @@ public record TrainCategory
 
     /// <summary>
     /// Gets or sets which trains of this category get a start label. A station can narrow this further
-    /// (see <see cref="Station.StartLabels"/>); the narrower of the two decides. None by default.
+    /// (see <see cref="LocationPlanning.StartLabels"/>); the narrower of the two decides. None by default.
     /// </summary>
     public StartLabelPrinting StartLabels { get; set; }
 

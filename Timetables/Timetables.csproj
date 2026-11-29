@@ -9,7 +9,8 @@
     <PackageReleaseNotes>
     </PackageReleaseNotes>
     <Title>$(AssemblyName)</Title>
-    <RepositoryType />
+    <Description>The timetable plan for a model railway layout: trains with their station calls, timetables and their settings, operating companies and train categories, loco and trainset schedules, driver duties, call notes, dispatch stretches and the validation of the plan; reading and writing plan files (Json) with their migrations. What the Timetable Planner makes and Tellurian Dispatch runs. Builds on Tellurian.Trains.Models.Layouts.</Description>
+    <PackageTags>model-trains timetables scheduling train-planning driver-duties FREMO</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
@@ -58,9 +59,9 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <!-- Seed data for CompaniesFromJsonService and TrainCategoriesFromCsvService, read from the output folder. -->
-    <None Update="CSV\TrainCategories.csv" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="JSON\OperatingCompanies.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Seed data read by the default constructors of CompaniesFromJsonService and TrainCategoriesFromCsvService. -->
+    <EmbeddedResource Include="CSV\TrainCategories.csv" LogicalName="Tellurian.Trains.Models.Timetables.TrainCategories.csv" />
+    <EmbeddedResource Include="JSON\OperatingCompanies.json" LogicalName="Tellurian.Trains.Models.Timetables.OperatingCompanies.json" />
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md">

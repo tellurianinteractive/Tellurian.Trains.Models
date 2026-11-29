@@ -272,11 +272,11 @@ public static class ModuleExtensions
 
         /// <summary>
         /// The operator passes under the module to reach the inside of the layout: its drawing has duck-under areas
-        /// (<see cref="ModuleDrawings.HasDuckUnder"/>). Worked out, never entered (<c>ModelSurfaceAnalysis.md</c> 4.2.1).
+        /// (<see cref="ModuleDrawings.extension(ModuleDrawing).HasDuckUnder"/>). Worked out, never entered (<c>ModelSurfaceAnalysis.md</c> 4.2.1).
         /// </summary>
         public bool IsDuckunder => module.Drawing.HasDuckUnder;
 
-        /// <summary>The line ends on the module: its drawing has one exit (<see cref="ModuleDrawings.IsEndOfLine"/>).</summary>
+        /// <summary>The line ends on the module: its drawing has one exit (<see cref="ModuleDrawings.extension(ModuleDrawing).IsEndOfLine"/>).</summary>
         public bool IsEndOfLine => module.Drawing.IsEndOfLine;
 
         /// <summary>

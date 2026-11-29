@@ -4,6 +4,8 @@
     <RootNamespace>$(AssemblyName)</RootNamespace>
     <PackageId>$(AssemblyName)</PackageId>
     <Title>$(AssemblyName)</Title>
+    <Description>Imports XPLN timetable spreadsheets (ODS and XLSX) into the Tellurian Trains timetable plan (Tellurian.Trains.Models.Timetables), with validation messages in English, Danish, German, Norwegian and Swedish.</Description>
+    <PackageTags>model-trains timetables XPLN import spreadsheet FREMO</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>

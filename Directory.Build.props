@@ -15,7 +15,7 @@
 	<PropertyGroup>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
-		<PackageTags>model-trains scheduling timetables FREMO XPLN</PackageTags>
+		<PackageTags>model-trains tellurian-trains FREMO</PackageTags>
 		<PackageReleaseNotes>
 			See release note document.
 		</PackageReleaseNotes>
@@ -23,12 +23,12 @@
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
-		<Description>Import operations for layouts, timetables and schedules.</Description>
+		<Description>Shared model of the Tellurian Trains suite.</Description>
 	</PropertyGroup>
 	<PropertyGroup>
 		<RepositoryType>Github</RepositoryType>
-		<RepositoryUrl>https://github.com/tellurianinteractive/Tellurian.Trains.Schedule.Importers/</RepositoryUrl>
-		<PackageProjectUrl>https://github.com/tellurianinteractive/Tellurian.Trains.Schedule.Importers/</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/tellurianinteractive/Tellurian.Trains.Models/</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/tellurianinteractive/Tellurian.Trains.Models/</PackageProjectUrl>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>

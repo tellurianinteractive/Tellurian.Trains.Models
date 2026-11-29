@@ -42,14 +42,14 @@ public static class SchemaVersion7
         {
             foreach (var location in locations.OfType<JsonObject>())
             {
-                if (Moved(location, LocationProperties, "locationId") is { } decided) planning.Add(decided);
+                if (Moved(location, LocationProperties, "locationId") is { } decided) planning.Add((JsonNode)decided);
                 if (location["tracks"] is not JsonArray tracks) continue;
                 foreach (var track in tracks.OfType<JsonObject>())
                 {
                     // A track that names no location has no route, whatever else was written for it.
                     if (Moved(track, TrackProperties, "trackId") is not { } route || (route["previousLocationId"] is null && route["nextLocationId"] is null)) continue;
                     route["locationId"] = location["id"]?.DeepClone();
-                    routes.Add(route);
+                    routes.Add((JsonNode)route);
                 }
             }
         }

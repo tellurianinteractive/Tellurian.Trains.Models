@@ -40,9 +40,6 @@ public static class LayoutSerialization
         public void RestoreReferences() => Restore(layout);
     }
 
-    /// <summary>The source-generated metadata of the layout's types, for the plan file to combine with its own.</summary>
-    internal static LayoutJsonContext Context => LayoutJsonContext.Default;
-
     private static void Restore(Layout layout)
     {
         ArgumentNullException.ThrowIfNull(layout);

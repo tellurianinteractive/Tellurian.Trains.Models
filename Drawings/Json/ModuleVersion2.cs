@@ -181,7 +181,7 @@ internal static class ModuleVersion2
                     ["isScheduled"] = false,
                 };
                 byDesignation.Add(designation, track);
-                tracks.Add(track);
+                tracks.Add((JsonNode)track);
             }
             if (isMainNode is JsonValue flag && flag.TryGetValue<bool>(out var isMain) && isMain) track["isMain"] = true;
             element[StationTrackId] = track[Id]!.DeepClone();

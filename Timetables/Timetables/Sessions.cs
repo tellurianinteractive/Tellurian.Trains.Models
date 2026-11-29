@@ -86,6 +86,11 @@ public static class SessionsExtensions
         public static Sessions FromBitPattern(int bitPattern) => new(bitPattern);
 
         /// <summary>
+        /// Gets the bit pattern of the sessions: the value <c>FromBitPattern</c> takes, and the number a plan file writes.
+        /// </summary>
+        public int BitPattern => sessions.Flags;
+
+        /// <summary>
         /// Gets sessions that are active for all sessions.
         /// </summary>
         public static Sessions All => FromBitPattern(CommonSessionPatterns.All);

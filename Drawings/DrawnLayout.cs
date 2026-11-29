@@ -75,7 +75,7 @@ public sealed class DrawnLayout
     /// <summary>The layout block of a hall plan file: the operating layout's properties with the drawn ones beside them.</summary>
     public JsonObject ToBlock()
     {
-        var block = JsonSerializer.SerializeToNode(Layout, LayoutJsonContext.Default.Layout)!.AsObject();
+        var block = JsonSerializer.SerializeToNode(Layout, LayoutTypeInfo)!.AsObject();
         block.Remove(ModulesProperty); // the module summaries are the planner's; the block has the modules themselves
         Add(block, "preferredStandard", PreferredStandard);
         Add(block, ModulesProperty, Modules);
@@ -108,12 +108,15 @@ public sealed class DrawnLayout
             Overrides = Take<ICollection<EndProfileCompatibilityOverride>>(rest, "overrides") ?? [],
             FitTolerances = Take<FitTolerances>(rest, "fitTolerances"),
         };
-        drawn.Layout = rest.Deserialize(LayoutJsonContext.Default.Layout) ?? new();
+        drawn.Layout = rest.Deserialize(LayoutTypeInfo) ?? new();
         drawn.RestoreReferences();
         return drawn;
     }
 
     private const string ModulesProperty = "modules";
+
+    // The operating layout is written with the layout's own metadata, generated where its internal members are visible.
+    private static readonly JsonTypeInfo<Layout> LayoutTypeInfo = (JsonTypeInfo<Layout>)Layout.JsonSerializerOptions.GetTypeInfo(typeof(Layout));
 
     private static void Add<T>(JsonObject block, string name, T? value)
     {

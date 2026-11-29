@@ -148,7 +148,7 @@ public static class OperationLocationExtensions
     extension(OperationLocation location)
     {
         /// <summary>
-        /// Whether <see cref="OperationLocation.Instructions"/> apply here: something has to be
+        /// Whether <see cref="LocationPlanning.Instructions"/> apply here: something has to be
         /// exchanged at the location — passengers, cargo or both — for there to be anything to say
         /// about how it is worked. Somewhere trains only ever run past, such as a block post, is
         /// worked from the timetable alone and is given no instructions. Neither is an

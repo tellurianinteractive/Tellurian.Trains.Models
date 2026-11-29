@@ -108,7 +108,7 @@ public static class MeetNoteExtensions
         /// <para>
         /// Both attach to the arrival, because they answer <em>who am I meeting here</em> — which the
         /// driver asks on pulling in, not on leaving. A location whose
-        /// <see cref="OperationLocation.HideMeets"/> is set produces neither: where such events are
+        /// <see cref="LocationPlanning.HideMeets"/> is set produces neither: where such events are
         /// routine, one flag silences both at once.
         /// </para>
         /// <para>

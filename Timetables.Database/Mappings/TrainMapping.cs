@@ -37,7 +37,6 @@ internal static class TrainMapping
                 // The longest the train may be: axles, wagons and metres, each a column of its own.
                 entity.ComplexProperty(e => e.Length);
 
-                entity.Ignore(e => e.Tracks);
                 entity.Ignore(e => e.Layout);
                 entity.Ignore(e => e.AsTrainPart);
 

@@ -17,7 +17,7 @@ public static class StationCallNoteExtensions
     {
         /// <summary>
         /// The notes shown to the station's dispatcher at this call: the train's category name first, where
-        /// it stops here and its category asks for it (<see cref="TrainCategoryNotes"/>), then the others
+        /// it stops here and its category asks for it (<see cref="StationCallNoteExtensions.extension(StationCall).TrainCategoryNotes"/>), then the others
         /// sorted by <see cref="ICallNote.DisplayOrder"/>.
         /// </summary>
         /// <param name="readerSessions">The sessions the reader has this call in view for, used to decide

@@ -28,7 +28,7 @@ public static class PlanJson
         {
             WriteIndented = writeIndented,
             // The layout's types first: they are generated where their internal members are visible.
-            TypeInfoResolver = JsonTypeInfoResolver.Combine(LayoutSerialization.Context, PlanJsonContext.Default),
+            TypeInfoResolver = JsonTypeInfoResolver.Combine(Layout.JsonSerializerOptions.TypeInfoResolver, PlanJsonContext.Default),
         };
 }
 
