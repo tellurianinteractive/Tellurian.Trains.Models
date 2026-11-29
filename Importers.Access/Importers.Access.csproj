@@ -35,6 +35,5 @@
 	  </None>
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\Importers.Interfaces\Importers.Interfaces.csproj" />
 	  <ProjectReference Include="..\Model\Model.csproj" />
 	</ItemGroup></Project>

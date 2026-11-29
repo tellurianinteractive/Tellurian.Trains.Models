@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Tellurian.Trains.Schedules.Model.Files;
+using Tellurian.Trains.Models.Layouts.Json;
 using Tellurian.Trains.Schedules.Model.Geometry;
 
 namespace Tellurian.Trains.Schedules.Model.Drawings.Halls;

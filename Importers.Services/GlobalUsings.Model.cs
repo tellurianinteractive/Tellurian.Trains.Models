@@ -6,3 +6,4 @@ global using Tellurian.Trains.Schedules.Model.Notes;
 global using Tellurian.Trains.Schedules.Model.Duties;
 global using Tellurian.Trains.Schedules.Model.Schedules;
 global using Tellurian.Trains.Schedules.Model.Drawings;
+global using Tellurian.Trains.Models.Layouts;

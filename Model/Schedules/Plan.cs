@@ -214,7 +214,7 @@ public static class PlanExtensions
         }
 
         /// <summary>
-        /// Reconciles the company catalogue (<see cref="Layouts.Layout.Companies"/>) with the companies
+        /// Reconciles the company catalogue (<see cref="Layout.Companies"/>) with the companies
         /// the plan's trains, train categories, vehicles and driver duties actually refer to: a company
         /// referred to but not in the catalogue is added to it, and every company is then given an id
         /// that is unique and greater than zero. Call this whenever a plan is loaded or imported.

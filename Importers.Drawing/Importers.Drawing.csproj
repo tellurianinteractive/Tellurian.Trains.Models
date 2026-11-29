@@ -16,7 +16,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Importers.Interfaces\Importers.Interfaces.csproj" />
+    <ProjectReference Include="..\Layouts\Layouts.csproj" />
     <ProjectReference Include="..\Model.Drawings\Model.Drawings.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -119,8 +119,8 @@ jobs:
       - name: Test Model.Geometry
         run: dotnet test Model.Geometry.Tests/Model.Geometry.Tests.csproj --configuration Release --no-build --verbosity normal
 
-      - name: Test Model.Layouts
-        run: dotnet test Model.Layouts.Tests/Model.Layouts.Tests.csproj --configuration Release --no-build --verbosity normal
+      - name: Test Layouts
+        run: dotnet test Layouts.Tests/Layouts.Tests.csproj --configuration Release --no-build --verbosity normal
 
       - name: Test Model.Drawings
         run: dotnet test Model.Drawings.Tests/Model.Drawings.Tests.csproj --configuration Release --no-build --verbosity normal
@@ -136,9 +136,6 @@ jobs:
 
       - name: Test Model
         run: dotnet test Model.Tests/Model.Tests.csproj --configuration Release --no-build --verbosity normal
-
-      - name: Test Importers.Interfaces
-        run: dotnet test Importers.Interfaces.Tests/Importers.Interfaces.Tests.csproj --configuration Release --no-build --verbosity normal
 
       - name: Test Importers.Xpln
         run: dotnet test Importers.Xpln.Tests/Importers.Xpln.Tests.csproj --configuration Release --no-build --verbosity normal

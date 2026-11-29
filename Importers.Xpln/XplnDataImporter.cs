@@ -2,10 +2,9 @@
 using System.Data;
 using System.Globalization;
 using System.Text;
-using Tellurian.Trains.Schedules.Importers.Interfaces;
+using Tellurian.Trains.Schedules.Model;
 using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
 using Tellurian.Trains.Schedules.Importers.Xpln.Extensions;
-using Tellurian.Trains.Schedules.Model;
 using static Tellurian.Trains.Schedules.Model.Timetables.TrainExtensions;
 
 namespace Tellurian.Trains.Schedules.Importers.Xpln;

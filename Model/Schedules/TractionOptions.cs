@@ -35,7 +35,7 @@ public sealed class TractionOptions : TrainPartOptions
 
     /// <summary>
     /// If true, the traction unit should be turned on arrival, so it faces the other way. Only asked for
-    /// where there is a turntable to turn it on (see <see cref="Layouts.Station.HasTurntable"/>).
+    /// where there is a turntable to turn it on (see <see cref="Station.HasTurntable"/>).
     /// </summary>
     /// <remarks>If both <see cref="TurnLoco"/> and a runaround apply, they give one note,
     /// 'turn and circulate', rather than two.</remarks>

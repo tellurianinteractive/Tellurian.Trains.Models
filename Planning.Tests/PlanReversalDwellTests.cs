@@ -150,7 +150,7 @@ public class PlanReversalDwellTests
 
         var warning = ReversibleTrainWarnings(plan).Single();
 
-        Assert.AreEqual(Tellurian.Trains.Schedules.Model.Severity.Warning, warning.Message.Severity);
+        Assert.AreEqual(Tellurian.Trains.Models.Layouts.Severity.Warning, warning.Message.Severity);
         CollectionAssert.AreEqual(new[] { train }, warning.Trains.ToArray());
         Assert.AreEqual(ValidationScope.Train, warning.Scope);
     }

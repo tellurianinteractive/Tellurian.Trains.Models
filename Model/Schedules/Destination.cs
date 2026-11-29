@@ -24,7 +24,7 @@ public class Destination
 
     /// <summary>
     /// The operation location that is the destination. Any location exchanging cargo qualifies
-    /// (see <see cref="OperationLocation.HasCargoExchange"/>), not only a <see cref="Layouts.Station"/> —
+    /// (see <see cref="OperationLocation.HasCargoExchange"/>), not only a <see cref="Station"/> —
     /// an <see cref="IndustrialArea"/> is a destination for freight wagons as much as a station is.
     /// </summary>
     [JsonIgnore]

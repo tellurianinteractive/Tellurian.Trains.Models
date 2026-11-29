@@ -26,7 +26,7 @@ public sealed record Catalogue : ExtensibleRecord
     /// <summary>The compatibility overrides for pairs of end profiles.</summary>
     public IReadOnlyList<EndProfileCompatibilityOverride> Overrides { get; init; } = [];
 
-    /// <summary>What other systems keep about the catalogue, with one entry per system; read and written back unchanged; the Module Registry's entry is named in <see cref="Layouts.ExternalReferences"/>.</summary>
+    /// <summary>What other systems keep about the catalogue, with one entry per system; read and written back unchanged; the Module Registry's entry is named in <see cref="ExternalReferences"/>.</summary>
     public IReadOnlyDictionary<string, JsonElement>? ExternalReferences { get; init; }
 
     /// <summary>The scale with the short name, or null.</summary>

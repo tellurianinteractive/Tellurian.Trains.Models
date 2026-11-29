@@ -1,6 +1,6 @@
 using Tellurian.Trains.Schedules.Model.Geometry;
 using Tellurian.Trains.Schedules.Model.Drawings.Modules;
-using StationTrack = Tellurian.Trains.Schedules.Model.Layouts.StationTrack;
+using StationTrack = Tellurian.Trains.Models.Layouts.StationTrack;
 
 namespace Tellurian.Trains.Schedules.Model.Drawings.Tracks;
 

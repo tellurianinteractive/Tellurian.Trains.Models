@@ -28,7 +28,7 @@ public static class TimetableCompanyExtensions
 
         /// <summary>
         /// Finds a company by its signature. Several companies may share a signature (e.g. for different
-        /// periods); then the one with the lowest <see cref="Layouts.Company.Id"/> is returned.
+        /// periods); then the one with the lowest <see cref="Company.Id"/> is returned.
         /// </summary>
         /// <param name="signature">The company signature to find.</param>
         /// <returns>A <see cref="Maybe{T}"/> containing the company if found.</returns>

@@ -1,5 +1,5 @@
-using Tellurian.Trains.Schedules.Importers.Interfaces;
-using Tellurian.Trains.Schedules.Model.Files;
+using Tellurian.Trains.Models.Layouts;
+using Tellurian.Trains.Models.Layouts.Json;
 using Tellurian.Trains.Schedules.Model.Drawings.Halls;
 
 namespace Tellurian.Trains.Schedules.Importers.Drawing;

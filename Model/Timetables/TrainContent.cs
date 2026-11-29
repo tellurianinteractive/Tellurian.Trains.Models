@@ -23,13 +23,13 @@ public enum TrainContent
 
     /// <summary>
     /// The train exchanges passengers, so it can stop where
-    /// <see cref="Layouts.OperationLocation.HasPassengerExchange"/>.
+    /// <see cref="OperationLocation.HasPassengerExchange"/>.
     /// </summary>
     Passenger = 1,
 
     /// <summary>
     /// The train exchanges cargo wagons, so it can stop where
-    /// <see cref="Layouts.OperationLocation.HasCargoExchange"/>.
+    /// <see cref="OperationLocation.HasCargoExchange"/>.
     /// </summary>
     Cargo = 2,
 }

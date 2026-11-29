@@ -86,7 +86,7 @@ public sealed class ScheduleStateService(BrowserStorageService storage, CrossWin
 
     public Timetable? Timetable => _schedule?.Timetable;
 
-    public Tellurian.Trains.Schedules.Model.Layouts.Layout? Layout => _schedule?.Timetable?.Layout;
+    public Tellurian.Trains.Models.Layouts.Layout? Layout => _schedule?.Timetable?.Layout;
 
     /// <summary>
     /// Brings a plan into a consistent state before anything validates, displays or saves it. A plan

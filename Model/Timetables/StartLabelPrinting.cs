@@ -3,7 +3,7 @@ namespace Tellurian.Trains.Schedules.Model.Timetables;
 /// <summary>
 /// Which trains get a <em>start label</em> — the folded card stood on the start track at a train's first
 /// departure. Chosen on a <c>TrainCategory</c> (for its trains) and on a manned
-/// <see cref="Layouts.Station"/> (for the trains starting there); a train gets a label only where both
+/// <see cref="Station"/> (for the trains starting there); a train gets a label only where both
 /// allow it, the narrower of the two deciding (see <c>StartLabelExtensions.Narrower</c>).
 /// </summary>
 /// <remarks>

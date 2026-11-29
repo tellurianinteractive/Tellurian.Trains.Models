@@ -88,7 +88,7 @@ public sealed class GeneralSettings
     /// <summary>
     /// When <c>true</c>, the meeting is worked with passenger tickets: a passenger travels on a ticket
     /// bought where the journey starts, and a station marked
-    /// <see cref="Layouts.Station.IsPassengerInterchange"/> is then a passenger interchange, where the
+    /// <see cref="Station.IsPassengerInterchange"/> is then a passenger interchange, where the
     /// passengers going on by another train are handed over. Default is <c>false</c>.
     /// </summary>
     /// <remarks>

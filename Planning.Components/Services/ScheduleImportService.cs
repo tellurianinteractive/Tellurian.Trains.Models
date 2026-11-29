@@ -1,8 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
-using Tellurian.Trains.Schedules.Importers.Interfaces;
+using Tellurian.Trains.Schedules.Model;
 using Tellurian.Trains.Schedules.Importers.Xpln;
 using Tellurian.Trains.Schedules.Importers.Xpln.DataSetProviders;
-using Tellurian.Trains.Schedules.Model;
 using Tellurian.Trains.Schedules.Model.Layouts;
 using Tellurian.Trains.Schedules.Model.PlanFiles;
 

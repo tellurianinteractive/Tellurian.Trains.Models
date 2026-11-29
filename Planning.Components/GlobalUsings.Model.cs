@@ -7,3 +7,4 @@ global using Tellurian.Trains.Schedules.Model.Duties;
 global using Tellurian.Trains.Schedules.Model.Schedules;
 global using Tellurian.Trains.Schedules.Model.Settings;
 global using Tellurian.Utilities;
+global using Tellurian.Trains.Models.Layouts;

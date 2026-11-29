@@ -6,6 +6,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Exporters.Drawing\Exporters.Drawing.csproj" />
     <ProjectReference Include="..\Importers.Drawing\Importers.Drawing.csproj" />
+    <!-- OperationLocation.Add(StationTrack) is a planner extension; it came in through Importers.Interfaces before. -->
+    <ProjectReference Include="..\Model\Model.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\Importers.Drawing.Tests\TestData\**\*.json" Link="TestData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

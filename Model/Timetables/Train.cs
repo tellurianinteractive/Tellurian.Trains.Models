@@ -541,8 +541,8 @@ public static class TrainExtensions
         /// <summary>
         /// Gets whether this train is able to stop at <paramref name="location"/> at all, whatever a call
         /// there says. A train stops to exchange something, so it needs somewhere to exchange it: a
-        /// passenger train needs <see cref="Layouts.OperationLocation.HasPassengerExchange"/>, a cargo
-        /// train <see cref="Layouts.OperationLocation.HasCargoExchange"/>, and a train that is both needs
+        /// passenger train needs <see cref="OperationLocation.HasPassengerExchange"/>, a cargo
+        /// train <see cref="OperationLocation.HasCargoExchange"/>, and a train that is both needs
         /// either. Nowhere can a train stop at a <see cref="SignalControlledLocation"/>, which exists for
         /// block and dispatch boundaries only.
         /// </summary>

@@ -8,6 +8,6 @@ global using Tellurian.Trains.Schedules.Model.Drawings.Halls;
 global using Tellurian.Trains.Schedules.Model.Drawings.Measures;
 global using Tellurian.Trains.Schedules.Model.Drawings.Modules;
 global using Tellurian.Trains.Schedules.Model.Drawings.Tracks;
-global using Tellurian.Trains.Schedules.Model.Files;
+global using Tellurian.Trains.Models.Layouts.Json;
 global using Tellurian.Trains.Schedules.Model.Geometry;
-global using Tellurian.Trains.Schedules.Model.Layouts;
+global using Tellurian.Trains.Models.Layouts;

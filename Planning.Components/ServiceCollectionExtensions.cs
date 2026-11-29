@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Tellurian.Localization;
 using Tellurian.Localization.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Tellurian.Trains.Schedules.Importers.Interfaces;
+using Tellurian.Trains.Schedules.Model;
 using Tellurian.Trains.Schedules.Importers.Services;
 using Tellurian.Trains.Schedules.Planning.App.Translations;
 using Tellurian.Trains.Schedules.Planning.App.Translations.Resources;

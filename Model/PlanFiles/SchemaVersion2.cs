@@ -1,4 +1,4 @@
-using Tellurian.Trains.Schedules.Model.Files;
+using Tellurian.Trains.Models.Layouts.Json;
 using System.Text.Json.Nodes;
 
 namespace Tellurian.Trains.Schedules.Model.PlanFiles;

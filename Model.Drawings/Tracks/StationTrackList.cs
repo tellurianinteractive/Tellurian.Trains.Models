@@ -1,7 +1,7 @@
 using System.Globalization;
 using Tellurian.Trains.Schedules.Model.Drawings.Modules;
-using StationTrack = Tellurian.Trains.Schedules.Model.Layouts.StationTrack;
-using static Tellurian.Trains.Schedules.Model.Layouts.LayoutPartCopying;
+using StationTrack = Tellurian.Trains.Models.Layouts.StationTrack;
+using static Tellurian.Trains.Models.Layouts.LayoutPartCopying;
 
 namespace Tellurian.Trains.Schedules.Model.Drawings.Tracks;
 

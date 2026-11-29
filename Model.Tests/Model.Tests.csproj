@@ -14,10 +14,13 @@
   <ItemGroup>
     <ProjectReference Include="..\Model\Model.csproj" />
     <ProjectReference Include="..\Model.Drawings\Model.Drawings.csproj" />
+    <ProjectReference Include="..\Importers.Services\Importers.Services.csproj" />
+    <ProjectReference Include="..\Importers.Xpln\Importers.Xpln.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- A plan document written by an earlier version, kept so that reading it stays a tested promise. -->
     <Content Include="TestData\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Test data\**\*.ods" CopyToOutputDirectory="Always" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Update="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />

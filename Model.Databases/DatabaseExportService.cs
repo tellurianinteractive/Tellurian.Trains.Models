@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
+using Tellurian.Trains.Schedules.Model;
 
 namespace Tellurian.Trains.Schedules.Model.Databases;
 

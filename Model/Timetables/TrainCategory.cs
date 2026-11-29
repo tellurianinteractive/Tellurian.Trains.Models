@@ -163,7 +163,7 @@ public record TrainCategory
     /// Two categories are the same category when they have the same <see cref="Id"/>, which is what the
     /// whole plan picks one out by (a train keeps only <see cref="Train.CategoryId"/>). The catalogue
     /// keeps the ids unique and greater than zero (see <c>Timetable.RebuildTrainCategories</c>), so this
-    /// is identity within a timetable, as it is for a <see cref="Layouts.Layout"/>, a
+    /// is identity within a timetable, as it is for a <see cref="Layout"/>, a
     /// <see cref="Schedules.Plan"/> or a <see cref="Timetable"/>.
     /// </summary>
     /// <remarks>
@@ -219,8 +219,8 @@ public static class TrainCategoryExtensions
         /// Gets whether a train of this category is able to stop at <paramref name="location"/> at all,
         /// whatever a call there says and whatever the stop pattern names. A train stops to exchange
         /// something, so it needs somewhere to exchange it: a passenger category needs
-        /// <see cref="Layouts.OperationLocation.HasPassengerExchange"/>, a freight category
-        /// <see cref="Layouts.OperationLocation.HasCargoExchange"/>, and one that is both needs either.
+        /// <see cref="OperationLocation.HasPassengerExchange"/>, a freight category
+        /// <see cref="OperationLocation.HasCargoExchange"/>, and one that is both needs either.
         /// Nowhere can a train stop at a <see cref="SignalControlledLocation"/>, which exists for block and
         /// dispatch boundaries only.
         /// </summary>

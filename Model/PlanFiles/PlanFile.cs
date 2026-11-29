@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using System.Text.Json.Nodes;
-using Tellurian.Trains.Schedules.Model.Files;
+using Tellurian.Trains.Models.Layouts.Json;
 
 namespace Tellurian.Trains.Schedules.Model.PlanFiles;
 

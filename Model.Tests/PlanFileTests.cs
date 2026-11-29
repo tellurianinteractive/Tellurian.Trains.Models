@@ -71,7 +71,7 @@ public sealed class PlanFileTests
     [TestMethod]
     public void TheStepsRunInOrderFromTheVersionOfThePlan()
     {
-        IReadOnlyList<Files.FileMigration> steps =
+        IReadOnlyList<Tellurian.Trains.Models.Layouts.Json.FileMigration> steps =
         [
             new(1, content => Append(content, "1")),
             new(0, content => Append(content, "0")),

@@ -23,7 +23,6 @@
 		</None>
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\Importers.Interfaces\Importers.Interfaces.csproj" />
 	  <ProjectReference Include="..\Model\Model.csproj" />
 	  <ProjectReference Include="..\Model.Drawings\Model.Drawings.csproj" />
 	</ItemGroup>

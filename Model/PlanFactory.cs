@@ -44,7 +44,7 @@ public static class PlanFactory
     }
 
     /// <summary>
-    /// Creates a new plan from the layout of a hall plan (<see cref="Layouts.HallPlanFile.ReadLayout"/>): a plan with
+    /// Creates a new plan from the layout of a hall plan (<see cref="HallPlanFile.ReadLayout"/>): a plan with
     /// the defaults of <see cref="CreatePlan(string, int, string)"/>, named after the hall plan, with its locations,
     /// tracks, stretches and modules. Each stretch gets a running time from its distance and speed. The default country
     /// is the one most of the locations are in, else the one of <paramref name="language"/>. The hall plan's layout is

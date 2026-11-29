@@ -9,3 +9,4 @@ global using Tellurian.Trains.Schedules.Model.Duties;
 global using Tellurian.Trains.Schedules.Model.Schedules;
 global using Tellurian.Trains.Schedules.Model.Settings;
 global using Tellurian.Trains.Schedules.Model.Validations;
+global using Tellurian.Trains.Models.Layouts;

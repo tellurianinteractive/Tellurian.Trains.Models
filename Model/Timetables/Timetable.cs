@@ -313,7 +313,7 @@ public static class TimetableExtensions
     /// <see cref="Train.Category"/> and <see cref="Train.Company"/>, and a
     /// <see cref="TrainCategory"/>'s <see cref="TrainCategory.Company"/>, are each looked up by their
     /// foreign key in the catalogue that owns them. The layout's own are resolved too (see
-    /// <see cref="Layouts.LayoutRegionExtensions"/>), so no reading path has to remember both. Call
+    /// <see cref="LayoutRegionExtensions"/>), so no reading path has to remember both. Call
     /// this whenever a plan is read, before <see cref="RebuildTrainCategories"/>.
     /// </summary>
     /// <remarks>

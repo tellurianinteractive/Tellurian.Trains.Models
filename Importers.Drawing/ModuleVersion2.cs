@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using Tellurian.Trains.Schedules.Model.Layouts;
+using Tellurian.Trains.Models.Layouts;
 
 namespace Tellurian.Trains.Schedules.Importers.Drawing;
 
