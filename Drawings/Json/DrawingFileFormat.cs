@@ -97,10 +97,21 @@ public static class DrawingFileFormat
     {
         DrawingFileKind.EndProfile => ".endprofile.json",
         DrawingFileKind.Module => ".module.json",
-        DrawingFileKind.Locality => ".hall.json",
-        DrawingFileKind.Layout => ".hallplan.json",
+        DrawingFileKind.Locality => ".locality.json",
+        DrawingFileKind.Layout => ".layoutdrawing.json",
         DrawingFileKind.Catalogue => ".catalogue.json",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown file kind."),
+    };
+
+    /// <summary>
+    /// The extension suggested before <see cref="Extension"/> was renamed, <c>.hall.json</c> and <c>.hallplan.json</c>;
+    /// null for the kinds whose extension has not changed. Such files can still be opened.
+    /// </summary>
+    public static string? FormerExtension(DrawingFileKind kind) => kind switch
+    {
+        DrawingFileKind.Locality => ".hall.json",
+        DrawingFileKind.Layout => ".hallplan.json",
+        _ => null,
     };
 
     /// <summary>The extension used up to Module Draw 0.4, e.g. <c>.tdmodule</c>. Such files can still be opened.</summary>
@@ -115,8 +126,9 @@ public static class DrawingFileFormat
     };
 
     /// <summary>
-    /// The kind a file name (or an extension, with or without the dot) says, by <see cref="Extension"/> or
-    /// <see cref="LegacyExtension"/>; null when it doesn't say, e.g. a plain <c>.json</c> name.
+    /// The kind a file name (or an extension, with or without the dot) says, by <see cref="Extension"/>,
+    /// <see cref="FormerExtension"/> or <see cref="LegacyExtension"/>; null when it doesn't say, e.g. a plain
+    /// <c>.json</c> name.
     /// </summary>
     public static DrawingFileKind? KindOf(string name)
     {
@@ -125,6 +137,7 @@ public static class DrawingFileFormat
         foreach (var kind in Enum.GetValues<DrawingFileKind>())
         {
             if (normalized.EndsWith(Extension(kind), StringComparison.OrdinalIgnoreCase) ||
+                (FormerExtension(kind) is { } former && normalized.EndsWith(former, StringComparison.OrdinalIgnoreCase)) ||
                 normalized.EndsWith(LegacyExtension(kind), StringComparison.OrdinalIgnoreCase)) return kind;
         }
         return null;

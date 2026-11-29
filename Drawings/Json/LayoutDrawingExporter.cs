@@ -4,7 +4,7 @@ using Tellurian.Trains.Models.Layouts.Json;
 namespace Tellurian.Trains.Models.Drawings.Json;
 
 /// <summary>
-/// Writes Module Draw's layout drawing files (<c>.hallplan.json</c>) at the current schema version, with the layout as
+/// Writes Module Draw's layout drawing files (<c>.layoutdrawing.json</c>) at the current schema version, with the layout as
 /// <c>content.layout</c> in the layout's own form, as the planner reads it (<see cref="LayoutDrawingFile.ReadLayout"/>). The
 /// layout written has the layout drawing's id and revision as its <see cref="Layout.SourceId"/> and
 /// <see cref="Layout.SourceRevision"/>, and the layout drawing's name when it has none of its own. A write that is a new

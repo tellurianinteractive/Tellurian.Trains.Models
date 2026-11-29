@@ -78,7 +78,8 @@ public static class DrawingFileSchema
         {
             ["$schema"] = SchemaDialect,
             ["title"] = $"Tellurian Trains Drawing {DrawingFileFormat.KindValue(kind)} file",
-            ["description"] = $"A {DrawingFileFormat.Extension(kind)} file, schema version {DrawingFileFormat.CurrentSchemaVersion(kind)}. What is drawn in millimetres and degrees; track and platform lengths, centres and distances in metres.",
+            // The extension of the time the schema version was published, so that the published schemas don't change.
+            ["description"] = $"A {DrawingFileFormat.FormerExtension(kind) ?? DrawingFileFormat.Extension(kind)} file, schema version {DrawingFileFormat.CurrentSchemaVersion(kind)}. What is drawn in millimetres and degrees; track and platform lengths, centres and distances in metres.",
         };
         foreach (var (name, value) in generated.ToList())
         {

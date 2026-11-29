@@ -4,7 +4,7 @@ using Tellurian.Trains.Models.Layouts.Json;
 namespace Tellurian.Trains.Models.Drawings.Json;
 
 /// <summary>
-/// Reads Module Draw's layout drawing files (<c>.hallplan.json</c>) of schema version 2: the layout drawing with its locality and its
+/// Reads Module Draw's layout drawing files (<c>.layoutdrawing.json</c>, and <c>.hallplan.json</c> as before) of schema version 2: the layout drawing with its locality and its
 /// layout, whose references are restored. Earlier layout drawing files are refused; no released version of Module Draw made
 /// them. The planner reads only the layout of a layout drawing file, with <see cref="LayoutDrawingFile.ReadLayout"/>.
 /// </summary>

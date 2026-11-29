@@ -25,7 +25,7 @@ else
     /// <summary>The locality drawing to show; or give <see cref="Json"/>.</summary>
     [Parameter] public LocalityDrawing? Drawing { get; set; }
 
-    /// <summary>A locality drawing file (<c>.hall.json</c>), as an alternative to <see cref="Drawing"/>.</summary>
+    /// <summary>A locality drawing file (<c>.locality.json</c>, or <c>.hall.json</c> as before), as an alternative to <see cref="Drawing"/>.</summary>
     [Parameter] public string? Json { get; set; }
 
     [Parameter] public LocalityDrawingLayers Layers { get; set; } = LocalityDrawingLayers.All;

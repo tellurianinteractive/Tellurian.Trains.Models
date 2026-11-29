@@ -4,7 +4,7 @@ using Tellurian.Trains.Models.Layouts.Json;
 namespace Tellurian.Trains.Models.Drawings.Json;
 
 /// <summary>
-/// Writes Module Draw's locality drawing files (<c>.hall.json</c>) at the current schema version. A write that is a new revision
+/// Writes Module Draw's locality drawing files (<c>.locality.json</c>) at the current schema version. A write that is a new revision
 /// (<see cref="ExportOptions.IsRevision"/>) counts up <see cref="LocalityDrawing.Revision"/> and records who revised it in
 /// <see cref="LocalityDrawing.RevisionLog"/>; the locality given is not changed.
 /// </summary>

@@ -4,7 +4,7 @@ using Tellurian.Trains.Models.Layouts.Json;
 namespace Tellurian.Trains.Models.Drawings.Json;
 
 /// <summary>
-/// Reads Module Draw's locality drawing files (<c>.hall.json</c>, and <c>.tdhall</c> of Module Draw 0.4 and earlier), of any schema
+/// Reads Module Draw's locality drawing files (<c>.locality.json</c>, <c>.hall.json</c> as before, and <c>.tdhall</c> of Module Draw 0.4 and earlier), of any schema
 /// version up to the current one.
 /// </summary>
 public sealed class LocalityDrawingImporter : IImporter<LocalityDrawing>
