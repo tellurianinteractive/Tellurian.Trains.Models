@@ -3,7 +3,7 @@ using Tellurian.Trains.Models.Timetables.Json;
 
 namespace Tellurian.Trains.Models.Timetables.Tests;
 
-/// <summary>The migration of a plan from schema version 5 to 6: the plan keeps the result of the hall plan, not its drawings.</summary>
+/// <summary>The migration of a plan from schema version 5 to 6: the plan keeps the result of the layout drawing, not its drawings.</summary>
 [TestClass]
 public sealed class SchemaVersion6MigrationTests
 {

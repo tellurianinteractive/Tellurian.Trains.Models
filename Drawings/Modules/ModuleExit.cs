@@ -5,7 +5,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// An outer module end that can connect to another module (Registry <c>ModuleExit</c>).
-/// Its label is unique within the drawing and is text for the reader: on the module it is seldom marked. A hall plan
+/// Its label is unique within the drawing and is text for the reader: on the module it is seldom marked. A layout drawing
 /// refers to an exit by its side and number (<see cref="ExitPlace"/>).
 /// </summary>
 public sealed class ModuleExit : LayoutPart

@@ -5,7 +5,7 @@ using Tellurian.Trains.Models.Layouts.Json;
 namespace Tellurian.Trains.Models.Timetables.Json;
 
 /// <summary>
-/// The migration of a plan from schema version 5 to 6: the plan keeps the result of the hall plan, not its drawings
+/// The migration of a plan from schema version 5 to 6: the plan keeps the result of the layout drawing, not its drawings
 /// (<c>Documentation/ModelSurfaceAnalysis.md</c>, step 2).
 /// </summary>
 /// <remarks>
@@ -14,7 +14,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// of its <c>modules</c> loses the module with its drawing and keeps what the planner shows: its id, the module's own id
 /// as <c>sourceId</c>, its title, owners, package label and location, and its external references. What was measured on
 /// a stretch, and the order of the locations along the lines, are not in a version 5 plan; they come with the next
-/// update from the hall plan.
+/// update from the layout drawing.
 /// </remarks>
 internal static class SchemaVersion6
 {

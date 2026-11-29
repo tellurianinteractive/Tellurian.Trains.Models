@@ -7,9 +7,9 @@ namespace Tellurian.Trains.Models.Drawings;
 /// with the names of its owners in smaller text under it when the title has no prefix; a prefix already says who owns
 /// the module (decided 2026-11-21). It runs along the track, centred between the track ends,
 /// and is placed on the side of the track that is above it as the text is read on screen. So when a module is turned
-/// on screen, e.g. placed in a hall plan, the text still reads upright and stays above the track.
+/// on screen, e.g. placed in a layout drawing, the text still reads upright and stays above the track.
 /// The text is as big as fits between the tracks and the module's side and within the module's length, up to a
-/// maximum, so that it can be read in a hall plan without zooming in much.
+/// maximum, so that it can be read in a layout drawing without zooming in much.
 /// </summary>
 public static class ModuleNameLabel
 {

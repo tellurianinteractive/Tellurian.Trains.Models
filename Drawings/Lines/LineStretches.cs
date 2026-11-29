@@ -1,18 +1,18 @@
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// The stretches that follow from the lines of a <see cref="DrawnLayout"/> (<c>LayoutsLayerSurvey.md</c> 3.3 and 3.6,
+/// The stretches that follow from the lines of a <see cref="LayoutDrawingContent"/> (<c>LayoutsLayerSurvey.md</c> 3.3 and 3.6,
 /// <c>ModelHarmonisation.md</c> decision 15), and the layout the planner takes from it (<c>ToLayout</c>). Track stretches
-/// are worked out automatically when a hall plan is read; timetable stretches are suggested by the planner from the
+/// are worked out automatically when a layout drawing is read; timetable stretches are suggested by the planner from the
 /// <see cref="Layout.StretchLines"/> kept here.
 /// </summary>
 public static class LineStretches
 {
-    extension(DrawnLayout drawn)
+    extension(LayoutDrawingContent drawn)
     {
         /// <summary>
         /// The operating layout the planner takes from the drawn one (<c>ModelSurfaceAnalysis.md</c> 3.3): a copy of
-        /// <see cref="DrawnLayout.Layout"/> with its track stretches worked out from the lines when there are any
+        /// <see cref="LayoutDrawingContent.Layout"/> with its track stretches worked out from the lines when there are any
         /// (<see cref="UpdateTrackStretchesFromLines"/>), the order of the locations along each line, the modules without
         /// their drawings, and the scale and name of the preferred standard. The drawn layout is not changed.
         /// </summary>
@@ -90,7 +90,7 @@ public static class LineStretches
     /// The order of the locations along each line of <paramref name="drawn"/>: the stretches the walk found on it, by
     /// where on the line they start, in the line's direction.
     /// </summary>
-    private static IEnumerable<StretchLine> StretchLinesOf(DrawnLayout drawn, IReadOnlyList<LineStretch> found) =>
+    private static IEnumerable<StretchLine> StretchLinesOf(LayoutDrawingContent drawn, IReadOnlyList<LineStretch> found) =>
         drawn.Lines.Select(line => new StretchLine
         {
             Id = line.Id,

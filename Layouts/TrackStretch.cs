@@ -77,20 +77,20 @@ public sealed class TrackStretch : LayoutPart, IEquatable<TrackStretch>
     public double Distance { get; set; }
 
     /// <summary>
-    /// The distance was entered by the planner and is kept when the layout is updated from its hall plan; otherwise
-    /// the distance follows the hall plan.
+    /// The distance was entered by the planner and is kept when the layout is updated from its layout drawing; otherwise
+    /// the distance follows the layout drawing.
     /// </summary>
     public bool IsDistanceEntered { get; set; }
 
     /// <summary>
-    /// The distance in metres that the hall plan's drawings gave when the layout was read from it
+    /// The distance in metres that the layout drawing's drawings gave when the layout was read from it
     /// (<c>LineStretch.Distance</c>), kept beside <see cref="Distance"/> so the planner can show both without
     /// the drawings. Null for a stretch entered by hand, or one the drawings could not measure.
     /// </summary>
     public double? MeasuredDistance { get; set; }
 
     /// <summary>
-    /// The speed in km/h that the modules of the hall plan gave when the layout was read from it
+    /// The speed in km/h that the modules of the layout drawing gave when the layout was read from it
     /// (<c>LineStretch.Speed</c>), kept beside <see cref="Speed"/>. Null for a stretch entered by hand, or one
     /// where no module has a speed limit.
     /// </summary>
@@ -101,14 +101,14 @@ public sealed class TrackStretch : LayoutPart, IEquatable<TrackStretch>
     public int TracksCount { get; set; } = 1;
 
     /// <summary>
-    /// The maximum speed on the stretch, km/h; 0 when not given, as for a stretch worked out from a hall plan. A
+    /// The maximum speed on the stretch, km/h; 0 when not given, as for a stretch worked out from a layout drawing. A
     /// stretch without a speed is a warning in the planner, and trains run on it at their own speed
     /// (<c>stretch.LimitingSpeed</c>).
     /// </summary>
     public int Speed { get; set; }
 
     /// <summary>
-    /// The speed was entered by the planner and is kept when the layout is updated from its hall plan; otherwise the
+    /// The speed was entered by the planner and is kept when the layout is updated from its layout drawing; otherwise the
     /// speed follows the modules of the stretch (<c>LineStretch.Speed</c>).
     /// </summary>
     public bool IsSpeedEntered { get; set; }

@@ -4,7 +4,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// Modules of a <see cref="Layout"/> joined end to end, in order (HP-3). A line without <see cref="StartAt"/> is a main
-/// line: it and the branches that start from its modules, and from theirs, are one connected group, placed in a hall by
+/// line: it and the branches that start from its modules, and from theirs, are one connected group, placed in a locality by
 /// one anchor. A branch starts at a free exit of a module in another line (HP-19); a line can end by joining a free exit
 /// elsewhere, as a rejoining branch or a closed loop does (HP-20).
 /// </summary>

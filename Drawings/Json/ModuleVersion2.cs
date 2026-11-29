@@ -62,7 +62,7 @@ internal static class ModuleVersion2
 
     private static readonly string[] VariantProperties = [Id, Name, "isDefault"];
 
-    /// <summary>Brings a module, in its own file or embedded in a hall plan, from schema version 1 to 2.</summary>
+    /// <summary>Brings a module, in its own file or embedded in a layout drawing, from schema version 1 to 2.</summary>
     public static void Module(JsonNode? node)
     {
         if (node is not JsonObject module) return;

@@ -11,7 +11,7 @@ namespace Tellurian.Trains.Models.Drawings.Json;
 /// </summary>
 /// <remarks>
 /// The options are those Module Draw's files have always been written with, so that a file read and written again is
-/// unchanged. An app with drawing types of its own that embed these (Module Draw while its module and hall types
+/// unchanged. An app with drawing types of its own that embed these (Module Draw while its module and locality types
 /// remain there) uses the same options and the public converters in <c>Tellurian.Trains.Models.Drawings</c>.
 /// </remarks>
 [JsonSourceGenerationOptions(
@@ -29,15 +29,15 @@ namespace Tellurian.Trains.Models.Drawings.Json;
     ])]
 [JsonSerializable(typeof(EndProfile))]
 [JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.Catalogue))]
-[JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.Hall))]
-[JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.HallPlan))]
+[JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.LocalityDrawing))]
+[JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.LayoutDrawing))]
 [JsonSerializable(typeof(ModuleFileContent))]
 [JsonSerializable(typeof(IReadOnlyList<DrawingRevision>))]
 [JsonSerializable(typeof(DrawingFile<EndProfile>))]
 [JsonSerializable(typeof(DrawingFile<ModuleFileContent>))]
 [JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.Catalogue>))]
-[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.Hall>))]
-[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.HallPlan>))]
+[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.LocalityDrawing>))]
+[JsonSerializable(typeof(DrawingFile<Tellurian.Trains.Models.Drawings.LayoutDrawing>))]
 [JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.ModuleStandard), TypeInfoPropertyName = "SharedModuleStandard")]
 [JsonSerializable(typeof(Scale), TypeInfoPropertyName = "SharedScale")]
 [JsonSerializable(typeof(DrawingFileKind))]

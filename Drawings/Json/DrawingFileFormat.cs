@@ -21,14 +21,45 @@ public static class DrawingFileFormat
     /// <summary>The extension of every drawing file: they are JSON files, readable in any JSON editor.</summary>
     public const string JsonExtension = ".json";
 
+    /// <summary>What the envelope's <c>kind</c> says for <see cref="DrawingFileKind.Locality"/>, as before the rename.</summary>
+    public const string LocalityKindValue = "Hall";
+
+    /// <summary>What the envelope's <c>kind</c> says for <see cref="DrawingFileKind.Layout"/>, as before the rename.</summary>
+    public const string LayoutKindValue = "HallPlan";
+
+    /// <summary>
+    /// What the envelope's <c>kind</c> says for <paramref name="kind"/>: the name of the kind, but <c>Hall</c> and
+    /// <c>HallPlan</c> for <see cref="DrawingFileKind.Locality"/> and <see cref="DrawingFileKind.Layout"/>, the values in
+    /// the files written before the kinds were renamed. Reading compares it ignoring case.
+    /// </summary>
+    public static string KindValue(DrawingFileKind kind) => kind switch
+    {
+        DrawingFileKind.Locality => LocalityKindValue,
+        DrawingFileKind.Layout => LayoutKindValue,
+        _ => kind.ToString(),
+    };
+
+    /// <summary>
+    /// The kind whose <see cref="KindValue"/> is <paramref name="value"/>, ignoring case, e.g. <c>HallPlan</c> for
+    /// <see cref="DrawingFileKind.Layout"/>; null for any other value.
+    /// </summary>
+    public static DrawingFileKind? KindOfValue(string? value)
+    {
+        foreach (var kind in Enum.GetValues<DrawingFileKind>())
+        {
+            if (string.Equals(KindValue(kind), value, StringComparison.OrdinalIgnoreCase)) return kind;
+        }
+        return null;
+    }
+
     /// <summary>The schema version written for <paramref name="kind"/>, and the newest read.</summary>
     public static int CurrentSchemaVersion(DrawingFileKind kind) => kind switch
     {
         DrawingFileKind.EndProfile => 2,
         DrawingFileKind.Module => 3,
         DrawingFileKind.Catalogue => 2,
-        DrawingFileKind.Hall => 2,
-        DrawingFileKind.HallPlan => 3,
+        DrawingFileKind.Locality => 2,
+        DrawingFileKind.Layout => 3,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown file kind."),
     };
 
@@ -40,7 +71,7 @@ public static class DrawingFileFormat
     {
         Name = Name(kind),
         Format = Format,
-        Kind = kind.ToString(),
+        Kind = KindValue(kind),
         ContentProperty = ContentProperty,
         CurrentSchemaVersion = CurrentSchemaVersion(kind),
         LowestSchemaVersion = 1,
@@ -51,8 +82,8 @@ public static class DrawingFileFormat
     {
         DrawingFileKind.EndProfile => "end profile",
         DrawingFileKind.Module => "module",
-        DrawingFileKind.Hall => "hall",
-        DrawingFileKind.HallPlan => "hall plan",
+        DrawingFileKind.Locality => "locality drawing",
+        DrawingFileKind.Layout => "layout drawing",
         DrawingFileKind.Catalogue => "catalogue",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown file kind."),
     };
@@ -66,8 +97,8 @@ public static class DrawingFileFormat
     {
         DrawingFileKind.EndProfile => ".endprofile.json",
         DrawingFileKind.Module => ".module.json",
-        DrawingFileKind.Hall => ".hall.json",
-        DrawingFileKind.HallPlan => ".hallplan.json",
+        DrawingFileKind.Locality => ".hall.json",
+        DrawingFileKind.Layout => ".hallplan.json",
         DrawingFileKind.Catalogue => ".catalogue.json",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown file kind."),
     };
@@ -77,8 +108,8 @@ public static class DrawingFileFormat
     {
         DrawingFileKind.EndProfile => ".tdendprofile",
         DrawingFileKind.Module => ".tdmodule",
-        DrawingFileKind.Hall => ".tdhall",
-        DrawingFileKind.HallPlan => ".tdhallplan",
+        DrawingFileKind.Locality => ".tdhall",
+        DrawingFileKind.Layout => ".tdhallplan",
         DrawingFileKind.Catalogue => ".tdcatalogue",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown file kind."),
     };

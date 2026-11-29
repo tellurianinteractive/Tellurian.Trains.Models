@@ -3,11 +3,11 @@ using Tellurian.Trains.Models.Drawings.Geometry;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// The drawn tracks of a <see cref="DrawnLayout"/> as one graph (<c>LayoutsLayerSurvey.md</c> 3.2). An edge is one route of
+/// The drawn tracks of a <see cref="LayoutDrawingContent"/> as one graph (<c>LayoutsLayerSurvey.md</c> 3.2). An edge is one route of
 /// one track element of a placed module; a node is a track end, where ends within a module meet. Across a joint, a track
 /// at offset <i>x</i> of one exit's end profile meets the track at −<i>x</i> of the other's, within
 /// <see cref="FitTolerances.Joint"/>. Everything is in each module's own coordinates: distances follow from the order of
-/// the modules, not from where they stand in a hall.
+/// the modules, not from where they stand in a locality.
 /// </summary>
 /// <remarks>
 /// A route is searched over directed edges, so it only continues from a track end in the way it came in: it can't run
@@ -24,7 +24,7 @@ internal sealed class TrackGraph
     /// <summary>Steps to find where a track crosses the centre's cross-section; a track along the main path needs one.</summary>
     private const int CentreSteps = 8;
 
-    private readonly DrawnLayout _layout;
+    private readonly LayoutDrawingContent _layout;
     private readonly LineJoins _joins;
     private readonly LineProblemLog _log;
     private readonly List<Node> _nodes = [];
@@ -33,7 +33,7 @@ internal sealed class TrackGraph
     private readonly Dictionary<int, JointCrossing> _crossings = [];
     private readonly HashSet<int> _modulesWithTracks = [];
 
-    public TrackGraph(DrawnLayout layout, LineJoins joins, LineProblemLog log)
+    public TrackGraph(LayoutDrawingContent layout, LineJoins joins, LineProblemLog log)
     {
         _layout = layout;
         _joins = joins;

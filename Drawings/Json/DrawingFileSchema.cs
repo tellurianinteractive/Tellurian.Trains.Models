@@ -23,12 +23,28 @@ public static class DrawingFileSchema
     private const string ModelNamespace = "Tellurian.Trains.Models";
     private static readonly HashSet<string> SharedNamesInUse = new(StringComparer.Ordinal) { "ModuleStandard", "Scale" };
 
+    /// <summary>
+    /// The definition names of the types renamed after the schemas were published (owner's decision 2026-11-29): they
+    /// keep their earlier names, so that the published schemas don't change.
+    /// </summary>
+    private static readonly Dictionary<Type, string> NamesBeforeRename = new()
+    {
+        [typeof(LocalityDrawing)] = "Hall",
+        [typeof(LayoutDrawing)] = "HallPlan",
+        [typeof(LayoutDrawingSettings)] = "HallPlanSettings",
+        [typeof(LocalityElementReference)] = "HallElementReference",
+        [typeof(LayoutDrawingContent)] = "DrawnLayout",
+    };
+
     /// <summary>The kinds that have a schema: all of them.</summary>
     public static IReadOnlyList<DrawingFileKind> Kinds { get; } = Enum.GetValues<DrawingFileKind>();
 
-    /// <summary>The published file name, e.g. <c>module.v1.json</c>.</summary>
+    /// <summary>
+    /// The published file name, e.g. <c>module.v1.json</c>: the <c>kind</c> value of the files in lower case, so
+    /// <c>hall.v2.json</c> and <c>hallplan.v3.json</c> for the locality and layout drawings.
+    /// </summary>
     public static string FileName(DrawingFileKind kind) =>
-        $"{kind.ToString().ToLowerInvariant()}.v{DrawingFileFormat.CurrentSchemaVersion(kind)}.json";
+        $"{DrawingFileFormat.KindValue(kind).ToLowerInvariant()}.v{DrawingFileFormat.CurrentSchemaVersion(kind)}.json";
 
     /// <exception cref="NotSupportedException">The kind is unknown.</exception>
     public static JsonObject Create(DrawingFileKind kind)
@@ -39,8 +55,8 @@ public static class DrawingFileSchema
             DrawingFileKind.EndProfile => context.DrawingFileEndProfile,
             DrawingFileKind.Module => context.DrawingFileModuleFileContent,
             DrawingFileKind.Catalogue => context.DrawingFileCatalogue,
-            DrawingFileKind.Hall => context.DrawingFileHall,
-            DrawingFileKind.HallPlan => context.DrawingFileHallPlan,
+            DrawingFileKind.Locality => context.DrawingFileLocalityDrawing,
+            DrawingFileKind.Layout => context.DrawingFileLayoutDrawing,
             _ => throw new NotSupportedException($"There is no schema for {kind} files."),
         };
         var definitions = new SortedDictionary<string, JsonNode>(StringComparer.Ordinal);
@@ -50,18 +66,18 @@ public static class DrawingFileSchema
             TransformSchemaNode = (exporterContext, node) => Reference(exporterContext, Transform(exporterContext, node), definitions),
         };
         var generated = typeInfo.GetJsonSchemaAsNode(exporterOptions).AsObject();
-        if (kind == DrawingFileKind.HallPlan) AddLayout(definitions, exporterOptions);
+        if (kind == DrawingFileKind.Layout) AddLayout(definitions, exporterOptions);
 
         var properties = generated["properties"]!.AsObject();
         properties["format"] = new JsonObject { ["const"] = DrawingFileFormat.Format };
-        properties["kind"] = new JsonObject { ["const"] = kind.ToString() };
+        properties["kind"] = new JsonObject { ["const"] = DrawingFileFormat.KindValue(kind) };
         properties["schemaVersion"] = new JsonObject { ["const"] = DrawingFileFormat.CurrentSchemaVersion(kind) };
         properties["content"] = NonNullable(properties["content"]!);
 
         var schema = new JsonObject
         {
             ["$schema"] = SchemaDialect,
-            ["title"] = $"Tellurian Trains Drawing {kind} file",
+            ["title"] = $"Tellurian Trains Drawing {DrawingFileFormat.KindValue(kind)} file",
             ["description"] = $"A {DrawingFileFormat.Extension(kind)} file, schema version {DrawingFileFormat.CurrentSchemaVersion(kind)}. What is drawn in millimetres and degrees; track and platform lengths, centres and distances in metres.",
         };
         foreach (var (name, value) in generated.ToList())
@@ -74,13 +90,13 @@ public static class DrawingFileSchema
     }
 
     /// <summary>
-    /// The hall plan's layout is written with the layout's own options (<c>HallPlan.Layout</c> has a converter), so its
+    /// The layout drawing's layout is written with the layout's own options (<c>LayoutDrawing.Layout</c> has a converter), so its
     /// schema comes from the layout's metadata, <c>Layout.JsonSerializerOptions</c>, with the same definitions.
     /// </summary>
     private static void AddLayout(IDictionary<string, JsonNode> definitions, JsonSchemaExporterOptions exporterOptions)
     {
         var layout = SharedLayout.JsonSerializerOptions.GetTypeInfo(typeof(SharedLayout)).GetJsonSchemaAsNode(exporterOptions);
-        definitions[nameof(HallPlan)]["properties"]!["layout"] = NonNullable(layout);
+        definitions[DefinitionName(typeof(LayoutDrawing))]["properties"]!["layout"] = NonNullable(layout);
     }
 
     private static JsonNode Transform(JsonSchemaExporterContext context, JsonNode schema)
@@ -105,12 +121,16 @@ public static class DrawingFileSchema
         var isModelType = type.Namespace?.StartsWith(ModelNamespace, StringComparison.Ordinal) == true && !type.IsGenericType && !type.IsEnum;
         if (!isModelType || context.BaseTypeInfo is not null || schema is not JsonObject body) return schema;
 
-        var name = SharedNamesInUse.Contains(type.Name) ? $"Shared{type.Name}" : type.Name;
+        var name = DefinitionName(type);
         var isNullable = IsNullable(body);
         definitions.TryAdd(name, NonNullable(body));
         var reference = new JsonObject { ["$ref"] = $"#/{Definitions}/{name}" };
         return isNullable ? new JsonObject { ["anyOf"] = new JsonArray(reference, new JsonObject { ["type"] = Null }) } : reference;
     }
+
+    /// <summary>The name of the definition of <paramref name="type"/>: its name, or the name it had when the schemas were published.</summary>
+    private static string DefinitionName(Type type) =>
+        NamesBeforeRename.GetValueOrDefault(type) ?? (SharedNamesInUse.Contains(type.Name) ? $"Shared{type.Name}" : type.Name);
 
     private static bool IsNullable(JsonObject schema) =>
         schema["type"] is JsonArray types && types.Any(t => (string?)t == Null);

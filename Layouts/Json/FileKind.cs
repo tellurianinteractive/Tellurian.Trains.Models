@@ -14,13 +14,13 @@ namespace Tellurian.Trains.Models.Layouts.Json;
 /// </remarks>
 public sealed record FileKind
 {
-    /// <summary>A name for messages, e.g. "plan" or "hall plan".</summary>
+    /// <summary>A name for messages, e.g. "plan" or "layout drawing".</summary>
     public required string Name { get; init; }
 
     /// <summary>What the envelope's <c>format</c> says, e.g. <c>tellurian-plan</c>.</summary>
     public required string Format { get; init; }
 
-    /// <summary>What the envelope's <c>kind</c> says, e.g. <c>HallPlan</c>; null for a format with one kind of file and no <c>kind</c>.</summary>
+    /// <summary>What the envelope's <c>kind</c> says, e.g. <c>LayoutDrawing</c>; null for a format with one kind of file and no <c>kind</c>.</summary>
     public string? Kind { get; init; }
 
     /// <summary>The name of the property that holds the content: <c>plan</c> in a plan file, <c>content</c> in a drawing file.</summary>

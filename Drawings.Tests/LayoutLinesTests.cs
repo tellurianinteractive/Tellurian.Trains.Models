@@ -30,7 +30,7 @@ public sealed class LayoutLinesTests
     [TestMethod]
     public void APlacedModuleGetsIdsOfTheLayoutsAndKeepsItsOwnTrackIdsAsSource()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var tellby = layout.Place(Station("Tellby"));
         var line = layout.Place(Plain("Line"));
         var ytterby = layout.Place(Station("Ytterby"));
@@ -53,7 +53,7 @@ public sealed class LayoutLinesTests
     public void PlacingLeavesTheModuleAsItWas()
     {
         var module = Station("Tellby");
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         layout.Place(Station("Kode"));
 
         var placed = layout.Place(module);
@@ -69,12 +69,12 @@ public sealed class LayoutLinesTests
     [TestMethod]
     public void AModuleTakenFromAnotherLayoutKeepsTheIdOfItsDrawingAsSource()
     {
-        var first = new DrawnLayout();
+        var first = new LayoutDrawingContent();
         first.Place(Station("Kode"));
         var moved = first.Place(Station("Tellby"));
         Assert.AreEqual(3, moved.Module.Tracks[0].Id);
 
-        var placed = new DrawnLayout().Place(moved.Module);
+        var placed = new LayoutDrawingContent().Place(moved.Module);
 
         Assert.AreEqual(1, placed.Module.Tracks[0].Id);
         Assert.AreEqual(1, placed.Module.Tracks[0].SourceId);
@@ -83,7 +83,7 @@ public sealed class LayoutLinesTests
     [TestMethod]
     public void AGroupIsAMainLineWithTheBranchesThatStartFromIt()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var ids = Enumerable.Range(0, 6).Select(i => layout.Place(Plain($"M{i}")).Id).ToArray();
         var main = layout.Add(Line(ids[0], ids[1]));
         var other = layout.Add(Line(ids[4]));
@@ -104,7 +104,7 @@ public sealed class LayoutLinesTests
     [TestMethod]
     public void AModuleInTwoLinesIsFound()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var id = layout.Place(Plain("M")).Id;
         layout.Add(Line(id));
         layout.Add(Line(id));
@@ -125,7 +125,7 @@ public sealed class LayoutLinesTests
     [TestMethod]
     public void JointsAreFoundInEitherOrder()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var joint = new Joint { First = new(1, ExitSide.Right), Second = new(2, ExitSide.Left), NumberOfClamps = 3 };
         layout.Joints.Add(joint);
 
@@ -138,7 +138,7 @@ public sealed class LayoutLinesTests
     [TestMethod]
     public void EndProfilesAndStandardsAreIncludedOnce()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var standard = new ModuleStandard { Id = Guid.NewGuid(), ShortName = "FREMO/H0-RE" };
 
         Assert.AreSame(standard, layout.Include(standard));

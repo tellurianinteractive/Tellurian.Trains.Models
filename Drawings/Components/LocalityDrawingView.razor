@@ -1,0 +1,66 @@
+@using Tellurian.Trains.Models.Drawings.Geometry
+
+@* Read-only plan of a locality (EX-8): walls, obstacles, doors with keep-free zones, no-go zones. Works without JS. *@
+@if (_drawing is null)
+{
+    <p class="drawing-view-error">@Error</p>
+}
+else
+{
+    <DrawingCanvas FitText="@FitText" Viewport="_view" ViewportChanged="v => _view = v" AutoFit="_bounds" ShowGrid="ShowGrid" ShowScaleBar="ShowScaleBar"
+                   PanWithPrimaryButton="true" Label="@(Label ?? _drawing.Name)" Class="locality-drawing-view">
+        <LocalityDrawingContent Drawing="_drawing" Layers="Layers" TextSize="TextSize" />
+    </DrawingCanvas>
+}
+
+@code {
+    private const double TextSizePerExtent = 0.02;
+    private const double MarginPerExtent = 0.04;
+
+    private LocalityDrawing? _drawing;
+    private BoundingBox _bounds;
+    private Viewport _view = default!;
+    private object? _source;
+
+    /// <summary>The locality drawing to show; or give <see cref="Json"/>.</summary>
+    [Parameter] public LocalityDrawing? Drawing { get; set; }
+
+    /// <summary>A locality drawing file (<c>.hall.json</c>), as an alternative to <see cref="Drawing"/>.</summary>
+    [Parameter] public string? Json { get; set; }
+
+    [Parameter] public LocalityDrawingLayers Layers { get; set; } = LocalityDrawingLayers.All;
+    [Parameter] public bool ShowGrid { get; set; } = true;
+    [Parameter] public bool ShowScaleBar { get; set; } = true;
+    [Parameter] public string Error { get; set; } = "The locality can't be shown.";
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>The tooltip of the fit-in-view button; the host passes its translation.</summary>
+    [Parameter] public string FitText { get; set; } = "Fit in view";
+    [Parameter] public double Width { get; set; } = 800;
+    [Parameter] public double Height { get; set; } = 500;
+
+    private double TextSize => Math.Max(_bounds.Width, _bounds.Height) * TextSizePerExtent;
+
+    protected override void OnParametersSet()
+    {
+        object? source = Drawing ?? (object?)Json;
+        if (ReferenceEquals(source, _source) && _drawing is not null) return;
+        _source = source;
+        _drawing = Drawing;
+        if (_drawing is null && Json is not null)
+        {
+            try
+            {
+                _drawing = DrawingFileSerializer.DeserializeLocalityDrawing(Json);
+            }
+            catch (DrawingFileException)
+            {
+                _drawing = null;
+            }
+        }
+        if (_drawing is null) return;
+        var box = _drawing.Outline.ToPath().Bounds;
+        _bounds = box.Inflated(Math.Max(box.Width, box.Height) * MarginPerExtent);
+        _view = Viewport.Fit(_bounds, Width, Height);
+    }
+}

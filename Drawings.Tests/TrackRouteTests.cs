@@ -153,9 +153,9 @@ public sealed class TrackRouteTests
         Assert.AreEqual(3.0, stretch.MeasuredDistance!.Value, Precision);
     }
 
-    private static DrawnLayout Layout()
+    private static LayoutDrawingContent Layout()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         layout.Include(SingleTrack);
         layout.Include(DoubleTrack);
         return layout;
@@ -189,7 +189,7 @@ public sealed class TrackRouteTests
     /// A straight module of <paramref name="length"/> along X with an exit at each end and a straight track for each
     /// track of <paramref name="profile"/>: at the right exit, offset <i>y</i> is at +<i>y</i>.
     /// </summary>
-    private static PlacedModule Straight(DrawnLayout layout, Module module, double length, EndProfile profile, double? trackLength = null)
+    private static PlacedModule Straight(LayoutDrawingContent layout, Module module, double length, EndProfile profile, double? trackLength = null)
     {
         var path = new PathBuilder(Pose.Origin).Straight(length).Build();
         Exits(module, path, profile);
@@ -199,7 +199,7 @@ public sealed class TrackRouteTests
     }
 
     /// <summary>A double-track module curving left: the main path at <paramref name="radius"/>, the tracks <see cref="Gap"/> inside and outside.</summary>
-    private static PlacedModule Curved(DrawnLayout layout, Module module, double radius, double angle)
+    private static PlacedModule Curved(LayoutDrawingContent layout, Module module, double radius, double angle)
     {
         var path = new PathBuilder(Pose.Origin).Curve(radius, angle).Build();
         Exits(module, path, DoubleTrack);
@@ -221,7 +221,7 @@ public sealed class TrackRouteTests
     /// a track runs on from the points to the right exit. Without it, the only way to the right exit is to reverse at the
     /// points onto the diverging route, which curves round and leads there.
     /// </summary>
-    private static PlacedModule WithTurnout(DrawnLayout layout, Module module, bool throughThePoints)
+    private static PlacedModule WithTurnout(LayoutDrawingContent layout, Module module, bool throughThePoints)
     {
         const double length = 1000;
         const double points = 800;
@@ -254,7 +254,7 @@ public sealed class TrackRouteTests
         return layout.Place(module);
     }
 
-    private static PlacedModule Kinked(DrawnLayout layout, Module module)
+    private static PlacedModule Kinked(LayoutDrawingContent layout, Module module)
     {
         const double length = 1000;
         var path = new PathBuilder(Pose.Origin).Straight(length).Build();
@@ -276,7 +276,7 @@ public sealed class TrackRouteTests
         module.Drawing.Exits.Add(new() { Label = "R", Direction = ExitSide.Right, EndProfile = reference, Pose = mainPath.EndPose });
     }
 
-    private static PlacedModule Placed(DrawnLayout layout, Module module)
+    private static PlacedModule Placed(LayoutDrawingContent layout, Module module)
     {
         module.Drawing.NumberTrackElements();
         return layout.Place(module);

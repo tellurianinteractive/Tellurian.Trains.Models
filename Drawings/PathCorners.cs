@@ -2,7 +2,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// A <see cref="PathDrawing"/> as its corners and the sweep of each step, for editing corner by corner, e.g. the
-/// walls of a hall. Step <c>i</c> goes from corner <c>i</c> to corner <c>i + 1</c>; in a closed path the last step
+/// walls of a locality. Step <c>i</c> goes from corner <c>i</c> to corner <c>i + 1</c>; in a closed path the last step
 /// returns to corner 0. A sweep of 0 is a straight step; otherwise the step is an arc turning that many degrees
 /// (positive counter-clockwise), so an arc keeps its sweep when its corners move.
 /// </summary>
@@ -130,7 +130,7 @@ public sealed record PathCorners
 
     /// <summary>
     /// The centre, size and rotation if the path is a closed rectangle of straight steps, e.g. a rectangular pillar
-    /// or hall: the width runs along the first step, turned <paramref name="rotation"/> from the X axis, and the
+    /// or locality: the width runs along the first step, turned <paramref name="rotation"/> from the X axis, and the
     /// depth along the last step back to corner 0.
     /// </summary>
     public bool TryGetRectangle(out Point center, out double width, out double depth, out Angle rotation)

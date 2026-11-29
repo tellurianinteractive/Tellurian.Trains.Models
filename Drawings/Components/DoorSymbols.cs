@@ -1,8 +1,8 @@
 namespace Tellurian.Trains.Models.Drawings.Components;
 
 /// <summary>
-/// Where a door's opening, symbols and label are drawn in a hall: the module entrance arrow and the emergency exit sign
-/// in the area in front of the door, and the label beyond it. Shared by the hall view and the hall editor.
+/// Where a door's opening, symbols and label are drawn in a locality: the module entrance arrow and the emergency exit sign
+/// in the area in front of the door, and the label beyond it. Shared by the locality view and the locality editor.
 /// </summary>
 public static class DoorSymbols
 {
@@ -14,7 +14,7 @@ public static class DoorSymbols
     }
 
     /// <summary>
-    /// The symbol of a module entrance (HA-7): a double arrow, in and out, from the door into the hall, as a closed
+    /// The symbol of a module entrance (HA-7): a double arrow, in and out, from the door into the locality, as a closed
     /// outline. It takes most of its place in front of the door (<see cref="SymbolCells"/>).
     /// </summary>
     public static IReadOnlyList<Point> EntranceSymbol(Door door)
@@ -51,7 +51,7 @@ public static class DoorSymbols
 
     /// <summary>
     /// Where a door's <paramref name="label"/> is centred: just beyond the area kept free in front of the door, so it
-    /// doesn't cover the door's symbols. The text is upright, so on a wall at the side it reaches into the hall with
+    /// doesn't cover the door's symbols. The text is upright, so on a wall at the side it reaches into the locality with
     /// half its width, and in a wall above or below with half its height. <paramref name="textSize"/> is its height, mm.
     /// </summary>
     public static Point LabelPosition(Door door, string label, double textSize)
@@ -75,7 +75,7 @@ public static class DoorSymbols
     /// <summary>
     /// The places of a door's symbols in the area in front of it, the emergency exit sign first: the whole area for
     /// one symbol; for an emergency exit that is also a module entrance, two halves, side by side along the wall or
-    /// stacked into the hall (the sign nearest the door), whichever lets the symbols be larger.
+    /// stacked into the locality (the sign nearest the door), whichever lets the symbols be larger.
     /// </summary>
     private static IReadOnlyList<SymbolCell> SymbolCells(Door door)
     {
@@ -91,6 +91,6 @@ public static class DoorSymbols
         return [new(middle + left, door.Width / 2, depth), new(middle - left, door.Width / 2, depth)];
     }
 
-    /// <summary>A place for a symbol in front of a door: its centre, its width along the wall and its depth into the hall.</summary>
+    /// <summary>A place for a symbol in front of a door: its centre, its width along the wall and its depth into the locality.</summary>
     private readonly record struct SymbolCell(Point Center, double Width, double Depth);
 }

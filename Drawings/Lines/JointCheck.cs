@@ -21,7 +21,7 @@ public sealed record JointCheck
 
     /// <summary>
     /// How the two ends fit, by the end profiles as built at the exits and the layout's overrides and tolerances; null
-    /// when an exit isn't drawn or its end profile isn't in <see cref="DrawnLayout.EndProfiles"/>.
+    /// when an exit isn't drawn or its end profile isn't in <see cref="LayoutDrawingContent.EndProfiles"/>.
     /// </summary>
     public JointFitResult? Fit { get; init; }
 

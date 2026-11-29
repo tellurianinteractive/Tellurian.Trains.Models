@@ -2,7 +2,7 @@ namespace Tellurian.Trains.Models.Timetables.Tests;
 
 /// <summary>
 /// Timetable stretches suggested from the order of the locations along the lines (<see cref="Layout.StretchLines"/>),
-/// which the planner keeps from the hall plan, without its drawings (<c>ModelSurfaceAnalysis.md</c> 3.3).
+/// which the planner keeps from the layout drawing, without its drawings (<c>ModelSurfaceAnalysis.md</c> 3.3).
 /// </summary>
 [TestClass]
 public sealed class TimetableStretchSuggestionTests

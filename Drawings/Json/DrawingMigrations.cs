@@ -47,7 +47,7 @@ public static class DrawingMigrations
     }
 
     /// <summary>
-    /// Brings a standard, in a catalogue or embedded in a hall plan, from schema version 1 to 2: the Module Registry's id
+    /// Brings a standard, in a catalogue or embedded in a layout drawing, from schema version 1 to 2: the Module Registry's id
     /// moves to the Registry's entry of <c>externalReferences</c> (<c>standardId</c>); the scale, written as its short
     /// name, becomes the shared model's scale; <c>normalGauge</c> and <c>narrowGauge</c> become the list <c>gauges</c>,
     /// the normal gauge first (decisions 11 to 13).
@@ -71,20 +71,20 @@ public static class DrawingMigrations
     }
 
     /// <summary>
-    /// Brings a hall, in its own file or embedded in a hall plan, from schema version 1 to 2: its obstacles, doors and
-    /// no-go zones get whole numbers as ids, unique among their kind in the hall, in place of GUIDs (decision 10). Ids
+    /// Brings a locality, in its own file or embedded in a layout drawing, from schema version 1 to 2: its obstacles, doors and
+    /// no-go zones get whole numbers as ids, unique among their kind in the locality, in place of GUIDs (decision 10). Ids
     /// that are whole numbers already are kept; the others are numbered on from the highest, in the order of the list.
     /// </summary>
-    /// <returns>The new id of each obstacle by its earlier id, for a hall plan that refers to obstacles.</returns>
-    public static IReadOnlyDictionary<string, int> HallToVersion2(JsonNode? hall)
+    /// <returns>The new id of each obstacle by its earlier id, for a layout drawing that refers to obstacles.</returns>
+    public static IReadOnlyDictionary<string, int> LocalityDrawingToVersion2(JsonNode? locality)
     {
-        NumberIds(hall, Doors);
-        NumberIds(hall, NoGoZones);
-        return NumberIds(hall, Obstacles);
+        NumberIds(locality, Doors);
+        NumberIds(locality, NoGoZones);
+        return NumberIds(locality, Obstacles);
     }
 
     /// <summary>
-    /// Brings a module, in its own file or embedded in a hall plan, from schema version 1 to 2 (<see cref="ModuleVersion2"/>):
+    /// Brings a module, in its own file or embedded in a layout drawing, from schema version 1 to 2 (<see cref="ModuleVersion2"/>):
     /// one drawing in place of variants, a list of tracks that the track elements refer to, the shared model's name,
     /// owners and standard, the Registry's ids in the external references, and no theme.
     /// </summary>
@@ -112,8 +112,8 @@ public static class DrawingMigrations
         foreach (var name in ModuleVersion3Dropped) properties.Remove(name);
     }
 
-    /// <summary>Brings the content of a hall plan file from schema version 2 to 3: its modules as a module file's.</summary>
-    public static void HallPlanToVersion3(JsonNode? content)
+    /// <summary>Brings the content of a layout drawing file from schema version 2 to 3: its modules as a module file's.</summary>
+    public static void LayoutDrawingToVersion3(JsonNode? content)
     {
         if (content?["layout"]?["modules"] is not JsonArray modules) return;
         foreach (var placed in modules.OfType<JsonObject>()) ModuleToVersion3(placed["module"]);
@@ -128,10 +128,10 @@ public static class DrawingMigrations
         ],
         DrawingFileKind.EndProfile => [new(1, content => { EndProfileToVersion2(content); return content; })],
         DrawingFileKind.Catalogue => [new(1, content => { CatalogueToVersion2(content); return content; })],
-        DrawingFileKind.Hall => [new(1, content => { HallToVersion2(content); return content; })],
-        // No version of Module Draw has let anyone make a hall plan before the shape of version 2 (owner's decision
-        // 2026-11-22): earlier hall plan files are refused as having no migration.
-        DrawingFileKind.HallPlan => [new(2, content => { HallPlanToVersion3(content); return content; })],
+        DrawingFileKind.Locality => [new(1, content => { LocalityDrawingToVersion2(content); return content; })],
+        // No version of Module Draw has let anyone make a layout drawing before the shape of version 2 (owner's decision
+        // 2026-11-22): earlier layout drawing files are refused as having no migration.
+        DrawingFileKind.Layout => [new(2, content => { LayoutDrawingToVersion3(content); return content; })],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown file kind."),
     };
 

@@ -24,7 +24,7 @@ public sealed class FileEnvelopeTests
     };
 
     // Like a drawing file: one of several kinds of one format, versions from 1, never without an envelope.
-    private static readonly FileKind Hall = new()
+    private static readonly FileKind Locality = new()
     {
         Name = "hall",
         Format = "tellurian-drawing",
@@ -38,11 +38,11 @@ public sealed class FileEnvelopeTests
     [TestMethod]
     public void TheEnvelopeIsWrittenFirstInAFixedOrder()
     {
-        var json = FileEnvelope.Write(Hall, "1.2.3", writer => { writer.WriteStartObject(); writer.WriteString("name", "Hall A"); writer.WriteEndObject(); });
+        var json = FileEnvelope.Write(Locality, "1.2.3", writer => { writer.WriteStartObject(); writer.WriteString("name", "Hall A"); writer.WriteEndObject(); });
 
         var names = JsonDocument.Parse(json).RootElement.EnumerateObject().Select(p => p.Name).ToArray();
         CollectionAssert.AreEqual(new[] { "format", "kind", "schemaVersion", "appVersion", "content" }, names);
-        Assert.AreEqual("Hall A", FileEnvelope.ReadContent(Hall, JsonNode.Parse(json))["name"]!.GetValue<string>());
+        Assert.AreEqual("Hall A", FileEnvelope.ReadContent(Locality, JsonNode.Parse(json))["name"]!.GetValue<string>());
     }
 
     [TestMethod]
@@ -68,13 +68,13 @@ public sealed class FileEnvelopeTests
 
         Assert.AreEqual(new FileHeader(null, 0, null, HasEnvelope: false), FileEnvelope.ReadHeader(Plan, root));
         Assert.AreEqual("12", FileEnvelope.ReadContent(Plan, root)["steps"]!.GetValue<string>());
-        Assert.IsTrue(Error(() => FileEnvelope.ReadContent(Hall, JsonNode.Parse("""{ "name": "Hall A" }"""))) is NotThisFormat);
+        Assert.IsTrue(Error(() => FileEnvelope.ReadContent(Locality, JsonNode.Parse("""{ "name": "Hall A" }"""))) is NotThisFormat);
     }
 
     [TestMethod]
     public void TheHeaderIsReadWithoutTheContent()
     {
-        var header = FileEnvelope.ReadHeader(Hall, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Hall", "schemaVersion": 1, "appVersion": "0.9.0", "content": {} }"""));
+        var header = FileEnvelope.ReadHeader(Locality, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Hall", "schemaVersion": 1, "appVersion": "0.9.0", "content": {} }"""));
 
         Assert.AreEqual(new FileHeader("Hall", 1, "0.9.0", HasEnvelope: true), header);
     }
@@ -82,7 +82,7 @@ public sealed class FileEnvelopeTests
     [TestMethod]
     public void ANewerFileIsRefusedWithBothVersions()
     {
-        var error = Error(() => FileEnvelope.ReadContent(Hall, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Hall", "schemaVersion": 3, "content": {} }""")));
+        var error = Error(() => FileEnvelope.ReadContent(Locality, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Hall", "schemaVersion": 3, "content": {} }""")));
 
         Assert.IsTrue(error is NewerVersion(3, 2), "the version found and the newest read");
     }
@@ -90,7 +90,7 @@ public sealed class FileEnvelopeTests
     [TestMethod]
     public void AnotherKindOfTheSameFormatIsRefusedWithBothKinds()
     {
-        var error = Error(() => FileEnvelope.ReadContent(Hall, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Module", "schemaVersion": 2, "content": {} }""")));
+        var error = Error(() => FileEnvelope.ReadContent(Locality, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Module", "schemaVersion": 2, "content": {} }""")));
 
         Assert.IsTrue(error is WrongKind("Module", "Hall"), "the kind found and the kind expected");
     }
@@ -99,7 +99,7 @@ public sealed class FileEnvelopeTests
     public void AnotherFormatAnInvalidVersionAndNoContentAreRefused()
     {
         Assert.IsTrue(Error(() => FileEnvelope.ReadContent(Plan, JsonNode.Parse("""{ "format": "module", "schemaVersion": 2, "plan": {} }"""))) is NotThisFormat);
-        Assert.IsTrue(Error(() => FileEnvelope.ReadContent(Hall, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Hall", "schemaVersion": 0, "content": {} }"""))) is NotThisFormat);
+        Assert.IsTrue(Error(() => FileEnvelope.ReadContent(Locality, JsonNode.Parse("""{ "format": "tellurian-drawing", "kind": "Hall", "schemaVersion": 0, "content": {} }"""))) is NotThisFormat);
         Assert.IsTrue(Error(() => FileEnvelope.ReadContent(Plan, JsonNode.Parse("""{ "format": "tellurian-plan", "schemaVersion": 2 }"""))) is NotThisFormat);
     }
 

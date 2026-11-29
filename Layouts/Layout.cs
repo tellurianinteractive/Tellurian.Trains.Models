@@ -2,9 +2,9 @@ namespace Tellurian.Trains.Models.Layouts;
 
 /// <summary>
 /// A layout: its operation locations and the stretches between them, and what is decided for it as a whole. When it is
-/// made from a hall plan, it also has what the hall plan's drawings gave: the modules without their drawings, the order
-/// of the locations along each line, and on each stretch what was measured. The drawings themselves stay with the hall
-/// plan (<c>DrawnLayout</c>, in <c>Tellurian.Trains.Models.Drawings</c>). Ids are numbers that are unique within the layout for their kind of thing.
+/// made from a layout drawing, it also has what the layout drawing's drawings gave: the modules without their drawings, the order
+/// of the locations along each line, and on each stretch what was measured. The drawings themselves stay with the layout
+/// drawing (<c>LayoutDrawingContent</c>, in <c>Tellurian.Trains.Models.Drawings</c>). Ids are numbers that are unique within the layout for their kind of thing.
 /// </summary>
 public sealed class Layout : LayoutPart, IEquatable<Layout>
 {
@@ -38,25 +38,25 @@ public sealed class Layout : LayoutPart, IEquatable<Layout>
     public ICollection<TrackStretch> TrackStretches { get; set; }
 
     /// <summary>
-    /// The order of the locations along each line of the hall plan the layout was made in, worked out when it was read;
+    /// The order of the locations along each line of the layout drawing the layout was made in, worked out when it was read;
     /// empty for a layout entered from scratch.
     /// </summary>
     public ICollection<StretchLine> StretchLines { get; set; }
 
-    /// <summary>The id of the hall plan the layout was made in; null for a layout entered from scratch.</summary>
+    /// <summary>The id of the layout drawing the layout was made in; null for a layout entered from scratch.</summary>
     public Guid? SourceId { get; set; }
 
-    /// <summary>The revision of the hall plan the layout was made in, so a reader can tell what it has loaded.</summary>
+    /// <summary>The revision of the layout drawing the layout was made in, so a reader can tell what it has loaded.</summary>
     public int SourceRevision { get; set; }
 
-    /// <summary>The scale of the layout: that of the hall plan's preferred standard, when it was made in one. Null when not stated.</summary>
+    /// <summary>The scale of the layout: that of the layout drawing's preferred standard, when it was made in one. Null when not stated.</summary>
     public Scale? Scale { get; set; }
 
-    /// <summary>The short name of the module standard the hall plan is made for; null when not stated.</summary>
+    /// <summary>The short name of the module standard the layout drawing is made for; null when not stated.</summary>
     public string? StandardName { get; set; }
 
     /// <summary>
-    /// Every module of the hall plan the layout was made in, also the plain-line ones, without their drawings; empty for
+    /// Every module of the layout drawing the layout was made in, also the plain-line ones, without their drawings; empty for
     /// a layout entered from scratch.
     /// </summary>
     public ICollection<LayoutModule> Modules { get; set; }

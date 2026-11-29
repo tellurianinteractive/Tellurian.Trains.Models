@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// A module set up in a <see cref="Layout"/>, as it was when it was placed. Every module of the hall plan is listed,
+/// A module set up in a <see cref="Layout"/>, as it was when it was placed. Every module of the layout drawing is listed,
 /// also the plain-line ones that are only part of the distance of a <see cref="TrackStretch"/>. What is decided for the
 /// layout is on the module's <see cref="Module.OperationLocation"/> and its tracks.
 /// </summary>

@@ -319,7 +319,7 @@ else
         }
     }
 
-    /// <summary>The name along the track, as the module is shown here: not turned (a hall plan passes its placement's rotation).</summary>
+    /// <summary>The name along the track, as the module is shown here: not turned (a layout drawing passes its placement's rotation).</summary>
     private ModuleNamePlacement NamePlacement(ModuleDrawing drawing, ModuleNameText name, Func<Guid, EndProfile?>? lookup)
     {
         var gauge = drawing.Exits.Select(e => lookup?.Invoke(e.EndProfile.Id)?.Tracks.FirstOrDefault()?.WidestGauge).FirstOrDefault(g => g is not null) ?? Standard?.NormalGauge;

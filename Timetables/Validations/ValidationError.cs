@@ -1238,7 +1238,7 @@ public enum ValidationErrorType
     /// <summary>A vehicle standing on a station track cannot leave while another stands in its way (rule L5).</summary>
     StationTrackBlocked,
 
-    /// <summary>A track stretch has no speed, as when it is worked out from a hall plan; trains run on it at their own speed.</summary>
+    /// <summary>A track stretch has no speed, as when it is worked out from a layout drawing; trains run on it at their own speed.</summary>
     TrackStretchSpeedMissing,
 
     /// <summary>Two companies share a signature and operate in overlapping periods.</summary>

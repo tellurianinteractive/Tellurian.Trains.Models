@@ -1,12 +1,12 @@
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// The physical layout of a <see cref="DrawnLayout"/>: its modules placed with ids of the layout's, the lines that order
+/// The physical layout of a <see cref="LayoutDrawingContent"/>: its modules placed with ids of the layout's, the lines that order
 /// them, the joints, and the end profiles and standards they need.
 /// </summary>
 public static class LayoutLines
 {
-    extension(DrawnLayout layout)
+    extension(LayoutDrawingContent layout)
     {
         /// <summary>The tolerances that decide whether two module ends fit: the layout's own, else the defaults.</summary>
         public FitTolerances EffectiveFitTolerances => layout.FitTolerances ?? FitTolerances.Default;
@@ -44,7 +44,7 @@ public static class LayoutLines
 
         /// <summary>
         /// The connected group of <paramref name="mainLine"/>: the line itself first, then the branches that start from a
-        /// module of the group, in the order of <see cref="DrawnLayout.Lines"/>, until no more do.
+        /// module of the group, in the order of <see cref="LayoutDrawingContent.Lines"/>, until no more do.
         /// </summary>
         public IReadOnlyList<Line> GroupOf(Line mainLine)
         {

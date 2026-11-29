@@ -52,8 +52,8 @@ public static class DrawingFileSerializer
         DrawingFileKind.EndProfile => Serialize(DeserializeEndProfile(json), appVersion),
         DrawingFileKind.Module => Serialize(DeserializeModule(json), appVersion),
         DrawingFileKind.Catalogue => Serialize(DeserializeCatalogue(json), appVersion),
-        DrawingFileKind.Hall => Serialize(DeserializeHall(json), appVersion),
-        DrawingFileKind.HallPlan => Serialize(DeserializeHallPlan(json), appVersion),
+        DrawingFileKind.Locality => Serialize(DeserializeLocalityDrawing(json), appVersion),
+        DrawingFileKind.Layout => Serialize(DeserializeLayoutDrawing(json), appVersion),
         var kind => throw new DrawingFileException(DrawingFileError.WrongKind, $"There is no {kind} file."),
     };
 
@@ -69,13 +69,13 @@ public static class DrawingFileSerializer
     public static string Serialize(Catalogue catalogue, string? appVersion = null) =>
         new CatalogueExporter().Write(catalogue, new ExportOptions(appVersion));
 
-    /// <summary>The hall file of <paramref name="hall"/>, written by the shared <see cref="HallExporter"/>.</summary>
-    public static string Serialize(Hall hall, string? appVersion = null) =>
-        new HallExporter().Write(hall, new ExportOptions(appVersion));
+    /// <summary>The locality drawing file of <paramref name="locality"/>, written by the shared <see cref="LocalityDrawingExporter"/>.</summary>
+    public static string Serialize(LocalityDrawing locality, string? appVersion = null) =>
+        new LocalityDrawingExporter().Write(locality, new ExportOptions(appVersion));
 
-    /// <summary>The hall plan file of <paramref name="hallPlan"/>, written by the shared <see cref="HallPlanExporter"/>.</summary>
-    public static string Serialize(HallPlan hallPlan, string? appVersion = null) =>
-        new HallPlanExporter().Write(hallPlan, new ExportOptions(appVersion));
+    /// <summary>The layout drawing file of <paramref name="layoutDrawing"/>, written by the shared <see cref="LayoutDrawingExporter"/>.</summary>
+    public static string Serialize(LayoutDrawing layoutDrawing, string? appVersion = null) =>
+        new LayoutDrawingExporter().Write(layoutDrawing, new ExportOptions(appVersion));
 
     /// <exception cref="DrawingFileException">The file isn't a drawing file.</exception>
     public static DrawingFileHeader ReadHeader(string json) => Header(Parse(json));
@@ -116,26 +116,26 @@ public static class DrawingFileSerializer
         return DeserializeCatalogue(reader.ReadToEnd());
     }
 
-    /// <exception cref="DrawingFileException">The file can't be read as a hall file.</exception>
-    public static Hall DeserializeHall(string json) => Imported(new HallImporter().Import(json));
+    /// <exception cref="DrawingFileException">The file can't be read as a locality drawing file.</exception>
+    public static LocalityDrawing DeserializeLocalityDrawing(string json) => Imported(new LocalityDrawingImporter().Import(json));
 
-    /// <exception cref="DrawingFileException">The file can't be read as a hall file.</exception>
-    public static Hall DeserializeHall(Stream stream)
+    /// <exception cref="DrawingFileException">The file can't be read as a locality drawing file.</exception>
+    public static LocalityDrawing DeserializeLocalityDrawing(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
         using var reader = new StreamReader(stream, leaveOpen: true);
-        return DeserializeHall(reader.ReadToEnd());
+        return DeserializeLocalityDrawing(reader.ReadToEnd());
     }
 
-    /// <exception cref="DrawingFileException">The file can't be read as a hall plan file.</exception>
-    public static HallPlan DeserializeHallPlan(string json) => Imported(new HallPlanImporter().Import(json));
+    /// <exception cref="DrawingFileException">The file can't be read as a layout drawing file.</exception>
+    public static LayoutDrawing DeserializeLayoutDrawing(string json) => Imported(new LayoutDrawingImporter().Import(json));
 
-    /// <exception cref="DrawingFileException">The file can't be read as a hall plan file.</exception>
-    public static HallPlan DeserializeHallPlan(Stream stream)
+    /// <exception cref="DrawingFileException">The file can't be read as a layout drawing file.</exception>
+    public static LayoutDrawing DeserializeLayoutDrawing(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
         using var reader = new StreamReader(stream, leaveOpen: true);
-        return DeserializeHallPlan(reader.ReadToEnd());
+        return DeserializeLayoutDrawing(reader.ReadToEnd());
     }
 
     private static readonly EndProfileExporter EndProfiles = new();

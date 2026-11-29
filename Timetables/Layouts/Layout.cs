@@ -221,7 +221,7 @@ public static class LayoutOperationLocationExtensions
         /// one of its tracks has a platform, all of them are given
         /// <see cref="StationTrack.DefaultPlatformLength"/>. Returns <c>true</c> when something changed.
         /// Idempotent. Call this for a plan imported from a source without platforms, such as XPLN; a plan file of
-        /// schema version 3 or later and a hall plan say which tracks have a platform, and are left as they are.
+        /// schema version 3 or later and a layout drawing say which tracks have a platform, and are left as they are.
         /// </summary>
         /// <remarks>
         /// Platform lengths came after the plans that have none, and every track of a passenger location

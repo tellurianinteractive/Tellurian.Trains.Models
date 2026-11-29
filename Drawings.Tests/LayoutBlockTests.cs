@@ -4,16 +4,16 @@ using System.Text.Json.Nodes;
 namespace Tellurian.Trains.Models.Drawings.Tests;
 
 /// <summary>
-/// A drawn layout as JSON, as in the layout block of a hall plan: each location written once, everything else referred
-/// to by id, and the objects put back after reading (<see cref="DrawnLayout.ToBlock"/>, <see cref="HallPlanFile"/>).
+/// A drawn layout as JSON, as in the layout block of a layout drawing: each location written once, everything else referred
+/// to by id, and the objects put back after reading (<see cref="LayoutDrawingContent.ToBlock"/>, <see cref="LayoutDrawingFile"/>).
 /// </summary>
 [TestClass]
 public class LayoutBlockTests
 {
     /// <summary>Tellby – Ytterby with a curve between them, Ytterby controlled from Tellby.</summary>
-    private static DrawnLayout HallPlanLayout()
+    private static LayoutDrawingContent LayoutDrawingLayout()
     {
-        var drawn = new DrawnLayout { Layout = new Layout { SourceId = Guid.Parse("20000000-0000-0000-0000-000000000002"), SourceRevision = 4 } };
+        var drawn = new LayoutDrawingContent { Layout = new Layout { SourceId = Guid.Parse("20000000-0000-0000-0000-000000000002"), SourceRevision = 4 } };
         var layout = drawn.Layout;
         var tellby = new Station(1, "Tellby", "Tby") { IsManned = true, Layout = layout };
         tellby.Tracks.Add(new StationTrack(11, "1") { Station = tellby });
@@ -32,7 +32,7 @@ public class LayoutBlockTests
     [TestMethod]
     public void EachLocationIsWrittenOnceAndReferredToById()
     {
-        var json = HallPlanLayout().ToBlock();
+        var json = LayoutDrawingLayout().ToBlock();
 
         var modules = json["modules"]!.AsArray();
         Assert.AreEqual(1, modules[0]!["module"]!["operationLocationId"]!.GetValue<int>());
@@ -47,7 +47,7 @@ public class LayoutBlockTests
     [TestMethod]
     public void TheObjectsArePutBackAfterReading()
     {
-        var drawn = DrawnLayout.FromBlock(JsonNode.Parse(HallPlanLayout().ToBlock().ToJsonString())!.AsObject());
+        var drawn = LayoutDrawingContent.FromBlock(JsonNode.Parse(LayoutDrawingLayout().ToBlock().ToJsonString())!.AsObject());
         var layout = drawn.Layout;
 
         var tellby = layout.OperationLocations.First();
@@ -64,18 +64,18 @@ public class LayoutBlockTests
     }
 
     [TestMethod]
-    public void TheLayoutBlockIsReadFromAHallPlanFile()
+    public void TheLayoutBlockIsReadFromALayoutDrawingFile()
     {
-        var block = HallPlanLayout().ToBlock();
+        var block = LayoutDrawingLayout().ToBlock();
         var file = new JsonObject
         {
-            ["format"] = HallPlanFile.Format,
+            ["format"] = LayoutDrawingFile.Format,
             ["kind"] = "HallPlan",
             ["schemaVersion"] = 2,
             ["content"] = new JsonObject { ["name"] = "Club meeting", ["layout"] = block },
         };
 
-        var layout = HallPlanFile.ReadLayout(file.ToJsonString());
+        var layout = LayoutDrawingFile.ReadLayout(file.ToJsonString());
 
         Assert.AreEqual(4, layout.SourceRevision);
         Assert.HasCount(2, layout.OperationLocations);
@@ -88,12 +88,12 @@ public class LayoutBlockTests
     [TestMethod]
     public void TheBlockKeepsTheDrawnPartsBesideTheLayout()
     {
-        var drawn = HallPlanLayout();
+        var drawn = LayoutDrawingLayout();
         drawn.PreferredStandard = new ModuleStandard { Id = Guid.NewGuid(), ShortName = "FREMO H0-RE" };
         drawn.Joints.Add(new Joint { First = new(1, ExitSide.Right), Second = new(2, ExitSide.Left) });
 
         var block = drawn.ToBlock();
-        var read = DrawnLayout.FromBlock(block);
+        var read = LayoutDrawingContent.FromBlock(block);
 
         Assert.AreEqual("FREMO H0-RE", block["preferredStandard"]!["shortName"]!.GetValue<string>());
         Assert.HasCount(1, block["joints"]!.AsArray());
@@ -106,10 +106,10 @@ public class LayoutBlockTests
     [TestMethod]
     public void AnEarlierKindIsReadToo()
     {
-        var block = HallPlanLayout().ToBlock();
+        var block = LayoutDrawingLayout().ToBlock();
         block["operationLocations"]![1]!["kind"] = "signalControlled";
 
-        var layout = HallPlanFile.ReadLayout(block.ToJsonString());
+        var layout = LayoutDrawingFile.ReadLayout(block.ToJsonString());
 
         Assert.IsInstanceOfType<SignalControlledLocation>(layout.OperationLocations.Last());
     }
@@ -117,9 +117,9 @@ public class LayoutBlockTests
     [TestMethod]
     public void AnotherFileOrNoLayoutBlockIsRefused()
     {
-        Assert.ThrowsExactly<InvalidDataException>(() => HallPlanFile.ReadLayout("""{ "format": "tellurian-plan", "schemaVersion": 2, "plan": {} }"""));
-        Assert.ThrowsExactly<InvalidDataException>(() => HallPlanFile.ReadLayout("""{ "format": "tellurian-drawing", "kind": "Module", "schemaVersion": 2, "content": {} }"""));
-        var missing = Assert.ThrowsExactly<InvalidDataException>(() => HallPlanFile.ReadLayout("""{ "format": "tellurian-drawing", "kind": "HallPlan", "schemaVersion": 2, "content": { "name": "Club" } }"""));
+        Assert.ThrowsExactly<InvalidDataException>(() => LayoutDrawingFile.ReadLayout("""{ "format": "tellurian-plan", "schemaVersion": 2, "plan": {} }"""));
+        Assert.ThrowsExactly<InvalidDataException>(() => LayoutDrawingFile.ReadLayout("""{ "format": "tellurian-drawing", "kind": "Module", "schemaVersion": 2, "content": {} }"""));
+        var missing = Assert.ThrowsExactly<InvalidDataException>(() => LayoutDrawingFile.ReadLayout("""{ "format": "tellurian-drawing", "kind": "HallPlan", "schemaVersion": 2, "content": { "name": "Club" } }"""));
         StringAssert.Contains(missing.Message, "no layout block");
     }
 }

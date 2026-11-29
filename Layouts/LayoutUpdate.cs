@@ -9,10 +9,10 @@ public static class LayoutUpdate
 {
     /// <summary>
     /// Applies every <see cref="LayoutChangeHandling.Automatic"/> change of <paramref name="comparison"/> to its current
-    /// layout, and takes the hall plan's identity, revision and modules. A stretch takes the newer distance and speed
+    /// layout, and takes the layout drawing's identity, revision and modules. A stretch takes the newer distance and speed
     /// unless the planner has entered its own (<see cref="TrackStretch.IsDistanceEntered"/>,
     /// <see cref="TrackStretch.IsSpeedEntered"/>). The running time is the planner's to work out again
-    /// (<c>plan.UpdateFromHallPlan</c>).
+    /// (<c>plan.UpdateFromSource</c>).
     /// </summary>
     /// <returns>The changes applied.</returns>
     public static IReadOnlyList<LayoutChange> ApplyAutomatic(LayoutComparison comparison)
@@ -45,7 +45,7 @@ public static class LayoutUpdate
             }
             applied.Add(change);
         }
-        TakeHallPlan(comparison);
+        TakeSource(comparison);
         return applied;
     }
 
@@ -110,10 +110,10 @@ public static class LayoutUpdate
     }
 
     /// <summary>
-    /// The hall plan's identity, revision, scale and standard, its modules, and the order of the locations along its
+    /// The layout drawing's identity, revision, scale and standard, its modules, and the order of the locations along its
     /// lines; a module or a line that refers to a location of the newer layout refers to the current layout's.
     /// </summary>
-    private static void TakeHallPlan(LayoutComparison comparison)
+    private static void TakeSource(LayoutComparison comparison)
     {
         var layout = comparison.Current;
         var source = comparison.Source;

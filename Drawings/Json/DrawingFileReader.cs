@@ -44,7 +44,7 @@ public static class DrawingFileReader
     {
         if (root is not JsonObject envelope || Text(envelope, FormatProperty) != DrawingFileFormat.Format)
             throw NotADrawingFile($"The file isn't a Tellurian drawing file (\"{FormatProperty}\" must be \"{DrawingFileFormat.Format}\").");
-        if (!Enum.TryParse<DrawingFileKind>(Text(envelope, KindProperty), ignoreCase: true, out var kind) || !Enum.IsDefined(kind))
+        if (DrawingFileFormat.KindOfValue(Text(envelope, KindProperty)) is not { } kind)
             throw NotADrawingFile($"The drawing file's kind {envelope[KindProperty]?.ToJsonString() ?? "null"} is unknown.");
         if (envelope[SchemaVersionProperty] is not JsonValue value || !value.TryGetValue<int>(out var version) || version < 1)
             throw NotADrawingFile("The drawing file has no valid schema version.");
@@ -111,7 +111,7 @@ public static class DrawingFileReader
                 else reader.Skip();
                 if (format is not null && fileKind is not null) break;
             }
-            return format == DrawingFileFormat.Format && string.Equals(fileKind, kind.ToString(), StringComparison.OrdinalIgnoreCase);
+            return format == DrawingFileFormat.Format && string.Equals(fileKind, DrawingFileFormat.KindValue(kind), StringComparison.OrdinalIgnoreCase);
         }
         catch (JsonException)
         {

@@ -15,7 +15,7 @@ public class LayoutComparisonTests
         var layout = new Layout { SourceId = Guid.Parse("10000000-0000-0000-0000-000000000001") };
         foreach (var signature in signatures)
         {
-            // An id belongs to one location for good, in every version of the hall plan, as it does in a real one.
+            // An id belongs to one location for good, in every version of the layout drawing, as it does in a real one.
             var id = signature[0] - 'A' + 1;
             var station = new Station(id, signature, signature) { Layout = layout };
             station.Tracks.Add(new StationTrack(id * 10 + 1, "1") { Station = station, Length = 2.0 });
@@ -194,7 +194,7 @@ public class LayoutComparisonTests
     }
 
     [TestMethod]
-    public void TheModulesOfTheHallPlanReferToTheCurrentLocations()
+    public void TheModulesOfTheLayoutDrawingReferToTheCurrentLocations()
     {
         var current = Line(10, "A", "B");
         var source = Line(10, "A", "B");

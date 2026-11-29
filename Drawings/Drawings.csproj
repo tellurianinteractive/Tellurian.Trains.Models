@@ -6,7 +6,7 @@
     <NoWarn>$(NoWarn);IDE0130</NoWarn>
     <PackageId>$(AssemblyName)</PackageId>
     <Title>$(AssemblyName)</Title>
-    <Description>The drawn model railway layout: modules with their drawings, end profiles, standards, catalogues, halls and hall plans; the 2D geometry they are drawn with (Geometry); reading and writing Module Draw's drawing files, with their migrations (Json); and the read-only Blazor views of them (Components). What Module Draw makes and the Module Registry shows. A hall plan gives the operating layout (Tellurian.Trains.Models.Layouts) with its track stretches worked out from the lines.</Description>
+    <Description>The drawn model railway layout: modules with their drawings, end profiles, standards, catalogues, localities and layout drawings; the 2D geometry they are drawn with (Geometry); reading and writing Module Draw's drawing files, with their migrations (Json); and the read-only Blazor views of them (Components). What Module Draw makes and the Module Registry shows. A layout drawing gives the operating layout (Tellurian.Trains.Models.Layouts) with its track stretches worked out from the lines.</Description>
     <PackageTags>model-trains layouts modules drawings geometry FREMO</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>

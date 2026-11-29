@@ -2,7 +2,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// An exit of a module by its side and its number on that side, e.g. Left 1 or Right 2: the n:th exit with that
-/// <see cref="ModuleExit.Direction"/>, in the order of the drawing's exits. This is how a hall plan refers to an exit
+/// <see cref="ModuleExit.Direction"/>, in the order of the drawing's exits. This is how a layout drawing refers to an exit
 /// (HP-7). It doesn't depend on exit labels, which are free text for the reader, so a module can be redrawn or
 /// replaced in a plan as long as it has the same exits.
 /// </summary>

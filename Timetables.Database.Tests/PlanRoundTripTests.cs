@@ -36,15 +36,15 @@ public sealed class PlanRoundTripTests
     }
 
     [TestMethod]
-    public async Task APlanMadeFromAHallPlanKeepsWhatTheHallPlanGaveIt()
+    public async Task APlanMadeFromALayoutDrawingKeepsWhatTheLayoutDrawingGaveIt()
     {
-        var plan = PlanFactory.CreatePlan(HallPlanLayout(), "en");
+        var plan = PlanFactory.CreatePlan(LayoutDrawingLayout(), "en");
         var staffed = plan.Layout.OperationLocations.Single(l => l.Signature == "Yb");
         plan.Timetable.EnsurePlanningOf(staffed).StaffPosts.Add(new StaffPost { Roles = StaffRoles.Dispatcher | StaffRoles.Shuntman, ExtensionData = new() { ["shift"] = JsonElementOf("\"night\"") } });
         plan.Timetable.Settings.TimeAndSpeed.StationTimings.ExtensionData = new() { ["futureTiming"] = JsonElementOf("5") };
         var expected = PlanFile.Write(plan, writeIndented: true);
 
-        var loaded = await ExportAndImportAsync(plan, "HallPlan.db");
+        var loaded = await ExportAndImportAsync(plan, "LayoutDrawing.db");
 
         AssertSameText(expected, PlanFile.Write(loaded, writeIndented: true));
         var layout = loaded.Layout;
@@ -67,7 +67,7 @@ public sealed class PlanRoundTripTests
         Assert.AreEqual(5, loaded.Timetable.Settings.TimeAndSpeed.StationTimings.ExtensionData?["futureTiming"].GetInt32(), "unknown properties inside the settings");
     }
 
-    private static Layout HallPlanLayout()
+    private static Layout LayoutDrawingLayout()
     {
         var layout = new Layout
         {

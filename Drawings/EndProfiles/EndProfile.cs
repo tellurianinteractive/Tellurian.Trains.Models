@@ -7,7 +7,7 @@ namespace Tellurian.Trains.Models.Drawings;
 /// <summary>
 /// The shape of a module end, drawn in end view as seen from outside the module: X lateral (positive right), Y up,
 /// origin on the centre line at rail top (RÖK); millimetres. A document of its own, with a <see cref="Guid"/>, written
-/// in end profile files and embedded in module files, catalogues and hall plans.
+/// in end profile files and embedded in module files, catalogues and layout drawings.
 /// </summary>
 /// <remarks>
 /// A mutable class like the rest of the shared model (decision 20 of <c>CrossAppReview.md</c>): an app that keeps

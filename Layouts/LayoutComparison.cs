@@ -54,7 +54,7 @@ public enum LayoutChangeHandling
 }
 
 /// <summary>
-/// One difference between the layout a timetable is planned on and a newer version of it, e.g. from its hall plan.
+/// One difference between the layout a timetable is planned on and a newer version of it, e.g. from its layout drawing.
 /// What it concerns is given in both layouts where it exists in both: <see cref="Location"/>, <see cref="Track"/> and
 /// <see cref="Stretch"/> are of the current layout, the <c>Source</c> ones of the newer.
 /// </summary>
@@ -93,7 +93,7 @@ public sealed record LayoutChange(LayoutChangeKind Kind, LayoutChangeHandling Ha
 /// <summary>
 /// The differences between the layout a timetable is planned on and a newer version of it, sorted by what they do to
 /// the timetable (<c>Documentation/ModelHarmonisation.md</c>, step 6). As long as the order of the locations holds, a
-/// newer hall plan changes only distances and times, and what a location and its tracks are; a location inserted on
+/// newer layout drawing changes only distances and times, and what a location and its tracks are; a location inserted on
 /// a stretch, or removed from between two others, changes the timetable in a known way; anything else is left to the
 /// planner.
 /// </summary>
@@ -205,7 +205,7 @@ public sealed class LayoutComparison
 
     /// <summary>
     /// The location of <paramref name="source"/> each location of <paramref name="current"/> is: by an external
-    /// reference they share, then by id when both are derived from the same hall plan, then by signature.
+    /// reference they share, then by id when both are derived from the same layout drawing, then by signature.
     /// </summary>
     private static Dictionary<OperationLocation, OperationLocation> Match(Layout current, Layout source)
     {

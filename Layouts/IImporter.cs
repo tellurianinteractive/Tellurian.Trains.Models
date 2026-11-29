@@ -15,7 +15,7 @@ public interface IImporter<T>
 {
     /// <summary>
     /// The resource key of what the importer reads, as shown to the user in their language: for example
-    /// <c>ModuleDrawHallPlan</c>, "Hall plan from Module Draw". The app looks it up in its own labels, so adding an
+    /// <c>ModuleDrawLayoutDrawing</c>, "Layout drawing from Module Draw". The app looks it up in its own labels, so adding an
     /// importer to the app includes adding this label in every language of the app.
     /// </summary>
     string ResourceKey { get; }

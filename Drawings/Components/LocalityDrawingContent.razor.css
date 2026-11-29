@@ -1,0 +1,101 @@
+.ld-floor {
+    fill: var(--drawing-floor, #fbfaf7);
+    stroke: none;
+}
+
+.ld-walls {
+    fill: none;
+    stroke: var(--drawing-wall, #1d232b);
+    stroke-width: 4;
+    stroke-linejoin: miter;
+}
+
+.ld-obstacle {
+    fill: var(--drawing-obstacle-fill, #c9ced6);
+    stroke: var(--drawing-obstacle, #5f6b7a);
+    stroke-width: 1.5;
+}
+
+    .ld-obstacle.pillar {
+        fill: var(--drawing-pillar-fill, #8a939f);
+    }
+
+/* A door is a gap in the wall; an emergency exit is a green bar, like its sign. */
+.ld-door {
+    stroke: var(--drawing-floor, #fbfaf7);
+    stroke-width: 6;
+}
+
+    .ld-door.emergency {
+        stroke: var(--drawing-emergency, #1e8a3c);
+    }
+
+.ld-keep-free {
+    fill: rgba(95, 107, 122, 0.08);
+    stroke: rgba(95, 107, 122, 0.7);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+    .ld-keep-free.emergency {
+        fill: rgba(30, 138, 60, 0.2);
+        stroke: var(--drawing-emergency, #1e8a3c);
+        stroke-width: 1.5;
+        stroke-dasharray: none;
+    }
+
+.ld-module-entrance {
+    fill: rgba(27, 110, 194, 0.75);
+    stroke: none;
+}
+
+.ld-no-go {
+    fill: rgba(179, 33, 33, 0.1);
+    stroke: rgba(179, 33, 33, 0.7);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+}
+
+.ld-wall.selected {
+    fill: none;
+    stroke: var(--drawing-selected, #c24b1b);
+    stroke-width: 5;
+}
+
+.ld-obstacle.selected, .ld-no-go.selected, .ld-keep-free.selected {
+    stroke: var(--drawing-selected, #c24b1b);
+    stroke-width: 2.5;
+}
+
+.ld-door.selected {
+    stroke: var(--drawing-selected, #c24b1b);
+}
+
+.ld-corner {
+    fill: #ffffff;
+    stroke: var(--drawing-wall, #1d232b);
+    stroke-width: 1.5;
+}
+
+    .ld-corner.selected {
+        fill: var(--drawing-selected, #c24b1b);
+        stroke: var(--drawing-selected, #c24b1b);
+    }
+
+.ld-handle {
+    fill: #ffffff;
+    stroke: var(--drawing-selected, #c24b1b);
+    stroke-width: 1.5;
+}
+
+    .ld-handle.selected {
+        fill: var(--drawing-selected, #c24b1b);
+    }
+
+/* Texts have a halo in the floor colour, drawn under their fill, so they stand out over edges and symbols. */
+.ld-labels ::deep .ld-label {
+    paint-order: stroke;
+    stroke: var(--drawing-floor, #fbfaf7);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}

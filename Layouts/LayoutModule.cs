@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Tellurian.Trains.Models.Layouts;
 
 /// <summary>
-/// A module of the hall plan a <see cref="Layout"/> was made in, as the layout keeps it: what it is called, who owns it,
+/// A module of the layout drawing a <see cref="Layout"/> was made in, as the layout keeps it: what it is called, who owns it,
 /// the package it belongs to and the location it is part of, without its drawing (<c>ModelSurfaceAnalysis.md</c> 3.3).
 /// Every module is listed, also the plain-line ones that are only part of the distance of a <see cref="TrackStretch"/>.
 /// </summary>
@@ -12,7 +12,7 @@ public sealed class LayoutModule
     /// <summary>The identity of the module within the layout, which stretches refer to (<see cref="TrackStretch.ModuleIds"/>).</summary>
     public int Id { get; set; }
 
-    /// <summary>The identity of the module in its own file, the same in every hall plan it is placed in; null when not given.</summary>
+    /// <summary>The identity of the module in its own file, the same in every layout drawing it is placed in; null when not given.</summary>
     public Guid? SourceId { get; set; }
 
     /// <summary>What the module is called: its title, with prefix, number and name as far as they are given.</summary>

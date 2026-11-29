@@ -2,7 +2,7 @@ namespace Tellurian.Trains.Models.Drawings.Geometry;
 
 /// <summary>
 /// A connected sequence of segments: each segment starts where the previous one ends.
-/// A closed path also ends where it starts (outlines, hall walls); an open path doesn't
+/// A closed path also ends where it starts (outlines, locality walls); an open path doesn't
 /// (main paths, track centre lines, ground lines).
 /// </summary>
 public sealed class SegmentPath

@@ -1,7 +1,7 @@
 namespace Tellurian.Trains.Models.Timetables.Tests;
 
 // The test layout is a line Göteborg (G) – Ytterby (Yb) – Stenungsund (Snu), 10 m between each pair, with one
-// timetable stretch along it, and two trains running G 12:00 → Yb 12:25/12:30 (track 2) → Snu 12:55. A newer version of the layout, as from a newer hall plan, is compared with it and the
+// timetable stretch along it, and two trains running G 12:00 → Yb 12:25/12:30 (track 2) → Snu 12:55. A newer version of the layout, as from a newer layout drawing, is compared with it and the
 // differences the planner confirms are applied.
 [TestClass]
 public class LayoutChangeRulesTests

@@ -154,7 +154,7 @@ public static class ValidationExtensions
         }
 
         /// <summary>
-        /// Warns of each track stretch without a speed, as one worked out from a hall plan is until the planner gives
+        /// Warns of each track stretch without a speed, as one worked out from a layout drawing is until the planner gives
         /// it one (<c>ModelHarmonisation.md</c> decision 15). Trains run on it at their own speed meanwhile, with
         /// <see cref="TrackStretchFacts.AssumedSpeed"/> as its limit.
         /// </summary>

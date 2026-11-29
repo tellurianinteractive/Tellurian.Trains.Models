@@ -3,17 +3,17 @@ using System.Globalization;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// Walks the lines of a <see cref="DrawnLayout"/> from every location, through plain-line modules, to the next location
+/// Walks the lines of a <see cref="LayoutDrawingContent"/> from every location, through plain-line modules, to the next location
 /// (<c>LayoutsLayerSurvey.md</c> 3.3, step 1), and finds the route along the drawn tracks of each stretch (step 2).
 /// </summary>
 internal sealed class LineWalker
 {
-    private readonly DrawnLayout _layout;
+    private readonly LayoutDrawingContent _layout;
     private readonly LineProblemLog _log = new();
     private readonly LineJoins _joins;
     private readonly TrackGraph _tracks;
 
-    public LineWalker(DrawnLayout layout)
+    public LineWalker(LayoutDrawingContent layout)
     {
         _layout = layout;
         _joins = new(layout, _log);

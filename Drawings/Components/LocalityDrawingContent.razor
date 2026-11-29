@@ -1,0 +1,142 @@
+@using Tellurian.Trains.Models.Drawings.Geometry
+
+@* The SVG content of a locality in plan view (world coordinates), shared by the read-only view and the editor. *@
+@if (Show(LocalityDrawingLayers.Walls))
+{
+    <path class="ld-floor" d="@SvgPath.From(Drawing.Outline)" />
+}
+@if (Show(LocalityDrawingLayers.NoGoZones))
+{
+    @for (var i = 0; i < Drawing.NoGoZones.Count; i++)
+    {
+        var zone = Drawing.NoGoZones[i];
+        <path class="@Classes("ld-no-go", LocalityDrawingItem.NoGoZone(i))" d="@SvgPath.From(zone.Area)" />
+    }
+}
+@if (Show(LocalityDrawingLayers.Doors))
+{
+    @for (var i = 0; i < Drawing.Doors.Count; i++)
+    {
+        var door = Drawing.Doors[i];
+        var item = LocalityDrawingItem.Door(i);
+        <path class="@Classes(door.Kind == DoorKind.EmergencyExit ? "ld-keep-free emergency" : "ld-keep-free", item)" d="@SvgPath.From(door.KeepFreeZone())" />
+        @if (door.Kind == DoorKind.EmergencyExit)
+        {
+            var sign = DoorSymbols.EmergencySign(door);
+            <EmergencyExitSign Center="sign.Center" Size="sign.Size" Rotation="sign.Rotation" Mirrored="sign.Mirrored" />
+        }
+        @if (door.IsModuleEntrance)
+        {
+            <path class="ld-module-entrance" d="@SvgPath.Polyline(DoorSymbols.EntranceSymbol(door), isClosed: true)" />
+        }
+    }
+}
+@if (Show(LocalityDrawingLayers.Obstacles))
+{
+    @for (var i = 0; i < Drawing.Obstacles.Count; i++)
+    {
+        var obstacle = Drawing.Obstacles[i];
+        <path class="@Classes(obstacle.Kind == ObstacleKind.Pillar ? "ld-obstacle pillar" : "ld-obstacle", LocalityDrawingItem.Obstacle(i))" d="@SvgPath.From(obstacle.Area)" />
+    }
+}
+@if (Show(LocalityDrawingLayers.Walls))
+{
+    <path class="ld-walls" d="@SvgPath.From(Drawing.Outline)" />
+    @if (Show(LocalityDrawingLayers.Doors))
+    {
+        @* The openings are drawn over the walls: a gap for a door, a green bar for an emergency exit. *@
+        @for (var i = 0; i < Drawing.Doors.Count; i++)
+        {
+            var door = Drawing.Doors[i];
+            var (a, b) = DoorSymbols.Opening(door);
+            <line class="@Classes(door.Kind == DoorKind.EmergencyExit ? "ld-door emergency" : "ld-door", LocalityDrawingItem.Door(i))" x1="@SvgPath.Number(a.X)" y1="@SvgPath.Number(a.Y)" x2="@SvgPath.Number(b.X)" y2="@SvgPath.Number(b.Y)" />
+        }
+    }
+    @if (Selected is { Count: > 0 })
+    {
+        var walls = Drawing.Outline.ToPath().Segments;
+        @for (var i = 0; i < walls.Count; i++)
+        {
+            if (!Selected.Contains(LocalityDrawingItem.Wall(i))) continue;
+            <path class="ld-wall selected" d="@SvgPath.From(new SegmentPath([walls[i]]))" />
+        }
+    }
+}
+@if (Show(LocalityDrawingLayers.Labels))
+{
+    @* All texts on top of every item, wall and opening, with a halo, so they can be read where items are close. *@
+    <g class="ld-labels">
+        @if (Show(LocalityDrawingLayers.NoGoZones))
+        {
+            @foreach (var zone in Drawing.NoGoZones)
+            {
+                <WorldText At="zone.Area.ToPath().Bounds.Center" Text="@zone.Reason" Size="TextSize" Class="ld-label" />
+            }
+        }
+        @if (Show(LocalityDrawingLayers.Obstacles))
+        {
+            @foreach (var obstacle in Drawing.Obstacles.Where(o => o.Label is not null))
+            {
+                <WorldText At="obstacle.Area.ToPath().Bounds.Center" Text="@obstacle.Label" Size="TextSize" Class="ld-label" />
+            }
+        }
+        @if (Show(LocalityDrawingLayers.Doors))
+        {
+            @foreach (var door in Drawing.Doors.Where(d => d.Label is not null))
+            {
+                <WorldText At="DoorSymbols.LabelPosition(door, door.Label!, TextSize)" Text="@door.Label" Size="TextSize" Class="ld-label" />
+            }
+        }
+    </g>
+}
+@if (ShowCorners)
+{
+    var half = HandleSize / 2;
+    var corners = PathCorners.From(Drawing.Outline).Corners;
+    @for (var i = 0; i < corners.Count; i++)
+    {
+        var corner = corners[i];
+        <rect class="@Classes("ld-corner", LocalityDrawingItem.Corner(i))" x="@SvgPath.Number(corner.X - half)" y="@SvgPath.Number(corner.Y - half)" width="@SvgPath.Number(HandleSize)" height="@SvgPath.Number(HandleSize)" />
+    }
+}
+
+@if (ShowCorners && Selected is { Count: > 0 } && HandlesOf is { } handlesOf)
+{
+    @* The handles that resize the selected items. *@
+    var half = HandleSize / 2;
+    @foreach (var owner in Selected.Select(i => i.Owner).Distinct())
+    {
+        @foreach (var (handle, at) in handlesOf(owner))
+        {
+            <rect class="@Classes("ld-handle", handle)" x="@SvgPath.Number(at.X - half)" y="@SvgPath.Number(at.Y - half)" width="@SvgPath.Number(HandleSize)" height="@SvgPath.Number(HandleSize)" />
+        }
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public LocalityDrawing Drawing { get; set; } = default!;
+    [Parameter] public LocalityDrawingLayers Layers { get; set; } = LocalityDrawingLayers.All;
+
+    /// <summary>The text height in millimetres.</summary>
+    [Parameter] public double TextSize { get; set; } = 200;
+
+    /// <summary>Shows handles on the corners of the walls and on the selected items, for editing.</summary>
+    [Parameter] public bool ShowCorners { get; set; }
+
+    /// <summary>The size of the corner handles in millimetres; the editor passes a few pixels at its zoom.</summary>
+    [Parameter] public double HandleSize { get; set; } = 100;
+
+    /// <summary>Highlighted items, e.g. the editor's selection.</summary>
+    [Parameter] public IReadOnlyCollection<LocalityDrawingItem>? Selected { get; set; }
+
+    /// <summary>
+    /// The handles of a selected item and where they are, shown with <see cref="ShowCorners"/>; the editor passes how it
+    /// resizes items. None are shown without it.
+    /// </summary>
+    [Parameter] public Func<LocalityDrawingItem, IReadOnlyList<(LocalityDrawingItem Handle, Point Position)>>? HandlesOf { get; set; }
+
+    private bool Show(LocalityDrawingLayers layer) => Layers.HasFlag(layer);
+
+    private string Classes(string cssClass, LocalityDrawingItem item) =>
+        Selected?.Contains(item) == true ? $"{cssClass} selected" : cssClass;
+}

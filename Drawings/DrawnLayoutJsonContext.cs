@@ -5,7 +5,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// The source-generated JSON metadata of what a drawn layout adds to the operating layout in a layout block
-/// (<see cref="DrawnLayout.ToBlock"/>): the modules with their drawings, the lines, joints, end profiles, standards,
+/// (<see cref="LayoutDrawingContent.ToBlock"/>): the modules with their drawings, the lines, joints, end profiles, standards,
 /// overrides and fit tolerances. The options are the layout's own (<c>LayoutJsonContext</c>), with the converters of the
 /// geometry the drawings are made of.
 /// </summary>
@@ -30,4 +30,4 @@ namespace Tellurian.Trains.Models.Drawings;
 [JsonSerializable(typeof(FitTolerances))]
 [JsonSerializable(typeof(ModuleStandard))]
 [JsonSerializable(typeof(Dictionary<string, JsonElement>))]
-internal sealed partial class DrawnLayoutJsonContext : JsonSerializerContext;
+internal sealed partial class LayoutDrawingContentJsonContext : JsonSerializerContext;

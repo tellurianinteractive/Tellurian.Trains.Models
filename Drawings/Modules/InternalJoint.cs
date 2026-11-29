@@ -5,7 +5,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// The fixed joint between two sections of the same module, along a section line (MD-4a): a polyline across the
-/// module with its ends on the outline. Never offered for joining in a hall plan, and it always fits: its end
+/// module with its ends on the outline. Never offered for joining in a layout drawing, and it always fits: its end
 /// profiles are never compared.
 /// </summary>
 public sealed class InternalJoint : LayoutPart

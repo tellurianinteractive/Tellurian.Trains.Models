@@ -8,7 +8,7 @@ public sealed record InvalidJson(string Detail);
 /// <param name="Reason">What is wrong with the envelope.</param>
 public sealed record NotThisFormat(string Reason);
 
-/// <summary>The file is of the right format but of another kind, e.g. a module file where a hall plan was expected.</summary>
+/// <summary>The file is of the right format but of another kind, e.g. a module file where a layout drawing was expected.</summary>
 /// <param name="Found">The kind the file says, or null when it says none.</param>
 /// <param name="Expected">The kind that was expected.</param>
 public sealed record WrongKind(string? Found, string Expected);

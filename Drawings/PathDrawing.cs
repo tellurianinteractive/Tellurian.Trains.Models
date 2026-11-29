@@ -86,7 +86,7 @@ public sealed record PathDrawing : ExtensibleRecord
 
     /// <summary>
     /// The centre, size and rotation if the path is a closed rectangle of four straight steps, e.g. a rectangular
-    /// pillar or hall: the width runs along the first step, turned <paramref name="rotation"/> from the X axis, and the
+    /// pillar or locality: the width runs along the first step, turned <paramref name="rotation"/> from the X axis, and the
     /// depth along the last step back to the start.
     /// </summary>
     public bool TryGetRectangle(out Point center, out double width, out double depth, out Angle rotation)

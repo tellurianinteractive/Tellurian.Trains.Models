@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Tellurian.Trains.Models.Timetables;
 
 /// <summary>
-/// The timetable stretches the planner can suggest from the lines of the hall plan a layout was made in
+/// The timetable stretches the planner can suggest from the lines of the layout drawing a layout was made in
 /// (<c>ModelHarmonisation.md</c> decision 15). Timetable stretches are the planner's own: made by hand, or taken from
 /// these suggestions (<c>ModelSurfaceAnalysis.md</c> 3.3).
 /// </summary>

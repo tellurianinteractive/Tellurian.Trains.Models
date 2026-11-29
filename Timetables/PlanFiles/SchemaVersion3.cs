@@ -13,7 +13,7 @@ namespace Tellurian.Trains.Models.Timetables.Json;
 /// 1 m: before platform lengths, every track of a passenger location served passengers, so the plan works as it did,
 /// and the planner may shorten or clear the tracks that in truth have none. A location where a platform is recorded is
 /// left alone, as is one that exchanges no passengers. From version 3 the plan says which tracks have a platform, as a
-/// hall plan does, and nothing is added when it is read.
+/// layout drawing does, and nothing is added when it is read.
 /// </remarks>
 internal static class SchemaVersion3
 {

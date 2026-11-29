@@ -1,7 +1,7 @@
 namespace Tellurian.Trains.Models.Drawings.Geometry;
 
 /// <summary>
-/// Areas of combined polygons, e.g. the floor of a hall that is free of obstacles. Overlapping polygons are counted
+/// Areas of combined polygons, e.g. the floor of a locality that is free of obstacles. Overlapping polygons are counted
 /// once. The plane is cut into vertical slabs at every vertex and every crossing of edges; inside a slab no edges
 /// cross, so the length covered on a vertical line changes linearly and its value at the middle of the slab gives the
 /// slab's area exactly. Polygons are closed polylines; arcs are tessellated first.

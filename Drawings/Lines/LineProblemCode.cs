@@ -15,7 +15,7 @@ public enum LineProblemCode
     /// <summary>An exit is joined to more than one other exit.</summary>
     ExitJoinedTwice = 2,
 
-    /// <summary>An exit's end profile isn't in <see cref="DrawnLayout.EndProfiles"/>, so its tracks can't be counted.</summary>
+    /// <summary>An exit's end profile isn't in <see cref="LayoutDrawingContent.EndProfiles"/>, so its tracks can't be counted.</summary>
     EndProfileMissing = 3,
 
     /// <summary>Plain-line modules lead from a location to a free exit or a dead end, with no location there.</summary>
@@ -45,16 +45,16 @@ public enum LineProblemCode
     /// <summary>The tracks are drawn, but there is no way along them from one location's centre to the next.</summary>
     NoTrackPath = 11,
 
-    /// <summary>A module in a hall plan's lines can't be placed: its group has no anchor, or nothing joins it to the anchor.</summary>
+    /// <summary>A module in a layout drawing's lines can't be placed: its group has no anchor, or nothing joins it to the anchor.</summary>
     ModuleNotPlaced = 12,
 
     /// <summary>A joint names an exit that the module's drawing doesn't draw, so the next module can't be placed against it.</summary>
     ExitNotDrawn = 13,
 
-    /// <summary>A loop or rejoining line doesn't close within the hall plan's joint gap and angle (VA-5).</summary>
+    /// <summary>A loop or rejoining line doesn't close within the layout drawing's joint gap and angle (VA-5).</summary>
     ClosureGapTooLarge = 14,
 
-    /// <summary>The rail tops at a joint differ by more than the hall plan's height tolerance (VA-10).</summary>
+    /// <summary>The rail tops at a joint differ by more than the layout drawing's height tolerance (VA-10).</summary>
     HeightStepTooLarge = 15,
 
     /// <summary>The two ends of a joint are incompatible: their track geometry differs (HP-11).</summary>

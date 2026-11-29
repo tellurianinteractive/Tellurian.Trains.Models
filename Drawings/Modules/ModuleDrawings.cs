@@ -3,7 +3,7 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// What follows from a <see cref="ModuleDrawing"/>, worked out the same way wherever it is asked: in Module Draw, in the
-/// Module Registry and when a hall plan is read (<c>ModelSurfaceAnalysis.md</c> 4.2.1). Once the drawing can tell a
+/// Module Registry and when a layout drawing is read (<c>ModelSurfaceAnalysis.md</c> 4.2.1). Once the drawing can tell a
 /// feature, the feature is no longer entered.
 /// </summary>
 public static class ModuleDrawings

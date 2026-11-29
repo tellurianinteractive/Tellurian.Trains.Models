@@ -1,7 +1,7 @@
 namespace Tellurian.Trains.Models.Layouts;
 
 /// <summary>
-/// Reads a <see cref="Layout"/> made elsewhere, such as the layout block of a Module Draw hall plan, so that a plan can
+/// Reads a <see cref="Layout"/> made elsewhere, such as the layout block of a Module Draw layout drawing, so that a plan can
 /// be made from it or updated with a newer revision of it. An importer is registered with the app's services, which
 /// offer every registered importer on the Import tab; the first one that recognises a file reads it.
 /// </summary>

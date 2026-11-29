@@ -1,15 +1,15 @@
 namespace Tellurian.Trains.Models.Layouts;
 
 /// <summary>
-/// A line of a hall plan as the planner keeps it: the order of the locations along it, as legs between neighbouring
-/// locations, in the direction of the line (<c>ModelSurfaceAnalysis.md</c> 3.3). It is worked out when a hall plan is
+/// A line of a layout drawing as the planner keeps it: the order of the locations along it, as legs between neighbouring
+/// locations, in the direction of the line (<c>ModelSurfaceAnalysis.md</c> 3.3). It is worked out when a layout drawing is
 /// read (<c>layout.UpdateTrackStretchesFromLines()</c>), so that the planner can suggest timetable stretches without the
 /// drawings. A branch starts at the location it leaves from. Where the walk along the line found no stretch, the legs
 /// have a gap: one leg does not start where the one before it ended.
 /// </summary>
 public sealed class StretchLine
 {
-    /// <summary>The id of the line in the hall plan.</summary>
+    /// <summary>The id of the line in the layout drawing.</summary>
     public int Id { get; set; }
 
     /// <summary>The name of the line, if it has one.</summary>

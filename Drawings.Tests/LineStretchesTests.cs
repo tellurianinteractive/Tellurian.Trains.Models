@@ -17,7 +17,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void AMainLineGivesAStretchBetweenEachPairOfNeighbouringLocations()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var (a, p1, p2, b, q, c) = (Place(layout, Station("Aby")), Place(layout, Plain("p1")), Place(layout, Plain("p2")), Place(layout, Station("Bby")), Place(layout, Plain("q")), Place(layout, Station("Cby")));
         layout.Add(new Line { Entries = [Entry(a), Entry(p1), Entry(p2), Entry(b), Entry(q), Entry(c)] });
 
@@ -39,7 +39,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void ATurnedLocationIsLeftFromItsOwnSide()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var (a, p, b) = (Place(layout, Station("Aby")), Place(layout, Plain("p")), Place(layout, Station("Bby")));
         layout.Add(new Line { Entries = [Entry(a, isTurned: true), Entry(p, isTurned: true), Entry(b, isTurned: true)] });
 
@@ -53,7 +53,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void PlainLineToAFreeEndIsReportedAndGivesNoStretch()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var (a, p1, p2) = (Place(layout, Station("Aby")), Place(layout, Plain("p1")), Place(layout, Plain("p2")));
         layout.Add(new Line { Entries = [Entry(a), Entry(p1), Entry(p2)] });
 
@@ -66,7 +66,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void TheTracksAreTheFewestAtAnyJointAndTheDistanceRunsAlongTheMainPathsFromCentreToCentre()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         layout.Include(SingleTrack);
         layout.Include(DoubleTrack);
         var a = Place(layout, Drawn(Station("Aby"), 2000, DoubleTrack));
@@ -87,7 +87,7 @@ public sealed class LineStretchesTests
     [DataRow(null, null, null, null, DisplayName = "no limits, no speed")]
     public void TheSpeedIsTheModulesLimitsWeightedByTheirLengthsAlongTheStretch(int? atA, int? onP, int? atB, int? expected)
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         layout.Include(SingleTrack);
         var a = Place(layout, Limited(Drawn(Station("Aby"), 2000, SingleTrack), atA));
         var p = Place(layout, Limited(Drawn(Plain("p"), 1000, SingleTrack), onP));
@@ -100,7 +100,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void WhereLengthsArentKnownTheLimitsCountEqually()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Station("Aby"));
         var p = Place(layout, Limited(Plain("p"), 80));
         var q = Place(layout, Limited(Plain("q"), 100));
@@ -113,7 +113,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void AnAddedTrackStretchGetsTheSpeedOfItsModules()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Station("Aby"));
         var p = Place(layout, Limited(Plain("p"), 70));
         var b = Place(layout, Station("Bby"));
@@ -127,7 +127,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void ABranchStartsAtTheLocationItLeavesFrom()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Station("Aby"));
         var p = Place(layout, Plain("p"));
         var j = Place(layout, Drawn(Station("Jby"), 1000, SingleTrack, ExitSide.Up));
@@ -150,7 +150,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void AStretchFoundAgainstItsLineRunsWithTheLine()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Drawn(Station("Aby"), 1000, SingleTrack, ExitSide.Up));
         var x = Place(layout, Plain("x"));
         var b = Place(layout, Station("Bby"));
@@ -173,7 +173,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void TwoWaysBetweenTheSameLocationsGiveOneStretchAndAProblem()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         layout.Include(SingleTrack);
         var a = Place(layout, Drawn(Station("Aby"), 1000, SingleTrack, ExitSide.Up));
         var x = Place(layout, Plain("x"));
@@ -191,7 +191,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void MissingModulesAndExitsAreReported()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Station("Aby"));
         var b = Place(layout, Station("Bby"));
         layout.Add(new Line { Entries = [Entry(a), new LineEntry { ModuleId = 99 }] });
@@ -206,7 +206,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void TheTrackStretchesAreUpdatedKeepingWhatThePlannerEntered()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         layout.Include(SingleTrack);
         var a = Place(layout, Drawn(Station("Aby"), 2000, SingleTrack));
         var p = Place(layout, Drawn(Plain("p"), 1000, SingleTrack));
@@ -240,7 +240,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void ASpeedNotEnteredFollowsTheModules()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Station("Aby"));
         var p = Place(layout, Limited(Plain("p"), 60));
         var b = Place(layout, Station("Bby"));
@@ -256,7 +256,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void EachLineKeepsTheOrderOfItsLocations()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var a = Place(layout, Station("Aby"));
         var p = Place(layout, Plain("p"));
         var b = Place(layout, Drawn(Station("Bby"), 1000, SingleTrack, ExitSide.Down));
@@ -280,7 +280,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void ALoopDividedAtAStationGivesTwoTimetableStretchesEndingThere()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var (a, p1, b, p2, c, p3, d, p4) = (Place(layout, Station("Aby")), Place(layout, Plain("p1")), Place(layout, Station("Bby")), Place(layout, Plain("p2")),
             Place(layout, Station("Cby")), Place(layout, Plain("p3")), Place(layout, Station("Dby")), Place(layout, Plain("p4")));
         layout.Add(new Line { Name = "Loop", Entries = [Entry(a), Entry(p1), Entry(b), Entry(p2), Entry(c), Entry(p3), Entry(d), Entry(p4)], EndAt = new(a.Id, ExitSide.Left) });
@@ -298,7 +298,7 @@ public sealed class LineStretchesTests
     [TestMethod]
     public void AStretchKeepsWhatWasMeasured()
     {
-        var layout = new DrawnLayout();
+        var layout = new LayoutDrawingContent();
         var (a, p, b) = (Place(layout, Station("Aby")), Place(layout, Limited(Plain("p"), 60)), Place(layout, Station("Bby")));
         layout.Add(new Line { Entries = [Entry(a), Entry(p), Entry(b)] });
         layout.UpdateTrackStretchesFromLines();
@@ -309,10 +309,10 @@ public sealed class LineStretchesTests
         Assert.AreEqual(60, stretch.MeasuredSpeed);
     }
 
-    private static string[] Legs(DrawnLayout layout, StretchLine line) =>
+    private static string[] Legs(LayoutDrawingContent layout, StretchLine line) =>
         [.. line.Legs.Select(l => $"{layout.Layout.OperationLocations.Single(o => o.Id == l.StartId).Name}–{layout.Layout.OperationLocations.Single(o => o.Id == l.EndId).Name}")];
 
-    private static PlacedModule Place(DrawnLayout layout, Module module) => layout.Place(module);
+    private static PlacedModule Place(LayoutDrawingContent layout, Module module) => layout.Place(module);
 
     private static Module Limited(Module module, int? speedLimit)
     {

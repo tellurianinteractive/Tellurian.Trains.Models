@@ -44,23 +44,23 @@ public static class PlanFactory
     }
 
     /// <summary>
-    /// Creates a new plan from the layout of a hall plan (<c>HallPlanFile.ReadLayout</c>): a plan with
-    /// the defaults of <see cref="CreatePlan(string, int, string)"/>, named after the hall plan, with its locations,
+    /// Creates a new plan from the layout of a layout drawing (<c>LayoutDrawingFile.ReadLayout</c>): a plan with
+    /// the defaults of <see cref="CreatePlan(string, int, string)"/>, named after the layout drawing, with its locations,
     /// tracks, stretches and modules. Each stretch gets a running time from its distance and speed. The default country
-    /// is the one most of the locations are in, else the one of <paramref name="language"/>. The hall plan's layout is
+    /// is the one most of the locations are in, else the one of <paramref name="language"/>. The layout drawing's layout is
     /// taken over, not copied; don't use it afterwards.
     /// </summary>
-    /// <param name="hallPlan">The layout read from the hall plan.</param>
+    /// <param name="layout">The layout read from the layout drawing.</param>
     /// <param name="language">The two-letter language code used to localise the seeded regions and train categories,
     /// and to pick the default country when no location has one.</param>
-    /// <param name="name">The name of the plan, when the hall plan has none.</param>
-    public static Plan CreatePlan(Layout hallPlan, string language, string? name = null)
+    /// <param name="name">The name of the plan, when the layout drawing has none.</param>
+    public static Plan CreatePlan(Layout layout, string language, string? name = null)
     {
-        ArgumentNullException.ThrowIfNull(hallPlan);
-        var planName = hallPlan.Name is { Length: > 0 } hallPlanName ? hallPlanName : name ?? string.Empty;
-        var countryId = HallPlanImport.MostCommonCountryId(hallPlan) ?? Country.ByLanguage(language).Id;
+        ArgumentNullException.ThrowIfNull(layout);
+        var planName = layout.Name is { Length: > 0 } layoutName ? layoutName : name ?? string.Empty;
+        var countryId = PlanExtensionsForLayoutUpdate.MostCommonCountryId(layout) ?? Country.ByLanguage(language).Id;
         var plan = CreatePlan(planName, countryId, language);
-        HallPlanImport.TakeInto(plan.Timetable, hallPlan);
+        PlanExtensionsForLayoutUpdate.TakeInto(plan.Timetable, layout);
         return plan;
     }
 

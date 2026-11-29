@@ -43,7 +43,7 @@ public static class PlanDbContextExtensions
 
             // The lists in the order they were saved in; the plan is then no longer tracked.
             ListPositions.RestoreAndDetach(context.ChangeTracker);
-            // What the layout refers to by id in its JSON columns: the location of a hall plan's module, the station a
+            // What the layout refers to by id in its JSON columns: the location of a layout drawing's module, the station a
             // lock key is held at.
             plan.Timetable.Layout.RestoreReferences();
             plan.Reconcile();

@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// Which exit of a placed module is joined to which, as the lines of a <see cref="DrawnLayout"/> say: the line order,
+/// Which exit of a placed module is joined to which, as the lines of a <see cref="LayoutDrawingContent"/> say: the line order,
 /// <see cref="LineEntry.IsTurned"/>, <see cref="LineEntry.ContinuesFrom"/>, <see cref="Line.StartAt"/> and
 /// <see cref="Line.EndAt"/>. References to modules or exits that don't exist, and exits joined twice, are reported and
 /// left out.
@@ -13,7 +13,7 @@ internal sealed class LineJoins
     private readonly Dictionary<ExitReference, LineJoin> _joins = [];
     private readonly LineProblemLog _log;
 
-    public LineJoins(DrawnLayout layout, LineProblemLog log)
+    public LineJoins(LayoutDrawingContent layout, LineProblemLog log)
     {
         _log = log;
         Modules = layout.Modules.GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());

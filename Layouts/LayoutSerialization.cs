@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Tellurian.Trains.Models.Layouts;
 
 /// <summary>
-/// How a <see cref="Layout"/> is written as JSON, in the layout block of a hall plan and inside a plan file, as members of
+/// How a <see cref="Layout"/> is written as JSON, in the layout block of a layout drawing and inside a plan file, as members of
 /// <see cref="Layout"/>: <c>Layout.JsonSerializerOptions</c> and <c>layout.RestoreReferences()</c>. A layout is a tree:
 /// what a thing owns is nested in it, everything else is referred to by its id, and no parent is written. Each location
 /// is written once, in <see cref="Layout.OperationLocations"/>; a stretch refers to its ends by <c>startId</c> and
@@ -22,7 +22,7 @@ public static class LayoutSerialization
     extension(Layout)
     {
         /// <summary>
-        /// The options a layout is read and written with on its own, as in the layout block of a hall plan: camelCase
+        /// The options a layout is read and written with on its own, as in the layout block of a layout drawing: camelCase
         /// names, enum values by their name in the code, default values not written, and the kind of a location read
         /// wherever it stands. Source-generated; read-only. For indented JSON, copy them with <c>WriteIndented</c> set.
         /// </summary>

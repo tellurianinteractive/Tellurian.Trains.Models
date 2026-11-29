@@ -6,7 +6,7 @@ internal static class LayoutMapping
 {
     extension(ModelBuilder builder)
     {
-        /// <summary>The layout: its catalogues, settings and what the hall plan it was made from gave it.</summary>
+        /// <summary>The layout: its catalogues, settings and what the layout drawing it was made from gave it.</summary>
         internal void MapLayout() =>
             builder.Entity<Layout>(entity =>
             {
@@ -27,7 +27,7 @@ internal static class LayoutMapping
 
                 entity.Property(e => e.ExtensionData).HasJsonProperties();
 
-                // What the hall plan the layout was made from gave it: the modules without their drawings, the order of
+                // What the layout drawing the layout was made from gave it: the modules without their drawings, the order of
                 // the locations along each line, and the scale. Read and written as a whole and never queried, so kept as
                 // JSON in the contract's own form (Layout.JsonSerializerOptions).
                 entity.Property(e => e.Modules).HasContractJson();

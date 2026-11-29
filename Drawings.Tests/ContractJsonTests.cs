@@ -91,7 +91,7 @@ public class ContractJsonTests
     public void ALayoutWithItsModulesRoundTrips()
     {
         var tellby = new Station(1, "Tellby", "Tby") { IsManned = true };
-        var drawn = new DrawnLayout
+        var drawn = new LayoutDrawingContent
         {
             Layout = new Layout { SourceId = Guid.NewGuid(), SourceRevision = 7, OperationLocations = { tellby } },
             Modules =
@@ -106,7 +106,7 @@ public class ContractJsonTests
         };
 
         var block = drawn.ToBlock();
-        var read = DrawnLayout.FromBlock(block);
+        var read = LayoutDrawingContent.FromBlock(block);
         var modules = read.Modules.ToList();
 
         Assert.AreEqual(drawn.Layout.SourceId, read.Layout.SourceId);

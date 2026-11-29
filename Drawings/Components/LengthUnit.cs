@@ -2,7 +2,7 @@ namespace Tellurian.Trains.Models.Drawings.Components;
 
 /// <summary>
 /// The unit lengths are shown and typed in when no unit is written: millimetres for end profiles and modules, metres
-/// for halls. Lengths are always stored in millimetres.
+/// for localities. Lengths are always stored in millimetres.
 /// </summary>
 public enum LengthUnit
 {
