@@ -680,7 +680,22 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                             break;
 
                         case "locomotive":
-                            if (current.IsNullOrHasNoCalls()) continue;
+                            {
+                                if (current.IsNullOrHasNoCalls()) continue;
+                                if (fields[Object].HasValue)
+                                {
+                                    var text = fields[Remark].HasValue ?
+                                        string.Format(CultureInfo.CurrentCulture, Resources.Strings.UseLocoClasses, fields[Object], fields[Remark]) :
+                                        string.Format(CultureInfo.CurrentCulture, Resources.Strings.UseLoco, fields[Object]);
+                                    var note = new TextCallNote(text, _options.Language)
+                                    {
+                                        IsDriverNote = true,
+                                        IsStationNote = true,
+                                        IsForDeparture = true,
+                                    };
+                                    current.Calls.First().Notes.Add(note);
+                                }
+                            }
                             break;
 
                         case "trainset":
@@ -746,7 +761,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
             {
                 return [Message.Error(string.Format(CultureInfo.CurrentCulture, Resources.Strings.TrainHasNoCalls, sheetRow, train))];
             }
-            else if (timetable.Trains.Contains(train))
+            else if (timetable.Trains.Any(t => string.Equals(t.ExternalId, train.ExternalId, StringComparison.Ordinal)))
             {
                 duplicateTrainRows.Add(trainSheetRow);
                 return [Message.Warning(Resources.Strings.TrainIsDuplicate, trainSheetRow, train.ExternalId)];

@@ -150,6 +150,12 @@
   <data name="UnsupportedType" xml:space="preserve">
     <value>{0}: Type {1} understøttes ikke. Kontakt venligst udvikleren, hvis du mangler en type.</value>
   </data>
+  <data name="UseLoco" xml:space="preserve">
+    <value>Brug lok {0}.</value>
+  </data>
+  <data name="UseLocoClasses" xml:space="preserve">
+    <value>Brug lok {0}, type {1}.</value>
+  </data>
   <data name="NotAllFieldsArePresent" xml:space="preserve">
     <value>{0}: Ikke alle felter er til stede, forventet antal er {1}, faktisk antal er {2}.</value>
   </data>

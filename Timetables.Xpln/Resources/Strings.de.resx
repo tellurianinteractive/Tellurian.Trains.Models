@@ -156,6 +156,12 @@
   <data name="UnsupportedType" xml:space="preserve">
     <value>{0}: Type {1} wird nicht unterstützt. Bitte wenden Sie sich an den Entwickler, wenn Ihnen ein Typ fehlt.</value>
   </data>
+  <data name="UseLoco" xml:space="preserve">
+    <value>Benutze Lok {0}.</value>
+  </data>
+  <data name="UseLocoClasses" xml:space="preserve">
+    <value>Benutze Lok {0}, Klasse {1}.</value>
+  </data>
   <data name="WorksheetNotFound" xml:space="preserve">
     <value>Arbeitsblatt {0} nicht gefunden.</value>
   </data>

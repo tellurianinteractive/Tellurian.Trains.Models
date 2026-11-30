@@ -58,10 +58,15 @@ The XPLN SubType field determines which `OperationLocation` subclass is created:
 |-----|--------------|-------------|
 | `traindef` | `Train` | Number, category (extracted from *Name* and color from row background color) |
 | `timetable` | `StationCall` | Station, track, arrival/departure times, remarks (see *Station call conventions* below) |
-| `locomotive` | – | Not imported here; locos are read from the loco schedules. XPLN has no operating companies, so none are derived from loco names |
+| `locomotive` | `TextCallNote` | Adds "Use loco {loco}." (or "Use loco {loco}, classes {remark}." when the row has a remark) as a driver and station note for departure on the first call; the locos themselves are read with the vehicle schedules |
 | `trainset` | `TextCallNote` | Adds trainset info as driver note on first call |
 | `wheel` | `Train.Length` | Max train length: values below 100 are read as axles, 100 and above as centimetres and converted to metres |
 | `group` | `Train.Groups` | Train classification (e.g., *P_Zug* = Passenger, *G_Zug* = Freight or else actual value) |
+
+A train is identified by its *Object* text, which becomes its `ExternalId`: `Y200` and `Y200x` are two trains, even
+with the same number and category. A train listed twice (the same *Object* text, whatever its number) gets a warning
+and is imported once; the second listing is skipped together with its vehicle and duty rows. XPLN has no operating
+companies, so the import gives none to trains, vehicles or the timetable, and none are derived from loco names.
 
 #### Station call conventions
 

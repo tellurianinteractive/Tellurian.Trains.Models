@@ -233,10 +233,11 @@ public class Train : IEquatable<Train>
 
     // An imported train is identified in its source by its external id, which may tell apart trains that
     // share number and category (XPLN's "Y200" and "Y200x"), so trains are the same only with the same one.
-    // Trains made in the planner have none, and are told apart by company and number alone as before.
+    // Trains made in the planner have none (a blank id counts as none), and are told apart by company and
+    // number alone as before.
     private bool SameExternalId(Train other) =>
-        string.IsNullOrEmpty(ExternalId)
-            ? string.IsNullOrEmpty(other.ExternalId)
+        string.IsNullOrWhiteSpace(ExternalId)
+            ? string.IsNullOrWhiteSpace(other.ExternalId)
             : ExternalId.Equals(other.ExternalId, StringComparison.Ordinal);
 
     // Train numbers are unique only within a company, and a train usually has no company of its own but

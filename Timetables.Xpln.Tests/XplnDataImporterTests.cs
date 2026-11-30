@@ -178,6 +178,55 @@ public class XplnDataImporterTests
     }
 
     [TestMethod]
+    public async Task ReportsATrainListedTwiceWithAnotherNumber()
+    {
+        // A train is identified by its text, so Y200x renamed to Y200 is the same train even with another
+        // number. The second is not imported, nor are its vehicle and duty rows given to the first.
+        Assert.IsTrue(IsScheduleFileExisting("Timmele2015", out var file));
+        var dataSetProvider = new RenamingTrainDataSetProvider(DataSetProvider, "000200.Y200x", "000200.Y200", "9999");
+        using var importer = new XplnDataImporter(file, dataSetProvider, TrainCategoriesService, Logger);
+        var result = await importer.ImportPlanAsync("Timmele2015");
+        Assert.IsTrue(result.IsSuccess, "Import should succeed.");
+
+        var trains = result.Item.Timetable.Trains.Where(t => t.ExternalId == "000200.Y200").ToList();
+        Assert.HasCount(1, trains);
+        Assert.AreEqual(200, trains[0].Number);
+        Assert.IsFalse(result.Item.Timetable.Trains.Any(t => t.Number == 9999), "The duplicate should not be imported.");
+        var warnings = result.Messages.Where(m => m.Severity == Severity.Warning && m.Text.Contains("000200.Y200", StringComparison.Ordinal)).ToList();
+        Assert.HasCount(1, warnings, "The train listed twice should be reported once.");
+    }
+
+    [TestMethod]
+    public async Task TrainWithALocomotiveGetsAUseLocoNoteOnItsFirstCall()
+    {
+        Assert.IsTrue(IsScheduleFileExisting("Timmele2015", out var file));
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
+        var result = await importer.ImportPlanAsync("Timmele2015");
+        Assert.IsTrue(result.IsSuccess, "Import should succeed.");
+        var plan = result.Item;
+
+        var train = plan.Timetable.Trains.Single(t => t.ExternalId == "000200.Y200");
+        var locoIds = plan.Schedules
+            .SelectMany(s => s.Parts)
+            .Where(p => p.Train == train)
+            .SelectMany(plan.ScheduledObjectsFor)
+            .Where(v => v.ObjectType == ScheduledObjectType.Locomotive)
+            .Select(v => v.ExternalId)
+            .OfType<string>()
+            .Distinct()
+            .ToList();
+        Assert.IsNotEmpty(locoIds, "Precondition: the train has a locomotive.");
+
+        var notes = train.CallsInRunOrder[0].Notes.OfType<TextCallNote>().ToList();
+        foreach (var locoId in locoIds)
+        {
+            var note = notes.SingleOrDefault(n => n.Text.Contains(locoId, StringComparison.Ordinal));
+            Assert.IsNotNull(note, $"The first call should tell to use loco {locoId}.");
+            Assert.IsTrue(note.IsDriverNote && note.IsStationNote && note.IsForDeparture, "The note is for driver and station at departure.");
+        }
+    }
+
+    [TestMethod]
     public async Task ImportsNoCompanies()
     {
         // XPLN has no operating companies. Givskud-Modern-2025 names its locos with prefixes such as
