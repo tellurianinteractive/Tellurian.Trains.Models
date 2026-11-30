@@ -177,6 +177,9 @@
   <data name="TrainHasNoCalls" xml:space="preserve">
     <value>{0}: Zug {1} hat keine Zeiten an der Station.</value>
   </data>
+  <data name="TrainIsDuplicate" xml:space="preserve">
+    <value>{0}: Zug {1} kommt mehrfach vor und wird nur einmal importiert.</value>
+  </data>
   <data name="StationNotFoundInLayout" xml:space="preserve">
     <value>{0}: Station '{1}' im aktuellen Layout nicht gefunden.</value>
   </data>

@@ -96,8 +96,12 @@ as `.hall.json` or `.hallplan.json` is saved as `.locality.json` or `.layoutdraw
 
 - **XPLN imports no longer guess operating companies from loco names; XPLN has no companies.** An imported plan has
   no companies on its trains, vehicles or timetable. The `XplnDataImporter` constructors no longer take an
-  `ICompaniesService`. Trains with the same number and category in one XPLN file, which a guessed company could tell
-  apart, are now the same train (the Timmele2015 test file no longer imports).
+  `ICompaniesService`.
+- **Trains are told apart by their external id.** Two trains that both carry an `ExternalId` are equal only when it is
+  the same (ordinal comparison), so XPLN trains with the same number and category but different text, such as
+  `Y200` and `Y200x`, stay two trains. Trains without an external id, as made in the planner, compare by company and
+  number as before. An XPLN file that lists the same train twice now gets a warning, and the second listing, with
+  its vehicle and duty rows, is not imported, instead of the import failing with "Train with external id … not found".
 - **Five packages, one dependency direction.** Layouts depends on nothing; Drawings and Timetables depend on Layouts
   only; Timetables.Xpln and Timetables.Database depend on Timetables. Timetables no longer depends on the drawings.
 - **Shared drawing views.** `Tellurian.Trains.Models.Drawings` is built with the Razor SDK and holds the read-only

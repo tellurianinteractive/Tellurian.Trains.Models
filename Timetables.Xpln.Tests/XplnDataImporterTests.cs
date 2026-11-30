@@ -143,6 +143,41 @@ public class XplnDataImporterTests
     }
 
     [TestMethod]
+    public async Task TrainsDifferingOnlyInTheirTextAreSeparateTrains()
+    {
+        // XPLN tells trains apart by their text only. Timmele2015 has Y200 and Y200x, both number 200 in
+        // category Y and with no company, which must be imported as two trains.
+        Assert.IsTrue(IsScheduleFileExisting("Timmele2015", out var file));
+        using var importer = new XplnDataImporter(file, DataSetProvider, TrainCategoriesService, Logger);
+        var result = await importer.ImportPlanAsync("Timmele2015");
+        Assert.IsTrue(result.IsSuccess, "Import should succeed.");
+
+        var trains = result.Item.Timetable.Trains.Where(t => t.Number == 200).ToList();
+        Assert.HasCount(2, trains);
+        var externalIds = trains.Select(t => t.ExternalId).Order(StringComparer.Ordinal).ToList();
+        Assert.AreEqual("000200.Y200", externalIds[0]);
+        Assert.AreEqual("000200.Y200x", externalIds[1]);
+        Assert.IsFalse(trains[0].Equals(trains[1]), "The trains should not be equal.");
+        Assert.IsTrue(trains.All(t => result.Item.Schedules.Any(s => s.Parts.Any(p => p.Train == t))), "Each train should be worked by a vehicle schedule.");
+    }
+
+    [TestMethod]
+    public async Task ReportsATrainListedTwice()
+    {
+        // With Y200x renamed to Y200, Timmele2015 lists train Y200 twice. The second is not imported, and
+        // the import says so instead of losing it silently.
+        Assert.IsTrue(IsScheduleFileExisting("Timmele2015", out var file));
+        var dataSetProvider = new RenamingTrainDataSetProvider(DataSetProvider, "000200.Y200x", "000200.Y200");
+        using var importer = new XplnDataImporter(file, dataSetProvider, TrainCategoriesService, Logger);
+        var result = await importer.ImportPlanAsync("Timmele2015");
+        Assert.IsTrue(result.IsSuccess, "Import should succeed.");
+
+        Assert.HasCount(1, result.Item.Timetable.Trains.Where(t => t.Number == 200));
+        var warnings = result.Messages.Where(m => m.Severity == Severity.Warning && m.Text.Contains("000200.Y200", StringComparison.Ordinal)).ToList();
+        Assert.HasCount(1, warnings, "The train listed twice should be reported once.");
+    }
+
+    [TestMethod]
     public async Task ImportsNoCompanies()
     {
         // XPLN has no operating companies. Givskud-Modern-2025 names its locos with prefixes such as
@@ -395,9 +430,8 @@ public class XplnDataImporterTests
     [DataRow("Montan2023H0e", 5, 32, 3, 4, 24, 3, 5, 19)]
     [DataRow("Rotebro2015", 12, 39, 15, 0, 0, 31, 12, 63)]
     [DataRow("Rotebro2016", 16, 32, 12, 0, 0, 24, 16, 39)]
-    // Timmele2015 has two trains numbered 200 in the same category (Y200 and Y200x). With no company to tell
-    // them apart, Y200x is the same train as Y200 and is not added, so its loco schedule rows fail.
-    [DataRow("Timmele2015", 0, 0, 0, 0, 0, 0, 0, 0, 1)]
+    // Timmele2015's Y200 and Y200x are both number 200 with no company, so the same-number rule reports them.
+    [DataRow("Timmele2015", 12, 37, 13, 0, 0, 33, 12, 32)]
     [DataRow("Värnamo2016", 8, 40, 13, 0, 0, 27, 8, 25)]
     [DataRow("Värnamo2017", 9, 40, 12, 0, 0, 29, 9, 19)]
 
@@ -412,7 +446,7 @@ public class XplnDataImporterTests
             {
                 WriteLines(result.Messages.ToStrings(), file);
                 Assert.AreEqual(expectedStoppingErrors, result.Messages.Count(m => m.Severity == Severity.Error), "Stopping errors");
-                if (result.Name.IsAnyOf("LTK2020", "Magdeburg_v_DB33_DSB32_WTB11", "Timmele2015")) return; // these have severe errors.
+                if (result.Name.IsAnyOf("LTK2020", "Magdeburg_v_DB33_DSB32_WTB11")) return; // these have severe errors.
                 Assert.Fail("Stopping errors.");
             }
             else

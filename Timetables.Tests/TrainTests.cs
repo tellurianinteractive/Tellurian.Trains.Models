@@ -34,6 +34,26 @@ public class TrainTests
     }
 
     [TestMethod]
+    public void SameNumberWithDifferentExternalIdsIsNotEqual()
+    {
+        var y200 = new Train(1, Category, 200, "000200.Y200");
+        var y200x = new Train(2, Category, 200, "000200.Y200x");
+        var same = new Train(3, Category, 200, "000200.Y200");
+        Assert.IsFalse(y200.Equals(y200x));
+        Assert.IsTrue(y200.Equals(same));
+    }
+
+    [TestMethod]
+    public void TrainsWithoutExternalIdsAreEqualByNumber()
+    {
+        var one = new Train(1, Category, 1234);
+        var another = new Train(2, Category, 1234);
+        var imported = new Train(3, Category, 1234, "G1234");
+        Assert.IsTrue(one.Equals(another));
+        Assert.IsFalse(one.Equals(imported));
+    }
+
+    [TestMethod]
     public void AddsFirstTimetableCall()
     {
         var station = TestDataFactory.CreateStation1();

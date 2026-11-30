@@ -10,7 +10,7 @@ namespace Tellurian.Trains.Models.Timetables;
 /// </summary>
 /// <remarks>
 /// The Train class models a scheduled train and its associated data, such as its number, operator,
-/// timetable, and route calls. It supports equality comparison based on company, number, and external identifier.
+/// timetable, and route calls. Two trains are equal when they have the same company, number and external identifier.
 /// This class is designed for use with Entity Framework Core and includes properties for related entities such as Company
 /// and Timetable. Some properties are required for correct instantiation and operation.
 /// </remarks>
@@ -228,7 +228,16 @@ public class Train : IEquatable<Train>
     public bool Equals(Train? other) =>
         other is not null &&
         SameCompany(other) &&
-        Number == other.Number;
+        Number == other.Number &&
+        SameExternalId(other);
+
+    // An imported train is identified in its source by its external id, which may tell apart trains that
+    // share number and category (XPLN's "Y200" and "Y200x"), so trains are the same only with the same one.
+    // Trains made in the planner have none, and are told apart by company and number alone as before.
+    private bool SameExternalId(Train other) =>
+        string.IsNullOrEmpty(ExternalId)
+            ? string.IsNullOrEmpty(other.ExternalId)
+            : ExternalId.Equals(other.ExternalId, StringComparison.Ordinal);
 
     // Train numbers are unique only within a company, and a train usually has no company of its own but
     // inherits its category's (see EffectiveCompany), so it is that company that tells "X 116" of one

@@ -177,6 +177,9 @@
   <data name="TrainHasNoCalls" xml:space="preserve">
     <value>{0}: Tog {1} har ingen tidspunkter på stationer.</value>
   </data>
+  <data name="TrainIsDuplicate" xml:space="preserve">
+    <value>{0}: Tog {1} forekommer mere end én gang og importeres kun én gang.</value>
+  </data>
   <data name="StationNotFoundInLayout" xml:space="preserve">
     <value>{0}: Station '{1}' blev ikke fundet i det aktuelle layout.</value>
   </data>

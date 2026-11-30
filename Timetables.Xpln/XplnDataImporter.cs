@@ -35,6 +35,9 @@ public sealed class XplnDataImporter : IImportService, IDisposable
     private List<TrainCategory> _trainCategories = [];
     private DataSet? DataSet;
     private Timetable _currentTimetable = default!;
+    // The rows of the trains not imported because an earlier row lists the same train; their vehicle and
+    // duty rows are skipped too.
+    private readonly HashSet<SheetRow> _duplicateTrainRows = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="XplnDataImporter"/> class with a stream input.
@@ -617,6 +620,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
         var sheetRow = trains.SheetRowAt(0);
         var callNumber = 0;
         Train? current = null;
+        var currentSheetRow = sheetRow;
 
         foreach (DataRow row in trains.Rows)
         {
@@ -637,7 +641,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                             {
                                 if (current is not null)
                                 {
-                                    messages.AddRange(AddTrain(result, current, sheetRow));
+                                    messages.AddRange(AddTrain(result, current, sheetRow, currentSheetRow, _duplicateTrainRows));
                                     current = null;
                                     callNumber = 0;
                                 }
@@ -648,6 +652,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                                     var trainCategoryPrefix = fields[Object].TrainCategoryPrefix;
                                     var category = FindOrCreateCategory(trainCategoryPrefix, row.BackgroundColor(_dataSetConfiguration.BackgroundColorColumnIndex(WorkSheetName)));
                                     current = CreateTrain(rowNumber, fields, category);
+                                    currentSheetRow = sheetRow;
                                 }
                                 messages.AddRange(validationMessages);
                             }
@@ -725,7 +730,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
             }
             rowNumber++;
         }
-        if (current is not null) messages.AddRange(AddTrain(result, current, sheetRow));
+        if (current is not null) messages.AddRange(AddTrain(result, current, sheetRow, currentSheetRow, _duplicateTrainRows));
         if (messages.HasStoppingErrors())
             return ImportResult<Timetable>.Failure(messages);
 
@@ -735,11 +740,16 @@ public sealed class XplnDataImporter : IImportService, IDisposable
         result.TrainCategories = [.. result.Trains.Select(t => t.Category).OfType<TrainCategory>().Distinct()];
         return ImportResult<Timetable>.Success(result, messages);
 
-        static IEnumerable<Message> AddTrain(Timetable timetable, Train train, SheetRow sheetRow)
+        static IEnumerable<Message> AddTrain(Timetable timetable, Train train, SheetRow sheetRow, SheetRow trainSheetRow, HashSet<SheetRow> duplicateTrainRows)
         {
             if (train.Calls.Count == 0)
             {
                 return [Message.Error(string.Format(CultureInfo.CurrentCulture, Resources.Strings.TrainHasNoCalls, sheetRow, train))];
+            }
+            else if (timetable.Trains.Contains(train))
+            {
+                duplicateTrainRows.Add(trainSheetRow);
+                return [Message.Warning(Resources.Strings.TrainIsDuplicate, trainSheetRow, train.ExternalId)];
             }
             else
             {
@@ -904,6 +914,11 @@ public sealed class XplnDataImporter : IImportService, IDisposable
                     {
                         case "traindef":
                             {
+                                if (_duplicateTrainRows.Contains(sheetRow))
+                                {
+                                    currentTrain = null;
+                                    break;
+                                }
                                 var trainExternalId = fields[Object];
                                 var train = schedule.Timetable.Train(trainExternalId);
                                 if (train.IsNone)

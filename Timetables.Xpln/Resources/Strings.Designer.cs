@@ -277,6 +277,15 @@ namespace Tellurian.Trains.Models.Timetables.Xpln.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}: Train {1} appears more than once and is imported only once..
+        /// </summary>
+        internal static string TrainIsDuplicate {
+            get {
+                return ResourceManager.GetString("TrainIsDuplicate", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Row {0}: SubType {1} is not supported. Please, contact developer if you are missing a type..
         /// </summary>
         internal static string UnsupportedSubType {
