@@ -24,8 +24,8 @@ public static class EndProfileComparison
         return result;
     }
 
-    /// <summary>Pairs circles, such as screw holes or dowels, whose centres are within <paramref name="tolerance"/> of each other, mm.</summary>
-    public static PointMatchResult MatchCircles(IReadOnlyList<Circle> first, IReadOnlyList<Circle> second, double tolerance) =>
+    /// <summary>Pairs screw holes whose centres are within <paramref name="tolerance"/> of each other, mm.</summary>
+    public static PointMatchResult MatchScrewHoles(IReadOnlyList<ScrewHole> first, IReadOnlyList<ScrewHole> second, double tolerance) =>
         PointMatching.Match([.. first.Select(c => c.Center)], [.. second.Select(c => c.Center)], tolerance);
 
     /// <summary>

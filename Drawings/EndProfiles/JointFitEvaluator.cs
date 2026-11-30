@@ -24,11 +24,14 @@ public static class JointFitEvaluator
 
         IReadOnlyList<int> unmatchedA = [];
         IReadOnlyList<int> unmatchedB = [];
-        if (facingA.HasScrewHoles && endB.HasScrewHoles)
+        // Only mandatory joint bolt holes can be relied on: a module may be built without the optional ones.
+        var boltsA = MandatoryJointBoltIndexes(facingA);
+        var boltsB = MandatoryJointBoltIndexes(endB);
+        if (boltsA.Count > 0 && boltsB.Count > 0)
         {
-            var match = EndProfileComparison.MatchCircles(facingA.ScrewHoles, endB.ScrewHoles, tolerances.Joint);
-            unmatchedA = match.UnmatchedFirst;
-            unmatchedB = match.UnmatchedSecond;
+            var match = EndProfileComparison.MatchScrewHoles([.. boltsA.Select(i => facingA.ScrewHoles[i])], [.. boltsB.Select(i => endB.ScrewHoles[i])], tolerances.Joint);
+            unmatchedA = [.. match.UnmatchedFirst.Select(i => boltsA[i])];
+            unmatchedB = [.. match.UnmatchedSecond.Select(i => boltsB[i])];
             if (!match.IsComplete && match.Pairs.Count < tolerances.MinimumBoltedScrewHoles)
                 differences |= FitDifferences.ScrewHoles;
         }
@@ -76,4 +79,8 @@ public static class JointFitEvaluator
             GroundLineDeviation = groundLineDeviation,
         };
     }
+
+    /// <summary>The indexes in <see cref="EndProfile.ScrewHoles"/> of the mandatory joint bolt holes of <paramref name="profile"/>.</summary>
+    private static List<int> MandatoryJointBoltIndexes(EndProfile profile) =>
+        [.. profile.ScrewHoles.Select((hole, index) => (hole, index)).Where(h => h.hole.IsMandatoryJointBolt).Select(h => h.index)];
 }

@@ -32,5 +32,5 @@ public sealed record EndProfileProperties
     /// True when the elements that decide fit (tracks, screw holes, ground line) equal their mirror image.
     /// Then the profile orientation at an exit doesn't matter.
     /// </summary>
-    public bool IsSymmetric => (AsymmetricElements & ~(FitDifferences.Outline | FitDifferences.Dowels)) == FitDifferences.None;
+    public bool IsSymmetric => (AsymmetricElements & ~(FitDifferences.Outline | FitDifferences.GuidePinHoles)) == FitDifferences.None;
 }

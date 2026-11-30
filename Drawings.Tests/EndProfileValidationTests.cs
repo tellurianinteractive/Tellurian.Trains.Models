@@ -9,7 +9,7 @@ public sealed class EndProfileValidationTests
     private const double Narrow = 12;
     private const double HoleDiameter = 6;
 
-    private static EndProfile Profile(IEnumerable<EndProfileTrack>? tracks = null, IEnumerable<Circle>? holes = null) => new()
+    private static EndProfile Profile(IEnumerable<EndProfileTrack>? tracks = null, IEnumerable<ScrewHole>? holes = null) => new()
     {
         Id = Guid.NewGuid(),
         Designation = "Test",
@@ -20,7 +20,7 @@ public sealed class EndProfileValidationTests
 
     private static EndProfileTrack Track(double offset, double gauge = Standard) => new() { Offset = offset, Gauges = [gauge] };
 
-    private static Circle Hole(double x, double y) => new(new(x, y), HoleDiameter);
+    private static ScrewHole Hole(double x, double y) => new(new(x, y), HoleDiameter);
 
     [TestMethod]
     public void ADoubleTrackProfileWithHolesBelowHasNoProblems()

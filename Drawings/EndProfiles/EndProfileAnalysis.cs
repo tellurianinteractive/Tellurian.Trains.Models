@@ -38,10 +38,10 @@ public static class EndProfileAnalysis
         var result = FitDifferences.None;
         if (EndProfileComparison.CompareTracks(profile.Tracks, mirrored.Tracks, tolerances.Joint) != FitDifferences.None)
             result |= FitDifferences.TrackPositions;
-        if (!EndProfileComparison.MatchCircles(profile.ScrewHoles, mirrored.ScrewHoles, tolerances.Joint).IsComplete)
+        if (!HolesMatch(profile, mirrored, ScrewHoleKind.JointBolt, tolerances))
             result |= FitDifferences.ScrewHoles;
-        if (!EndProfileComparison.MatchCircles(profile.Dowels, mirrored.Dowels, tolerances.Joint).IsComplete)
-            result |= FitDifferences.Dowels;
+        if (!HolesMatch(profile, mirrored, ScrewHoleKind.GuidePin, tolerances))
+            result |= FitDifferences.GuidePinHoles;
         if (profile.GroundLine is not null && mirrored.GroundLine is not null &&
             !ShapeComparison.IsWithin(profile.GroundLine.Tessellate(), mirrored.GroundLine.Tessellate(), tolerances.Landscape, tolerances.Landscape / 4))
             result |= FitDifferences.GroundLine;
@@ -50,4 +50,11 @@ public static class EndProfileAnalysis
             result |= FitDifferences.Outline;
         return result;
     }
+
+    /// <summary>Whether the holes of <paramref name="kind"/> of the two drawings lie on each other, the mandatory and the optional ones each among themselves.</summary>
+    private static bool HolesMatch(EndProfile first, EndProfile second, ScrewHoleKind kind, FitTolerances tolerances) =>
+        new[] { false, true }.All(optional => EndProfileComparison.MatchScrewHoles(
+            [.. first.ScrewHoles.Where(h => h.Kind == kind && h.IsOptional == optional)],
+            [.. second.ScrewHoles.Where(h => h.Kind == kind && h.IsOptional == optional)],
+            tolerances.Joint).IsComplete);
 }

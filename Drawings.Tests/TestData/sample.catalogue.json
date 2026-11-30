@@ -405,7 +405,6 @@
             "diameter": 12
           }
         ],
-        "dowels": [],
         "screwHolePattern": "FREMO-H0",
         "source": {
           "title": "FREMO H0-B96 dimensioned drawing, high and low profile (track at 195 / 104 mm above the plate bottom).",
@@ -683,7 +682,6 @@
             "diameter": 12
           }
         ],
-        "dowels": [],
         "screwHolePattern": "FREMO-H0",
         "source": {
           "title": "FREMO H0-B96 dimensioned drawing, high and low profile (track at 195 / 104 mm above the plate bottom).",
@@ -803,7 +801,6 @@
             "diameter": 8
           }
         ],
-        "dowels": [],
         "screwHolePattern": "FREMO-H0",
         "source": {
           "title": "FREMO: H0 double-track end profile 2E96. Provisional values, to be drawn from the published FREMO PDF.",
@@ -900,7 +897,6 @@
             "diameter": 8
           }
         ],
-        "dowels": [],
         "screwHolePattern": "MMM",
         "source": {
           "title": "MMM: MMM-2R end profile 480. Provisional values, to be drawn from the published MMM PDF.",
@@ -997,7 +993,6 @@
             "diameter": 8
           }
         ],
-        "dowels": [],
         "screwHolePattern": "MMM",
         "source": {
           "title": "MMM: MMM-3R end profile 480. Provisional values, to be drawn from the published MMM PDF.",
@@ -1094,7 +1089,6 @@
             "diameter": 6
           }
         ],
-        "dowels": [],
         "screwHolePattern": "FREMO-N",
         "source": {
           "title": "FREMO: N-RE end profile. Provisional values, to be drawn from the published FREMO PDF.",

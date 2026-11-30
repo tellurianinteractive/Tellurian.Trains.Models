@@ -1,7 +1,7 @@
 namespace Tellurian.Trains.Models.Drawings.Components;
 
 /// <summary>
-/// An item of an end profile drawing: a track, screw hole or dowel by its index, or the outline or ground line.
+/// An item of an end profile drawing: a track or screw hole by its index, or the outline or ground line.
 /// Indexes refer to the current document; a selection is cleared when items are added or removed.
 /// </summary>
 public readonly record struct EndProfileItem(EndProfileItemKind Kind, int Index = 0)
@@ -14,8 +14,6 @@ public readonly record struct EndProfileItem(EndProfileItemKind Kind, int Index 
     public static EndProfileItem Track(int index) => new(EndProfileItemKind.Track, index);
     /// <summary>Screw hole <paramref name="index"/>.</summary>
     public static EndProfileItem ScrewHole(int index) => new(EndProfileItemKind.ScrewHole, index);
-    /// <summary>Dowel <paramref name="index"/>.</summary>
-    public static EndProfileItem Dowel(int index) => new(EndProfileItemKind.Dowel, index);
     /// <summary>Point <paramref name="index"/> of the plate's upper edge.</summary>
     public static EndProfileItem PlatePoint(int index) => new(EndProfileItemKind.PlatePoint, index);
 

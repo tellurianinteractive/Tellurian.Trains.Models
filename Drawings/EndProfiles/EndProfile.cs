@@ -11,10 +11,10 @@ namespace Tellurian.Trains.Models.Drawings;
 /// </summary>
 /// <remarks>
 /// A mutable class like the rest of the shared model (decision 20 of <c>CrossAppReview.md</c>): an app that keeps
-/// earlier states copies it with <see cref="Copy()"/> or <c>With(change)</c>. Its parts are values (paths, circles,
+/// earlier states copies it with <see cref="Copy()"/> or <c>With(change)</c>. Its parts are values (paths, screw holes,
 /// plate shape) and tracks, which it owns.
 /// </remarks>
-public sealed class EndProfile : LayoutPart
+public sealed class EndProfile : LayoutPart, IJsonOnDeserialized
 {
     /// <summary>The identity of the end profile, the same in every file it is written to.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -76,11 +76,16 @@ public sealed class EndProfile : LayoutPart
     /// <summary>The area <paramref name="track"/> takes in end view, from its track bed to rail top.</summary>
     public Geometry.BoundingBox TrackBounds(EndProfileTrack track) => TrackCrossSection.Bounds(track, TrackHeightOf(track));
 
-    /// <summary>The screw holes that join two module ends.</summary>
-    public List<Circle> ScrewHoles { get; set; } = [];
+    /// <summary>The holes of the end plate: for the bolts that join two module ends and for guide pins.</summary>
+    public List<ScrewHole> ScrewHoles { get; set; } = [];
 
-    /// <summary>Alignment pins, where the standard has them.</summary>
-    public List<Circle> Dowels { get; set; } = [];
+    /// <summary>
+    /// Alignment pins, as files written before screw holes had a kind have them: read as guide pin holes in
+    /// <see cref="ScrewHoles"/> and never written.
+    /// </summary>
+    [Obsolete("Guide pins are screw holes of the kind GuidePin. Read only, from earlier files.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public List<Circle>? Dowels { get; set; }
 
     /// <summary>Identifies the screw-hole pattern, used for fit when holes aren't drawn.</summary>
     public string? ScrewHolePattern { get; set; }
@@ -101,6 +106,20 @@ public sealed class EndProfile : LayoutPart
     [JsonIgnore]
     public bool HasScrewHoles => ScrewHoles.Count > 0;
 
+    /// <summary>The holes that can be relied on to bolt two ends together: the mandatory joint bolt holes.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<ScrewHole> MandatoryJointBoltHoles => [.. ScrewHoles.Where(h => h.IsMandatoryJointBolt)];
+
+    /// <summary>Dowels read from an earlier file become guide pin holes, after the screw holes.</summary>
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+#pragma warning disable CS0618 // Dowels is read only to be moved here.
+        if (Dowels is not { } dowels) return;
+        ScrewHoles = [.. ScrewHoles, .. dowels.Select(ScrewHole.FromDowel)];
+        Dowels = null;
+#pragma warning restore CS0618
+    }
+
     /// <summary>A copy with copies of what the profile owns: its lists, tracks and external references.</summary>
     public override EndProfile Copy()
     {
@@ -108,7 +127,6 @@ public sealed class EndProfile : LayoutPart
         copy.Standards = [.. Standards];
         copy.Tracks = [.. Tracks.Select(t => t.Copy())];
         copy.ScrewHoles = [.. ScrewHoles];
-        copy.Dowels = [.. Dowels];
         copy.RevisionLog = [.. RevisionLog];
         copy.ExternalReferences = ExternalReferences is null ? null : new(ExternalReferences);
         return copy;
@@ -136,7 +154,6 @@ public sealed class EndProfile : LayoutPart
         p.GroundLine = GroundLine?.MirroredX();
         p.Tracks = [.. Tracks.Select(t => t.MirroredX())];
         p.ScrewHoles = [.. ScrewHoles.Select(h => h.MirroredX())];
-        p.Dowels = [.. Dowels.Select(d => d.MirroredX())];
     });
 
     /// <summary>The drawing as it is built at an exit with <paramref name="orientation"/>.</summary>

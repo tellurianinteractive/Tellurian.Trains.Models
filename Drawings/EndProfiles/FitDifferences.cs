@@ -29,8 +29,8 @@ public enum FitDifferences
     /// <summary>The end-plate outlines differ. Informational: plate size isn't a fit criterion.</summary>
     Outline = 1 << 8,
 
-    /// <summary>The dowels don't line up.</summary>
-    Dowels = 1 << 9,
+    /// <summary>The guide pin holes don't line up.</summary>
+    GuidePinHoles = 1 << 9,
 
     /// <summary>Any difference in the track geometry (spec §3.2 rule 1).</summary>
     Tracks = TrackCount | TrackPositions | Gauge | RailSystem,

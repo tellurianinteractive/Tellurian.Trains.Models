@@ -7,8 +7,6 @@ public enum EndProfileItemKind
     Track,
     /// <summary>A screw hole.</summary>
     ScrewHole,
-    /// <summary>A dowel.</summary>
-    Dowel,
     /// <summary>The outline of the plate.</summary>
     Outline,
     /// <summary>The ground line.</summary>

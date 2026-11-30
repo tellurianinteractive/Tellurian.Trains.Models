@@ -59,7 +59,7 @@ All of it is needed by the model that moves (routes of track elements, outlines,
 
 | Type | Properties (mm unless stated) | Kind |
 |---|---|---|
-| `EndProfile` (`EndProfile.cs:12-64`) | `Id` (GUID), `Designation`, `ShortName`, `Scale` (short name, a string), `Standards` (references by GUID and name), `Outline` (closed path), `Plate`, `GroundLine` (open path), `Tracks`, `ScrewHoles`, `Dowels`, `ScrewHolePattern`, `Source`, `ExternalReferences`, `Revision`, `RevisionLog` | Data |
+| `EndProfile` (`EndProfile.cs:12-64`) | `Id` (GUID), `Designation`, `ShortName`, `Scale` (short name, a string), `Standards` (references by GUID and name), `Outline` (closed path), `Plate`, `GroundLine` (open path), `Tracks`, `ScrewHoles` (with kind and optional), `ScrewHolePattern`, `Source`, `ExternalReferences`, `Revision`, `RevisionLog` | Data |
 | `PlateShape` (`PlateShape.cs`) | `Start`, `Segments`, `Bottom`: the plate as entered; outline and ground line are generated from it and still stored | Data |
 | `PlateSegment` (`PlateSegment.cs:12-24`) | `Kind` (Line, Arc, Fillet), `End`, `Center`, `Radius`, `Side` | Data |
 | `EndProfileTrack` (`EndProfileTrack.cs:11-14`) | `Offset` (lateral, positive right, seen from outside), `Gauge`, `RailSystem`, `Label` | Data |

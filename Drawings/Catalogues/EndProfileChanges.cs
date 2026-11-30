@@ -14,10 +14,8 @@ public enum EndProfileChanges
     Standards = 1 << 2,
     /// <summary>The tracks.</summary>
     Tracks = 1 << 3,
-    /// <summary>The screw holes.</summary>
+    /// <summary>The screw holes: where they are, their sizes and kinds, and which are optional.</summary>
     ScrewHoles = 1 << 4,
-    /// <summary>The dowels.</summary>
-    Dowels = 1 << 5,
     /// <summary>The outline of the plate.</summary>
     Outline = 1 << 6,
     /// <summary>The ground line.</summary>

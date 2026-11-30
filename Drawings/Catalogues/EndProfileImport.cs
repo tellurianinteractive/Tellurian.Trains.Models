@@ -240,8 +240,7 @@ public static class EndProfileImport
         if (!Same(existing.Scale, imported.Scale)) changes |= EndProfileChanges.Scale;
         if (!existing.Standards.Select(s => s.Id).ToHashSet().SetEquals(imported.Standards.Select(s => s.Id))) changes |= EndProfileChanges.Standards;
         if (EndProfileComparison.CompareTracks(existing.Tracks, imported.Tracks, Tolerance.Length) != FitDifferences.None || TrackHeightsDiffer(existing, imported)) changes |= EndProfileChanges.Tracks;
-        if (CirclesDiffer(existing.ScrewHoles, imported.ScrewHoles) || existing.ScrewHolePattern != imported.ScrewHolePattern) changes |= EndProfileChanges.ScrewHoles;
-        if (CirclesDiffer(existing.Dowels, imported.Dowels)) changes |= EndProfileChanges.Dowels;
+        if (HolesDiffer(existing.ScrewHoles, imported.ScrewHoles) || existing.ScrewHolePattern != imported.ScrewHolePattern) changes |= EndProfileChanges.ScrewHoles;
         if (PathsDiffer(existing.Outline, imported.Outline)) changes |= EndProfileChanges.Outline;
         if (PathsDiffer(existing.GroundLine, imported.GroundLine)) changes |= EndProfileChanges.GroundLine;
         if (existing.Source != imported.Source || !ExternalReferences.Same(existing.ExternalReferences, imported.ExternalReferences)) changes |= EndProfileChanges.Source;
@@ -253,10 +252,10 @@ public static class EndProfileImport
         existing.Tracks.Count == imported.Tracks.Count &&
         existing.Tracks.Zip(imported.Tracks).Any(t => Math.Abs(existing.TrackHeightOf(t.First) - imported.TrackHeightOf(t.Second)) > Tolerance.Length);
 
-    private static bool CirclesDiffer(IReadOnlyList<Circle> a, IReadOnlyList<Circle> b) =>
+    private static bool HolesDiffer(IReadOnlyList<ScrewHole> a, IReadOnlyList<ScrewHole> b) =>
         a.Count != b.Count
-        || a.Zip(b).Any(p => Math.Abs(p.First.Diameter - p.Second.Diameter) > Tolerance.Length)
-        || !EndProfileComparison.MatchCircles(a, b, Tolerance.Length).IsComplete;
+        || a.Zip(b).Any(p => Math.Abs(p.First.Diameter - p.Second.Diameter) > Tolerance.Length || p.First.Kind != p.Second.Kind || p.First.IsOptional != p.Second.IsOptional)
+        || !EndProfileComparison.MatchScrewHoles(a, b, Tolerance.Length).IsComplete;
 
     private static bool PathsDiffer(PathDrawing? a, PathDrawing? b)
     {

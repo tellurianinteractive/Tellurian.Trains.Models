@@ -35,7 +35,7 @@ public static class EndProfileTemplate
             TrackHeight = parameters.TrackHeight,
             Tracks = [.. parameters.TrackOffsets.Select(offset => new EndProfileTrack { Offset = offset, Gauges = [parameters.Gauge], RailSystem = parameters.RailSystem })],
             ScrewHoles = [.. parameters.ScrewHoles
-                .Select(p => new Circle(p, parameters.ScrewHoleDiameter))
+                .Select(p => new ScrewHole(p, parameters.ScrewHoleDiameter))
                 .Where(h => FitsInPlate(h, half, top, bottom))],
             ScrewHolePattern = parameters.ScrewHolePattern,
             Source = parameters.Source,
@@ -43,7 +43,7 @@ public static class EndProfileTemplate
     }
 
     /// <summary>True if the hole's rim is at least <see cref="MinimumScrewHoleEdgeDistance"/> inside the rectangular plate.</summary>
-    public static bool FitsInPlate(Circle hole, double halfWidth, double top, double bottom)
+    public static bool FitsInPlate(ScrewHole hole, double halfWidth, double top, double bottom)
     {
         var margin = MinimumScrewHoleEdgeDistance + hole.Diameter / 2;
         return Math.Abs(hole.Center.X) <= halfWidth - margin && hole.Center.Y <= top - margin && hole.Center.Y >= bottom + margin;

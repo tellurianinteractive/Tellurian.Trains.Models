@@ -36,11 +36,12 @@
     stroke-width: 1.5;
 }
 
-.ep-dowel {
-    fill: none;
-    stroke: var(--drawing-hole, #1d232b);
-    stroke-width: 1;
-    stroke-dasharray: 2 2;
+.ep-screw-hole.guide-pin {
+    fill: var(--drawing-guide-pin, #9aa0a6);
+}
+
+.ep-screw-hole.optional {
+    stroke-dasharray: 2 1.5;
 }
 
 
@@ -58,7 +59,7 @@
     stroke: var(--drawing-selected, #c24b1b);
 }
 
-.ep-screw-hole.selected, .ep-dowel.selected {
+.ep-screw-hole.selected {
     stroke: var(--drawing-selected, #c24b1b);
     stroke-width: 2.5;
     fill: #fbe9e1;

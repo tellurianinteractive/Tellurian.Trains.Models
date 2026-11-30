@@ -101,8 +101,8 @@ public static class EndProfileValidation
         a.Min.X < b.Max.X - Tolerance.Length && b.Min.X < a.Max.X - Tolerance.Length &&
         a.Min.Y < b.Max.Y - Tolerance.Length && b.Min.Y < a.Max.Y - Tolerance.Length;
 
-    /// <summary>Whether the circle overlaps the area more than touching.</summary>
-    private static bool Overlaps(Circle circle, BoundingBox box)
+    /// <summary>Whether the hole overlaps the area more than touching.</summary>
+    private static bool Overlaps(ScrewHole circle, BoundingBox box)
     {
         var nearest = new Point(Math.Clamp(circle.Center.X, box.Min.X, box.Max.X), Math.Clamp(circle.Center.Y, box.Min.Y, box.Max.Y));
         return circle.Center.DistanceTo(nearest) < circle.Diameter / 2 - Tolerance.Length;

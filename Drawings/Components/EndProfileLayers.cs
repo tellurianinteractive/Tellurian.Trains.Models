@@ -12,10 +12,8 @@ public enum EndProfileLayers
     GroundLine = 1 << 1,
     /// <summary>The tracks in cross-section.</summary>
     Tracks = 1 << 2,
-    /// <summary>The screw holes.</summary>
+    /// <summary>The screw holes, for joint bolts and guide pins.</summary>
     ScrewHoles = 1 << 3,
-    /// <summary>The dowels.</summary>
-    Dowels = 1 << 4,
 
     /// <summary>The rail-top reference line (RÖK), always shown in the editor (EP-2).</summary>
     RailTop = 1 << 5,
@@ -23,5 +21,5 @@ public enum EndProfileLayers
     /// <summary>The texts: track labels and the rail-top text.</summary>
     Labels = 1 << 6,
     /// <summary>Every layer.</summary>
-    All = Outline | GroundLine | Tracks | ScrewHoles | Dowels | RailTop | Labels,
+    All = Outline | GroundLine | Tracks | ScrewHoles | RailTop | Labels,
 }

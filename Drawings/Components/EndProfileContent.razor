@@ -43,7 +43,7 @@
     @for (var i = 0; i < Profile.ScrewHoles.Count; i++)
     {
         var hole = Profile.ScrewHoles[i];
-        <circle class="@Classes("ep-screw-hole", EndProfileItem.ScrewHole(i))" cx="@SvgPath.Number(hole.Center.X)" cy="@SvgPath.Number(hole.Center.Y)" r="@SvgPath.Number(hole.Diameter / 2)" />
+        <circle class="@Classes(ScrewHoleClass(hole), EndProfileItem.ScrewHole(i))" cx="@SvgPath.Number(hole.Center.X)" cy="@SvgPath.Number(hole.Center.Y)" r="@SvgPath.Number(hole.Diameter / 2)" />
     }
 }
 @if (ShowPlatePoints && PlateShape.From(Profile) is { } plate)
@@ -53,14 +53,6 @@
     {
         var point = plate.UpperEdge[i];
         <rect class="@Classes("ep-plate-point", EndProfileItem.PlatePoint(i))" x="@SvgPath.Number(point.X - half)" y="@SvgPath.Number(point.Y - half)" width="@SvgPath.Number(HandleSize)" height="@SvgPath.Number(HandleSize)" />
-    }
-}
-@if (Show(EndProfileLayers.Dowels))
-{
-    @for (var i = 0; i < Profile.Dowels.Count; i++)
-    {
-        var dowel = Profile.Dowels[i];
-        <circle class="@Classes("ep-dowel", EndProfileItem.Dowel(i))" cx="@SvgPath.Number(dowel.Center.X)" cy="@SvgPath.Number(dowel.Center.Y)" r="@SvgPath.Number(dowel.Diameter / 2)" />
     }
 }
 
@@ -89,6 +81,10 @@
 
     private bool Show(EndProfileLayers layer) => Layers.HasFlag(layer);
 
+    /// <summary>The CSS classes of a screw hole: guide pin holes are filled grey, optional holes dotted.</summary>
+    private static string ScrewHoleClass(ScrewHole hole) =>
+        (hole.Kind == ScrewHoleKind.GuidePin ? "ep-screw-hole guide-pin" : "ep-screw-hole") + (hole.IsOptional ? " optional" : "");
+
     private string Classes(string cssClass, EndProfileItem item) =>
         Selected?.Contains(item) == true ? $"{cssClass} selected" : cssClass;
 
@@ -99,7 +95,7 @@
         if (profile.Outline is { } outline) box = box.Union(outline.ToPath().Bounds);
         if (profile.GroundLine is { } ground) box = box.Union(ground.ToPath().Bounds);
         foreach (var track in profile.Tracks) box = box.Union(profile.TrackBounds(track));
-        foreach (var hole in profile.ScrewHoles.Concat(profile.Dowels)) box = box.Including(hole.Center);
+        foreach (var hole in profile.ScrewHoles) box = box.Including(hole.Center);
         return box.Inflated(Math.Max(Math.Max(box.Width, box.Height) * MarginPerSize, 10));
     }
 }

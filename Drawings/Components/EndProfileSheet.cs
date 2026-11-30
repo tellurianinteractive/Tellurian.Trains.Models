@@ -62,7 +62,7 @@ public static class EndProfileSheet
         return title is null ? bounds : bounds.Union(title.Bounds);
     }
 
-    /// <summary>The plate, ground line, rail top, tracks, holes and dowels.</summary>
+    /// <summary>The plate, ground line, rail top, tracks and holes.</summary>
     public static BoundingBox DrawingBounds(EndProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
@@ -70,7 +70,7 @@ public static class EndProfileSheet
         if (profile.Outline is { } outline) box = box.Union(outline.ToPath().Bounds);
         if (profile.GroundLine is { } ground) box = box.Union(ground.ToPath().Bounds);
         foreach (var track in profile.Tracks) box = box.Union(profile.TrackBounds(track));
-        foreach (var circle in profile.ScrewHoles.Concat(profile.Dowels))
+        foreach (var circle in profile.ScrewHoles)
             box = box.Union(BoundingBox.FromPoints([circle.Center]).Inflated(circle.Diameter / 2));
         return box.Width < Tolerance.Length || box.Height < Tolerance.Length ? box.Inflated(EmptySize / 2) : box;
     }
