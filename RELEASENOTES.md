@@ -1,5 +1,21 @@
 # Release notes
 
+## Release 1.1.1
+
+Released 2026-11-30.
+
+### Drawings
+
+- **A standard has no gauges**: `ModuleStandard.Gauges`, `NormalGauge`, `GaugeOf`, `GaugeTolerance` and the type
+  `TrackGauge` are removed, and so are the catalogue problems `GaugesMissing` and `GaugeRepeated`. Gauges are given only on
+  the tracks of end profiles (`EndProfileTrack.Gauges`), where a track can have several, e.g. a mixed standard and narrow
+  gauge track; a module's gauges follow from its exits' end profiles. The Module Registry has dropped the standard's
+  normal and narrow gauge too. The `gauges` that earlier files have on a standard are dropped when read.
+- The `normalGauge` and `narrowGauge` of a standard in a version 1 catalogue are dropped when read, no longer turned
+  into a list of gauges.
+- `ModuleView` no longer falls back to the standard's gauge when it places the module's name: a module whose end
+  profiles can't be found gets the offset of the marker size.
+
 ## Release 1.1.0
 
 Released 2026-11-30.
