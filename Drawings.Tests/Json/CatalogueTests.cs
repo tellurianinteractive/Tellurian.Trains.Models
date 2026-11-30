@@ -18,17 +18,16 @@ public sealed class CatalogueTests
     }
 
     [TestMethod]
-    public void StandardsGetTheirGaugesAsAListAndTheirScaleAsTheSharedScale()
+    public void StandardsLoseTheirGaugesAndGetTheirScaleAsTheSharedScale()
     {
         Assert.Contains("\"normalGauge\"", BuiltIn, "The test needs the earlier shape.");
 
         var catalogue = Read(BuiltIn);
 
         var fremo = catalogue.FindStandard("FREMO/H0-RE")!;
-        Assert.AreEqual(16.5, fremo.NormalGauge);
         Assert.AreEqual("H0", fremo.Scale!.ShortName);
         Assert.IsNotNull(fremo.Id);
-        Assert.IsTrue(catalogue.Standards.All(s => s.Gauges is { Count: > 0 } && s.Scale is not null));
+        Assert.IsTrue(catalogue.Standards.All(s => s.Scale is not null && s.ExtensionData is null), "Gauges are given on the end profiles' tracks only.");
         Assert.IsTrue(catalogue.EndProfiles.SelectMany(p => p.Tracks).All(t => t.Gauges.Count > 0));
     }
 
@@ -104,5 +103,23 @@ public sealed class CatalogueTests
         var merged = Catalogue.Merge(served, user);
 
         CollectionAssert.AreEquivalent(new[] { "Served", "Mine", "Also mine" }, merged.Standards.Select(s => s.ShortName).ToArray());
+    }
+
+    // A catalogue written by Models 1.1.0 and earlier has gauges on its standards; reading it through the file serializer,
+    // as the apps do, drops them, and they are not written back.
+    [TestMethod]
+    public void GaugesOnTheStandardsOfAnEarlierFileAreDroppedAndNotWrittenBack()
+    {
+        var earlier = JsonNode.Parse(DrawingFileSerializer.Serialize(Read(BuiltIn)))!;
+        Assert.AreEqual(2, earlier["schemaVersion"]!.GetValue<int>(), "The test needs the current schema version.");
+        foreach (var standard in earlier["content"]!["standards"]!.AsArray())
+            standard!["gauges"] = new JsonArray(new JsonObject { ["width"] = 16.5 });
+
+        var catalogue = DrawingFileSerializer.DeserializeCatalogue(earlier.ToJsonString());
+        var written = JsonNode.Parse(DrawingFileSerializer.Serialize(catalogue))!;
+
+        Assert.IsNotEmpty(catalogue.Standards);
+        Assert.IsTrue(catalogue.Standards.All(s => s.ExtensionData is null || !s.ExtensionData.ContainsKey("gauges")));
+        Assert.IsTrue(written["content"]!["standards"]!.AsArray().All(s => !s!.AsObject().ContainsKey("gauges")));
     }
 }

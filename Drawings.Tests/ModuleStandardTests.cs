@@ -50,16 +50,15 @@ public class ModuleStandardTests
     [TestMethod]
     public void NameOnlyKeepsTheIdTheShortNameAndTheScaleName()
     {
-        var full = FremoH0.With(s => { s.Gauges = [new(16.5, "H0", 1435), new(12, "H0m", 1000)]; s.RailTopHeight = 1300; s.Countries = ["SE"]; });
+        var full = FremoH0.With(s => { s.RailTopHeight = 1300; s.Countries = ["SE"]; });
 
         var named = full.NameOnly;
 
         Assert.AreEqual(("FREMO H0-RE", "H0"), (named.ShortName, named.Scale!.ShortName));
         Assert.AreEqual(full.Id, named.Id);
-        Assert.IsNull(named.Gauges);
+        Assert.IsNull(named.RailTopHeight);
+        Assert.IsNull(named.Countries);
         Assert.IsNull(named.Scale.Denominator);
-        Assert.AreEqual(16.5, full.NormalGauge);
-        Assert.AreEqual("H0m", full.GaugeOf(12.02)!.Name);
     }
 
     [TestMethod]
@@ -71,18 +70,29 @@ public class ModuleStandardTests
         Assert.AreEqual(ModuleStandard.DefaultTrackColor, standard.TrackColorOrDefault);
         Assert.IsTrue(standard.AppliesTo("SE"));
         Assert.IsFalse(standard.With(s => s.Countries = ["DE"]).AppliesTo("SE"));
-        Assert.IsNull(standard.NormalGauge);
     }
 
     [TestMethod]
     public void ACopyOwnsItsLists()
     {
-        var full = FremoH0.With(s => s.Gauges = [new(16.5)]);
+        var full = FremoH0.With(s => s.Countries = ["SE"]);
         var copy = full.Copy();
-        copy.Gauges!.Add(new(12));
+        copy.Countries!.Add("NO");
         copy.Scale!.ShortName = "N";
 
-        Assert.HasCount(1, full.Gauges!);
+        Assert.HasCount(1, full.Countries!);
         Assert.AreEqual("H0", full.Scale!.ShortName);
+    }
+
+    // Files written by Models 1.1.0 and earlier have gauges on a standard; they are dropped, not kept and written back.
+    [TestMethod]
+    public void GaugesOfAnEarlierFileAreDropped()
+    {
+        var read = JsonSerializer.Deserialize<ModuleStandard>("""{"shortName":"Own","gauges":[{"width":16.5}],"later":1}""", Options)!;
+
+        Assert.IsFalse(read.ExtensionData!.ContainsKey("gauges"));
+        Assert.IsTrue(read.ExtensionData.ContainsKey("later"), "Other unknown properties are kept.");
+        Assert.DoesNotContain("gauges", JsonSerializer.Serialize(read, Options));
+        Assert.IsNull(JsonSerializer.Deserialize<ModuleStandard>("""{"shortName":"Own","gauges":[]}""", Options)!.ExtensionData);
     }
 }

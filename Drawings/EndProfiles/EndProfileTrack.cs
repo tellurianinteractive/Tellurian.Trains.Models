@@ -14,7 +14,7 @@ public sealed class EndProfileTrack : LayoutPart
 
     /// <summary>
     /// The gauges of the track, the distances between its rails: one, or more for a dual-gauge track sharing a rail
-    /// (decision 13 of <c>CrossAppReview.md</c>). The standard names them (<see cref="ModuleStandard.Gauges"/>).
+    /// (decision 13 of <c>CrossAppReview.md</c>). Gauges are given here only: a standard has none of its own.
     /// </summary>
     public required List<double> Gauges { get; set; }
 

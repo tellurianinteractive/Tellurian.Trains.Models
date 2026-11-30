@@ -19,7 +19,7 @@ public static class ModuleDrawings
         /// <summary>
         /// The gauges of the module's track, in millimetres, each once and smallest first: those of the tracks of its
         /// exits' end profiles, which <paramref name="endProfiles"/> finds by id. An end profile it can't find adds
-        /// nothing. The standard names them (<c>ModuleStandard.Gauges</c>).
+        /// nothing.
         /// </summary>
         public IReadOnlyList<double> Gauges(Func<Guid, EndProfile?> endProfiles) =>
             [.. ExitTracks(drawing, endProfiles).SelectMany(track => track.Gauges).Distinct().Order()];

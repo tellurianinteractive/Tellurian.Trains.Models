@@ -9,16 +9,13 @@ namespace Tellurian.Trains.Models.Drawings;
 /// written (<c>NameOnly</c>, <see cref="ModuleStandardExtensions"/>), so every property beyond those is optional and null means "not stated", with the
 /// default given where it is used. Lengths in millimetres.
 /// </summary>
-public sealed class ModuleStandard : LayoutPart, IEquatable<ModuleStandard>
+public sealed class ModuleStandard : LayoutPart, IEquatable<ModuleStandard>, IJsonOnDeserialized
 {
     /// <summary>The usual height of rail top above the floor, mm.</summary>
     public const double DefaultRailTopHeight = 1300;
 
     /// <summary>The usual depth of an operator space, mm.</summary>
     public const double DefaultOperatorSpaceDepth = 800;
-
-    /// <summary>How close two widths are to be the same gauge, mm.</summary>
-    public const double GaugeTolerance = 0.05;
 
     /// <summary>The colour tracks are drawn in when the standard gives none.</summary>
     public const string DefaultTrackColor = "#1f5fbf";
@@ -47,9 +44,6 @@ public sealed class ModuleStandard : LayoutPart, IEquatable<ModuleStandard>
 
     /// <summary>How the track is powered; null when not stated (two-rail).</summary>
     public RailSystem? RailSystem { get; set; }
-
-    /// <summary>The gauges the standard allows, the normal gauge first; null when not stated.</summary>
-    public List<TrackGauge>? Gauges { get; set; }
 
     /// <summary>The couplings used, e.g. "Kadee"; null when not stated.</summary>
     public string? Couplings { get; set; }
@@ -112,23 +106,26 @@ public sealed class ModuleStandard : LayoutPart, IEquatable<ModuleStandard>
     [JsonIgnore]
     public string TrackColorOrDefault => string.IsNullOrWhiteSpace(TrackColor) ? DefaultTrackColor : TrackColor;
 
-    /// <summary>The normal gauge: the first of <see cref="Gauges"/>; null when none is stated.</summary>
-    [JsonIgnore]
-    public double? NormalGauge => Gauges is { Count: > 0 } gauges ? gauges[0].Width : null;
-
-    /// <summary>The gauge of <paramref name="width"/> among <see cref="Gauges"/>, if the standard names it.</summary>
-    public TrackGauge? GaugeOf(double width) => Gauges?.FirstOrDefault(g => Math.Abs(g.Width - width) < GaugeTolerance);
-
     /// <summary>Whether the standard applies in <paramref name="country"/>: it has no countries, or it lists this one.</summary>
     public bool AppliesTo(string? country) =>
         Countries is not { Count: > 0 } || (country is not null && Countries.Any(c => string.Equals(c, country, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>
+    /// A standard has no gauges: they are given on the tracks of its end profiles. The <c>gauges</c> that files written
+    /// by Models 1.1.0 and earlier have on a standard are dropped when read, not kept and written back.
+    /// </summary>
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (ExtensionData is { } extra && extra.Remove(RemovedGauges) && extra.Count == 0) ExtensionData = null;
+    }
+
+    private const string RemovedGauges = "gauges";
 
     /// <summary>A copy with copies of what the standard owns: its lists, scale and external references.</summary>
     public override ModuleStandard Copy()
     {
         var copy = (ModuleStandard)base.Copy();
         copy.Scale = (Scale?)Scale?.Copy();
-        copy.Gauges = Gauges is null ? null : [.. Gauges];
         copy.Countries = Countries is null ? null : [.. Countries];
         copy.ExternalReferences = ExternalReferences is null ? null : new(ExternalReferences);
         return copy;

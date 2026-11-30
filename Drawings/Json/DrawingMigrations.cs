@@ -22,7 +22,6 @@ public static class DrawingMigrations
     private const string ShortName = "shortName";
     private const string NormalGauge = "normalGauge";
     private const string NarrowGauge = "narrowGauge";
-    private const string Width = "width";
     private const string Standards = "standards";
     private const string EndProfiles = "endProfiles";
     private const string Id = "id";
@@ -49,18 +48,16 @@ public static class DrawingMigrations
     /// <summary>
     /// Brings a standard, in a catalogue or embedded in a layout drawing, from schema version 1 to 2: the Module Registry's id
     /// moves to the Registry's entry of <c>externalReferences</c> (<c>standardId</c>); the scale, written as its short
-    /// name, becomes the shared model's scale; <c>normalGauge</c> and <c>narrowGauge</c> become the list <c>gauges</c>,
-    /// the normal gauge first (decisions 11 to 13).
+    /// name, becomes the shared model's scale; <c>normalGauge</c> and <c>narrowGauge</c> are dropped: gauges are given on the
+    /// end profiles' tracks (decisions 11 to 13).
     /// </summary>
     public static void StandardToVersion2(JsonNode? standard)
     {
         MoveRegistryId(standard, ExternalReferences.StandardId);
         if (standard is not JsonObject entry) return;
         if (entry[Scale] is JsonValue scale && scale.TryGetValue<string>(out var scaleName)) entry[Scale] = new JsonObject { [ShortName] = scaleName };
-        var gauges = new JsonArray();
-        foreach (var name in new[] { NormalGauge, NarrowGauge })
-            if (entry.Remove(name, out var width) && width is JsonValue) gauges.Add((JsonNode)new JsonObject { [Width] = width });
-        if (gauges.Count > 0 && !entry.ContainsKey(Gauges)) entry[Gauges] = gauges;
+        entry.Remove(NormalGauge);
+        entry.Remove(NarrowGauge);
     }
 
     /// <summary>Brings a catalogue from schema version 1 to 2: its standards and end profiles.</summary>
