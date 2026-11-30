@@ -8,8 +8,22 @@ namespace Tellurian.Trains.Models.Drawings;
 /// </summary>
 public static class EndProfileComparison
 {
-    /// <summary>Compares the tracks in order of offset: positions, gauges and rail systems, within <paramref name="tolerance"/>, mm. Only <see cref="FitDifferences.TrackCount"/> when the counts differ.</summary>
-    public static FitDifferences CompareTracks(IReadOnlyList<EndProfileTrack> first, IReadOnlyList<EndProfileTrack> second, double tolerance)
+    /// <summary>
+    /// Compares the tracks in order of offset: positions, gauges and rail systems (a 2/3-rail track differs from a
+    /// three-rail one), within <paramref name="tolerance"/>, mm. Only <see cref="FitDifferences.TrackCount"/> when the
+    /// counts differ.
+    /// </summary>
+    public static FitDifferences CompareTracks(IReadOnlyList<EndProfileTrack> first, IReadOnlyList<EndProfileTrack> second, double tolerance) =>
+        CompareTracks(first, second, tolerance, (a, b) => a.RailSystem == b.RailSystem && a.IsTwoRailCompatible == b.IsTwoRailCompatible);
+
+    /// <summary>
+    /// Compares the tracks of two ends that meet, as <see cref="CompareTracks(IReadOnlyList{EndProfileTrack}, IReadOnlyList{EndProfileTrack}, double)"/>
+    /// does, except that a 2/3-rail track can meet a track of either rail system (<see cref="EndProfileTrack.CanJoinRailsWith"/>).
+    /// </summary>
+    public static FitDifferences CompareTracksAtJoint(IReadOnlyList<EndProfileTrack> first, IReadOnlyList<EndProfileTrack> second, double tolerance) =>
+        CompareTracks(first, second, tolerance, (a, b) => a.CanJoinRailsWith(b));
+
+    private static FitDifferences CompareTracks(IReadOnlyList<EndProfileTrack> first, IReadOnlyList<EndProfileTrack> second, double tolerance, Func<EndProfileTrack, EndProfileTrack, bool> railsMatch)
     {
         if (first.Count != second.Count) return FitDifferences.TrackCount;
         var a = first.OrderBy(t => t.Offset).ToList();
@@ -19,7 +33,7 @@ public static class EndProfileComparison
         {
             if (Math.Abs(a[i].Offset - b[i].Offset) > tolerance) result |= FitDifferences.TrackPositions;
             if (!a[i].SharesAGaugeWith(b[i], tolerance)) result |= FitDifferences.Gauge;
-            if (a[i].RailSystem != b[i].RailSystem) result |= FitDifferences.RailSystem;
+            if (!railsMatch(a[i], b[i])) result |= FitDifferences.RailSystem;
         }
         return result;
     }

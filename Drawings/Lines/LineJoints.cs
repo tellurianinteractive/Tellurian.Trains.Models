@@ -18,8 +18,10 @@ public static class LineJoints
     private static JointCheck Check(LayoutDrawingContent layout, LineJoins joins, ExitReference first, LineJoin join)
     {
         var second = join.Other;
-        var exitA = first.Place.In(joins.Modules[first.ModuleId].Module.Drawing);
-        var exitB = second.Place.In(joins.Modules[second.ModuleId].Module.Drawing);
+        var drawingA = joins.Modules[first.ModuleId].Module.Drawing;
+        var drawingB = joins.Modules[second.ModuleId].Module.Drawing;
+        var exitA = first.Place.In(drawingA);
+        var exitB = second.Place.In(drawingB);
         var profileA = exitA is null ? null : layout.FindEndProfile(exitA.EndProfile.Id);
         var profileB = exitB is null ? null : layout.FindEndProfile(exitB.EndProfile.Id);
         return new()
@@ -30,7 +32,10 @@ public static class LineJoints
             IsClosing = join.IsClosing,
             Fit = profileA is null || profileB is null
                 ? null
-                : JointFitEvaluator.Evaluate(profileA, exitA!.Orientation, profileB, exitB!.Orientation, layout.Overrides, layout.EffectiveFitTolerances),
+                : JointFitEvaluator.Evaluate(
+                    profileA, exitA!.Orientation, ModuleGeometry.PlateSpan(drawingA, exitA),
+                    profileB, exitB!.Orientation, ModuleGeometry.PlateSpan(drawingB, exitB),
+                    layout.Overrides, layout.EffectiveFitTolerances, layout.Rails),
             Decision = layout.FindJoint(first, second),
             HeightStep = exitA is null || exitB is null
                 ? null

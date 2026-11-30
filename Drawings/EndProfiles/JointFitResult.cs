@@ -3,7 +3,7 @@ using Tellurian.Trains.Models.Drawings.Geometry;
 
 namespace Tellurian.Trains.Models.Drawings;
 
-/// <summary>The result of <see cref="JointFitEvaluator.Evaluate"/>.</summary>
+/// <summary>The result of <see cref="JointFitEvaluator"/>.</summary>
 public sealed record JointFitResult
 {
     /// <summary>The final fit, after any override.</summary>

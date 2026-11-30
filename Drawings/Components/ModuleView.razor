@@ -327,15 +327,15 @@ else
         return ModuleNameLabel.Place(drawing, name, Angle.Zero, trackHalfWidth);
     }
 
+    /// <summary>The drawn end plates, also those without end profiles, and the plates of the exits whose end profiles are known.</summary>
     private static IReadOnlyList<EndPlate> Plates(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup) =>
-        lookup is null
-            ? []
-            : [.. drawing.Exits.Select(e => lookup(e.EndProfile.Id) is { } profile ? ModuleGeometry.EndPlate(e, profile) : null).OfType<EndPlate>()];
+        ModuleGeometry.AvailablePlates(drawing, lookup);
 
+    /// <summary>The shading of each end profile, where it is on its end plate: the rest of it isn't there.</summary>
     private static IReadOnlyList<ProfileShade> Shades(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup) =>
         lookup is null
             ? []
-            : [.. drawing.Exits.SelectMany(e => lookup(e.EndProfile.Id) is { } profile ? ProfileShading.Shades(e, profile) : [])];
+            : [.. drawing.Exits.SelectMany(e => lookup(e.EndProfile.Id) is { } profile ? ProfileShading.Shades(e, profile, ModuleGeometry.PlateSpan(drawing, e)) : [])];
 
     /// <summary>
     /// The end profile's short name per exit label, or its designation (ModuleDrawing §9), with how far its
@@ -345,7 +345,7 @@ else
         drawing.Exits.DistinctBy(e => e.Label).ToDictionary(
             e => e.Label,
             e => lookup?.Invoke(e.EndProfile.Id) is { } profile
-                ? (profile.ShortNameOrDesignation, ProfileShading.Depth(profile))
+                ? (profile.ShortNameOrDesignation, ProfileShading.Depth(profile.Oriented(e.Orientation).ClippedTo(ModuleGeometry.PlateSpan(drawing, e))))
                 : (e.EndProfile.Name, 0.0));
 
     private static BoundingBox Bounds(ModuleDrawing drawing, IReadOnlyList<EndPlate> plates)

@@ -17,13 +17,20 @@ public static class ModuleGeometry
     /// </summary>
     public static Point ToPlan(ModuleExit exit, double endViewX) => exit.Pose.Position + exit.Pose.Left * endViewX;
 
-    /// <summary>The end plate at <paramref name="exit"/>, <paramref name="plateWidth"/> mm wide and centred on the exit.</summary>
-    public static EndPlate EndPlate(ModuleExit exit, double plateWidth) =>
-        new(exit, plateWidth, ToPlan(exit, -plateWidth / 2), ToPlan(exit, plateWidth / 2));
+    /// <summary>The plate of an exit that isn't on a drawn plate: <paramref name="plateWidth"/> mm wide and centred on the exit.</summary>
+    public static EndPlate EndPlate(ModuleExit exit, double plateWidth) => new(null, exit.Pose, plateWidth, [exit]);
 
-    /// <summary>The end plate at <paramref name="exit"/>, as wide as the plate of <paramref name="profile"/>.</summary>
+    /// <summary>The plate of an exit that isn't on a drawn plate, as wide as the plate of <paramref name="profile"/>.</summary>
     public static EndPlate EndPlate(ModuleExit exit, EndProfile profile) =>
         EndPlate(exit, EndProfileAnalysis.PlateWidth(profile));
+
+    /// <summary>A drawn end plate with the exits of <paramref name="drawing"/> on it.</summary>
+    public static EndPlate EndPlate(ModuleDrawing drawing, ModuleEndPlate plate)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(plate);
+        return new(plate.Id, plate.Pose, plate.Width, drawing.ExitsOn(plate.Id));
+    }
 
     /// <summary>
     /// The track centre positions where tracks cross the exit's end plate, from the end profile as built
@@ -38,21 +45,22 @@ public static class ModuleGeometry
     /// The outline of the drawing: the end plates and the sides between them, counter-clockwise.
     /// Null when the drawing has no sides.
     /// </summary>
-    /// <exception cref="InvalidOperationException">A side refers to an unknown exit or doesn't meet its end-plate corners.</exception>
-    /// <exception cref="KeyNotFoundException">An exit's end profile isn't available.</exception>
+    /// <exception cref="InvalidOperationException">A side refers to an unknown plate or exit, or doesn't meet its end-plate corners.</exception>
+    /// <exception cref="KeyNotFoundException">The end profile of an exit that isn't on a drawn plate isn't available.</exception>
     public static SegmentPath? Outline(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
+        ArgumentNullException.ThrowIfNull(drawing);
         if (drawing.Sides.Count == 0) return null;
-        var plates = EndPlates(drawing, endProfiles);
+        var plates = Plates(drawing, endProfiles);
         var sides = drawing.Sides.Select(s => s.Path.ToPath()).ToList();
         var segments = new List<Segment>();
         for (var i = 0; i < drawing.Sides.Count; i++)
         {
             var side = drawing.Sides[i];
-            var from = Plate(drawing, plates, side.FromExit);
-            var to = Plate(drawing, plates, side.ToExit);
-            CheckCorner(sides[i].Start, from.RightCorner, $"Side {i} doesn't start at the right corner of exit {side.FromExit}.");
-            CheckCorner(sides[i].End, to.LeftCorner, $"Side {i} doesn't end at the left corner of exit {side.ToExit}.");
+            var from = PlateAt(drawing, plates, side.FromPlate, side.FromExit);
+            var to = PlateAt(drawing, plates, side.ToPlate, side.ToExit);
+            CheckCorner(sides[i].Start, from.RightCorner, $"Side {i} doesn't start at the right corner of {Name(side.FromPlate, side.FromExit)}.");
+            CheckCorner(sides[i].End, to.LeftCorner, $"Side {i} doesn't end at the left corner of {Name(side.ToPlate, side.ToExit)}.");
 
             var previousEnd = sides[(i + sides.Count - 1) % sides.Count].End;
             segments.Add(new LineSegment(previousEnd, sides[i].Start));
@@ -61,15 +69,65 @@ public static class ModuleGeometry
         return new SegmentPath(segments, isClosed: true);
     }
 
-    /// <summary>The end plates of all exits of the drawing, by exit label.</summary>
-    /// <exception cref="KeyNotFoundException">An exit's end profile isn't available.</exception>
-    public static IReadOnlyDictionary<string, EndPlate> EndPlates(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles) =>
-        drawing.Exits.ToDictionary(
-            e => e.Label,
-            e => EndPlate(e, endProfiles(e.EndProfile.Id) ?? throw new KeyNotFoundException($"End profile {e.EndProfile.Name} ({e.EndProfile.Id}) of exit {e.Label} isn't available.")));
+    /// <summary>
+    /// The end plates of the drawing: the drawn plates, in their order, with the exits on them, and then a plate of its own
+    /// for each exit that isn't on a drawn plate, as wide as its end profile.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">The end profile of an exit that isn't on a drawn plate isn't available.</exception>
+    public static IReadOnlyList<EndPlate> Plates(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(endProfiles);
+        return [.. drawing.EndPlates.Select(p => EndPlate(drawing, p)),
+            .. drawing.Exits.Where(e => !IsOnDrawnPlate(drawing, e)).Select(e =>
+                EndPlate(e, endProfiles(e.EndProfile.Id) ?? throw new KeyNotFoundException($"End profile {e.EndProfile.Name} ({e.EndProfile.Id}) of exit {e.Label} isn't available.")))];
+    }
 
-    private static EndPlate Plate(ModuleDrawing drawing, IReadOnlyDictionary<string, EndPlate> plates, ExitPlace place) =>
-        drawing.Exit(place) is { } exit && plates.TryGetValue(exit.Label, out var plate) ? plate : throw new InvalidOperationException($"A side refers to the exit {place}, which the module doesn't have.");
+    /// <summary>
+    /// The end plates of the drawing that can be laid out without the end profiles that aren't available: as
+    /// <see cref="Plates"/>, leaving out the plates of exits whose end profile is missing.
+    /// </summary>
+    public static IReadOnlyList<EndPlate> AvailablePlates(ModuleDrawing drawing, Func<Guid, EndProfile?>? endProfiles)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        return [.. drawing.EndPlates.Select(p => EndPlate(drawing, p)),
+            .. drawing.Exits.Where(e => !IsOnDrawnPlate(drawing, e)).Select(e => endProfiles?.Invoke(e.EndProfile.Id) is { } profile ? EndPlate(e, profile) : null).OfType<EndPlate>()];
+    }
+
+    /// <summary>
+    /// The part of the exit's end profile that is on its drawn end plate, in the end view X of the profile as built at the
+    /// exit; null when the exit has a plate of its own, which has all of the profile.
+    /// </summary>
+    public static PlateSpan? PlateSpan(ModuleDrawing drawing, ModuleExit exit)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(exit);
+        return exit.PlateId is { } id && drawing.EndPlate(id) is { } plate ? EndPlate(drawing, plate).SpanAt(exit) : null;
+    }
+
+    /// <summary>
+    /// The tracks of the exit's end profile, as built at the exit, whose track bed isn't all on its drawn end plate
+    /// (ModuleDrawing §10); none when the exit has a plate of its own.
+    /// </summary>
+    public static IReadOnlyList<EndProfileTrack> TracksBeyondPlate(ModuleDrawing drawing, ModuleExit exit, EndProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        if (PlateSpan(drawing, exit) is not { } span) return [];
+        var oriented = profile.Oriented(exit.Orientation);
+        return [.. oriented.Tracks.Where(t => oriented.TrackBounds(t) is var box && !(span.Contains(box.Min.X) && span.Contains(box.Max.X)))];
+    }
+
+    private static bool IsOnDrawnPlate(ModuleDrawing drawing, ModuleExit exit) => exit.PlateId is { } id && drawing.EndPlate(id) is not null;
+
+    private static EndPlate PlateAt(ModuleDrawing drawing, IReadOnlyList<EndPlate> plates, int? plateId, ExitPlace? exitPlace)
+    {
+        if (plateId is { } id) return plates.FirstOrDefault(p => p.Id == id) ?? throw new InvalidOperationException($"A side refers to the end plate {id}, which the module doesn't have.");
+        if (exitPlace is null) throw new InvalidOperationException("A side refers to neither an end plate nor an exit.");
+        var exit = drawing.Exit(exitPlace) ?? throw new InvalidOperationException($"A side refers to the exit {exitPlace}, which the module doesn't have.");
+        return plates.First(p => p.Exits.Contains(exit));
+    }
+
+    private static string Name(int? plateId, ExitPlace? exitPlace) => plateId is { } id ? $"end plate {id}" : $"exit {exitPlace}";
 
     private static void CheckCorner(Point actual, Point expected, string message)
     {

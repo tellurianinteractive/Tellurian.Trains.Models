@@ -53,6 +53,16 @@ public sealed class LayoutDrawingContent
     /// <summary>The tolerances that decide whether two module ends fit; null for <see cref="FitTolerances.Default"/>.</summary>
     public FitTolerances? FitTolerances { get; set; }
 
+    /// <summary>The rail system the layout is run with; two-rail unless stated.</summary>
+    public RailSystem RailSystem { get; set; }
+
+    /// <summary>For a two-rail layout: whether modules with 2/3-rail tracks (<see cref="EndProfileTrack.IsTwoAndThreeRail"/>) are permitted; not unless stated.</summary>
+    public bool PermitsTwoRailCompatibleModules { get; set; }
+
+    /// <summary>Which tracks the layout takes, from its <see cref="RailSystem"/> and <see cref="PermitsTwoRailCompatibleModules"/>.</summary>
+    [JsonIgnore]
+    public LayoutRails Rails => new(RailSystem, RailSystem == RailSystem.TwoRail && PermitsTwoRailCompatibleModules);
+
     /// <summary>The scale of the layout: that of its preferred standard. Null when not stated.</summary>
     public Scale? Scale => PreferredStandard?.Scale;
 
@@ -84,6 +94,8 @@ public sealed class LayoutDrawingContent
         Add(block, "standards", Standards);
         Add(block, "overrides", Overrides);
         Add(block, "fitTolerances", FitTolerances);
+        if (RailSystem != RailSystem.TwoRail) block[RailSystemProperty] = RailSystem.ToString();
+        if (PermitsTwoRailCompatibleModules) block[PermitsTwoRailCompatibleModulesProperty] = true;
         return block;
     }
 
@@ -106,6 +118,8 @@ public sealed class LayoutDrawingContent
             Standards = Take<ICollection<ModuleStandard>>(rest, "standards") ?? [],
             Overrides = Take<ICollection<EndProfileCompatibilityOverride>>(rest, "overrides") ?? [],
             FitTolerances = Take<FitTolerances>(rest, "fitTolerances"),
+            RailSystem = TakeRailSystem(rest),
+            PermitsTwoRailCompatibleModules = TakeFlag(rest, PermitsTwoRailCompatibleModulesProperty),
         };
         drawn.Layout = rest.Deserialize(LayoutTypeInfo) ?? new();
         drawn.RestoreReferences();
@@ -113,6 +127,24 @@ public sealed class LayoutDrawingContent
     }
 
     private const string ModulesProperty = "modules";
+    private const string RailSystemProperty = "railSystem";
+    private const string PermitsTwoRailCompatibleModulesProperty = "permitsTwoRailCompatibleModules";
+
+    private static RailSystem TakeRailSystem(JsonObject block)
+    {
+        if (!block.TryGetPropertyValue(RailSystemProperty, out var node)) return RailSystem.TwoRail;
+        block.Remove(RailSystemProperty);
+        return node is JsonValue value && value.TryGetValue<string>(out var text) && Enum.TryParse<RailSystem>(text, ignoreCase: true, out var system) && Enum.IsDefined(system)
+            ? system
+            : throw new JsonException($"The layout's {RailSystemProperty} isn't TwoRail or ThreeRail.");
+    }
+
+    private static bool TakeFlag(JsonObject block, string name)
+    {
+        if (!block.TryGetPropertyValue(name, out var node)) return false;
+        block.Remove(name);
+        return node is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : throw new JsonException($"The layout's {name} isn't true or false.");
+    }
 
     // The operating layout is written with the layout's own metadata, generated where its internal members are visible.
     private static readonly JsonTypeInfo<Layout> LayoutTypeInfo = (JsonTypeInfo<Layout>)Layout.JsonSerializerOptions.GetTypeInfo(typeof(Layout));

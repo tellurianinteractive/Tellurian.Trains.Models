@@ -68,6 +68,19 @@ public sealed class LocalityDrawing : LayoutPart
         Outline = PathDrawing.Rectangle(width, depth, Transform.Identity),
     };
 
+    /// <summary>
+    /// A copy to edit as a locality drawing of its own: a new id, the name <paramref name="name"/>, no external references and
+    /// revision 0, so the copy doesn't point to the locality the original is registered as. Address and note are kept.
+    /// </summary>
+    public LocalityDrawing Copy(string name) => this.With(l =>
+    {
+        l.Id = Guid.NewGuid();
+        l.Name = name;
+        l.ExternalReferences = null;
+        l.Revision = 0;
+        l.RevisionLog = [];
+    });
+
     /// <summary>A copy with copies of what the locality owns: its lists, obstacles, doors, no-go zones and external references.</summary>
     public override LocalityDrawing Copy()
     {

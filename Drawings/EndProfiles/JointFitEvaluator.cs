@@ -14,13 +14,33 @@ public static class JointFitEvaluator
         EndProfile a, ProfileOrientation orientationA,
         EndProfile b, ProfileOrientation orientationB,
         IEnumerable<EndProfileCompatibilityOverride>? overrides = null,
-        FitTolerances? tolerances = null)
-    {
-        tolerances ??= FitTolerances.Default;
-        var facingA = a.Oriented(orientationA).MirroredX();
-        var endB = b.Oriented(orientationB);
+        FitTolerances? tolerances = null) =>
+        Evaluate(a, orientationA, null, b, orientationB, null, overrides, tolerances);
 
-        var differences = EndProfileComparison.CompareTracks(facingA.Tracks, endB.Tracks, tolerances.Joint);
+    /// <summary>
+    /// Evaluates how end A and end B fit, each in its profile orientation at its exit and placed on its end plate: only the
+    /// stretch where both plates are (<paramref name="plateA"/> and <paramref name="plateB"/>, each in its profile's end view
+    /// X as built at its exit; null for all of the profile) is compared. The tracks are compared wherever they are.
+    /// A 2/3-rail track can meet a track of either rail system; with <paramref name="rails"/>, a track that the layout
+    /// doesn't take, at either end, is a difference in <see cref="FitDifferences.RailSystem"/>.
+    /// </summary>
+    public static JointFitResult Evaluate(
+        EndProfile a, ProfileOrientation orientationA, PlateSpan? plateA,
+        EndProfile b, ProfileOrientation orientationB, PlateSpan? plateB,
+        IEnumerable<EndProfileCompatibilityOverride>? overrides = null,
+        FitTolerances? tolerances = null,
+        LayoutRails? rails = null)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        tolerances ??= FitTolerances.Default;
+        // A faces B: mirrored, and so is its plate. Where the plates meet is where both are.
+        var meeting = PlateSpan.Intersect(plateA?.MirroredX(), plateB);
+        var facingA = a.Oriented(orientationA).MirroredX().ClippedTo(meeting);
+        var endB = b.Oriented(orientationB).ClippedTo(meeting);
+
+        var differences = EndProfileComparison.CompareTracksAtJoint(facingA.Tracks, endB.Tracks, tolerances.Joint);
+        if (rails is not null && !(rails.Allows(a) && rails.Allows(b))) differences |= FitDifferences.RailSystem;
 
         IReadOnlyList<int> unmatchedA = [];
         IReadOnlyList<int> unmatchedB = [];

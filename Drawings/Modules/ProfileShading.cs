@@ -31,12 +31,18 @@ public static class ProfileShading
         Parts(profile).SelectMany(p => p).Select(p => Math.Abs(p.Y)).DefaultIfEmpty(0).Max();
 
     /// <summary>The shaded areas at <paramref name="exit"/>, with the profile as built there (its orientation).</summary>
-    public static IReadOnlyList<ProfileShade> Shades(ModuleExit exit, EndProfile profile)
+    public static IReadOnlyList<ProfileShade> Shades(ModuleExit exit, EndProfile profile) => Shades(exit, profile, null);
+
+    /// <summary>
+    /// The shaded areas at <paramref name="exit"/>, with the profile as built there (its orientation), only where it is on
+    /// the end plate (<paramref name="span"/>, in the oriented profile's end view X); all of it when the span is null.
+    /// </summary>
+    public static IReadOnlyList<ProfileShade> Shades(ModuleExit exit, EndProfile profile, PlateSpan? span)
     {
         ArgumentNullException.ThrowIfNull(exit);
         ArgumentNullException.ThrowIfNull(profile);
         var inwards = -exit.Pose.Forward;
-        return [.. Parts(profile.Oriented(exit.Orientation)).Select(part =>
+        return [.. Parts(profile.Oriented(exit.Orientation).ClippedTo(span)).Select(part =>
         {
             var folded = part.Select(p => ModuleGeometry.ToPlan(exit, p.X) + inwards * Math.Abs(p.Y));
             var plate = new[] { ModuleGeometry.ToPlan(exit, part[^1].X), ModuleGeometry.ToPlan(exit, part[0].X) };

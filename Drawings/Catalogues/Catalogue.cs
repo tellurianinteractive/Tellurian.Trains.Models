@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// Scales, module standards, add-ons, end profiles and compatibility overrides, with lookups. A catalogue has no id
+/// Scales, module standards, add-ons, end profiles, compatibility overrides and localities, with lookups. A catalogue has no id
 /// (decision 12 of <c>CrossAppReview.md</c>): it is a set of entries carried together, in a file or from the Module
 /// Registry, and each entry has its own GUID. Short names and designations are compared without regard to case.
 /// </summary>
@@ -25,6 +25,8 @@ public sealed record Catalogue : ExtensibleRecord
     public IReadOnlyList<EndProfile> EndProfiles { get; init; } = [];
     /// <summary>The compatibility overrides for pairs of end profiles.</summary>
     public IReadOnlyList<EndProfileCompatibilityOverride> Overrides { get; init; } = [];
+    /// <summary>The localities, such as the Module Registry's meeting venues, with their drawings when they have one.</summary>
+    public IReadOnlyList<CatalogueLocality> Localities { get; init; } = [];
 
     /// <summary>What other systems keep about the catalogue, with one entry per system; read and written back unchanged; the Module Registry's entry is named in <see cref="ExternalReferences"/>.</summary>
     public IReadOnlyDictionary<string, JsonElement>? ExternalReferences { get; init; }
@@ -51,6 +53,9 @@ public sealed record Catalogue : ExtensibleRecord
     /// <summary>The end profile with the designation in <paramref name="scale"/> (a scale's short name), or null.</summary>
     public EndProfile? FindEndProfile(string designation, string scale) =>
         EndProfiles.FirstOrDefault(p => Same(p.Designation, designation) && Same(p.Scale, scale));
+
+    /// <summary>The locality with the id, or null.</summary>
+    public CatalogueLocality? FindLocality(Guid id) => Localities.FirstOrDefault(l => l.Id == id);
 
     /// <summary>
     /// The end profiles of the standard: those that belong to it, and those of the standards it extends, directly or through
@@ -95,6 +100,22 @@ public sealed record Catalogue : ExtensibleRecord
     /// <summary>The catalogue with <paramref name="profile"/> added, or replacing the end profile with the same id.</summary>
     public Catalogue With(EndProfile profile) => this with { EndProfiles = [.. EndProfiles.Where(p => p.Id != profile.Id), profile] };
 
+    /// <summary>The catalogue with <paramref name="locality"/> added, or replacing the locality with the same id.</summary>
+    public Catalogue With(CatalogueLocality locality) => this with { Localities = [.. Localities.Where(l => l.Id != locality.Id), locality] };
+
+    /// <summary>
+    /// The catalogue with <paramref name="drawing"/> as the drawing of the locality with its id, or, when the catalogue
+    /// doesn't have that locality, with a new locality of the drawing (<see cref="CatalogueLocality.Of"/>).
+    /// </summary>
+    public Catalogue With(LocalityDrawing drawing)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        return With(FindLocality(drawing.Id) is { } locality ? locality.WithDrawing(drawing) : CatalogueLocality.Of(drawing));
+    }
+
+    /// <summary>The catalogue without the locality with <paramref name="id"/>.</summary>
+    public Catalogue WithoutLocality(Guid id) => this with { Localities = [.. Localities.Where(l => l.Id != id)] };
+
     /// <summary>The catalogue without the standard with <paramref name="id"/>; its add-ons and end profiles are kept.</summary>
     public Catalogue WithoutStandard(Guid id) => this with { Standards = [.. Standards.Where(s => s.Id != id)] };
 
@@ -108,10 +129,15 @@ public sealed record Catalogue : ExtensibleRecord
     /// The entries to choose from in <paramref name="country"/> (a two-letter code, or null when not chosen):
     /// without standards that apply only in other countries (CA-6), their add-ons, the end profiles that belong
     /// only to such standards, and overrides of those end profiles. End profiles without a standard are kept.
-    /// Drawings that use a removed entry are still read with the whole catalogue.
+    /// Localities in another country are left out; those without a country are kept. Drawings that use a removed entry
+    /// are still read with the whole catalogue.
     /// </summary>
-    public Catalogue ForCountry(string? country) =>
-        Keeping(s => s.AppliesTo(country), (p, standardIds) => p.Standards.Count == 0 || p.Standards.Any(s => standardIds.Contains(s.Id)));
+    public Catalogue ForCountry(string? country)
+    {
+        var kept = Keeping(s => s.AppliesTo(country), (p, standardIds) => p.Standards.Count == 0 || p.Standards.Any(s => standardIds.Contains(s.Id)));
+        var localities = Localities.Where(l => l.Country is null || l.IsIn(country)).ToList();
+        return localities.Count == Localities.Count ? kept : kept with { Localities = localities };
+    }
 
     /// <summary>
     /// The entries to choose from in <paramref name="scale"/> (a scale's short name, or null for all scales, AP-9):
@@ -143,7 +169,8 @@ public sealed record Catalogue : ExtensibleRecord
     /// <summary>
     /// <paramref name="imported"/> taken into <paramref name="current"/> (decision 12): an entry with a GUID the current
     /// catalogue has replaces that entry, and one with a new GUID is added. Scales are matched by short name and ratio,
-    /// overrides by the pair of end profiles they apply to. The version is the imported one's, when it states one.
+    /// overrides by the pair of end profiles they apply to. An imported locality keeps the current one's drawing when it
+    /// has none or an older one (<see cref="CatalogueLocality.Merged"/>). The version is the imported one's, when it states one.
     /// </summary>
     public static Catalogue Merge(Catalogue current, Catalogue imported)
     {
@@ -158,6 +185,8 @@ public sealed record Catalogue : ExtensibleRecord
             AddOns = Layer(current.AddOns, imported.AddOns, a => a.Id),
             EndProfiles = Layer(current.EndProfiles, imported.EndProfiles, p => p.Id),
             Overrides = [.. current.Overrides.Where(c => !imported.Overrides.Any(i => i.Applies(c.FirstEndProfileId, c.SecondEndProfileId))), .. imported.Overrides],
+            // A drawing is never replaced by no drawing, nor by an older revision (CatalogueLocality.Merged).
+            Localities = Layer(current.Localities, [.. imported.Localities.Select(i => current.FindLocality(i.Id) is { } existing ? CatalogueLocality.Merged(existing, i) : i)], l => l.Id),
         };
     }
 

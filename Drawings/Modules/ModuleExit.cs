@@ -30,7 +30,23 @@ public sealed class ModuleExit : LayoutPart
     /// <summary>Rail top relative to the standard's rail-top height, mm; 0 except on ramp modules.</summary>
     public double RailTopOffset { get; set; }
 
-    /// <summary>The centre of the end plate on its joint face, heading out of the module.</summary>
+    /// <summary>
+    /// The end plate the exit is on (<see cref="ModuleEndPlate.Id"/>); null for an exit with a plate of its own, centred on
+    /// it and as wide as its end profile, as in files written before end plates were drawn.
+    /// </summary>
+    public int? PlateId { get; set; }
+
+    /// <summary>
+    /// How far the end profile's centre line is from the centre of its end plate, in end view X (positive towards the
+    /// plate's right corner, as seen from outside), mm; 0 when the exit has no plate of its own.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double PlateOffset { get; set; }
+
+    /// <summary>
+    /// The centre of the end profile on the joint face, heading out of the module: on an end plate, its
+    /// <see cref="ModuleEndPlate.ExitPose(double)"/> at <see cref="PlateOffset"/>.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required Pose Pose { get; set; }
 

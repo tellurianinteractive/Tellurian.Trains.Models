@@ -12,6 +12,13 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
     /// <summary>The exits, in order; the first one defines the origin of the module coordinates.</summary>
     public List<ModuleExit> Exits { get; set; } = [];
 
+    /// <summary>
+    /// The end plates drawn as parts of the drawing, each carrying the exits on it (<see cref="ModuleExit.PlateId"/>);
+    /// a plate without exits has no end profile yet. Exits that aren't on a drawn plate have a plate of their own,
+    /// as wide as their end profile (ModuleDrawing §4.2).
+    /// </summary>
+    public List<ModuleEndPlate> EndPlates { get; set; } = [];
+
     /// <summary>The centre line from the first exit to the second; null if there is none.</summary>
     public PathDrawing? MainPath { get; set; }
 
@@ -57,6 +64,31 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
     /// <summary>The exit with <paramref name="label"/>; null when there is none.</summary>
     public ModuleExit? Exit(string label) => Exits.FirstOrDefault(e => e.Label == label);
 
+    /// <summary>The drawn end plate with <paramref name="id"/>; null when there is none.</summary>
+    public ModuleEndPlate? EndPlate(int id) => EndPlates.FirstOrDefault(p => p.Id == id);
+
+    /// <summary>The exits on the drawn end plate with <paramref name="plateId"/>, in the order of the drawing.</summary>
+    public IReadOnlyList<ModuleExit> ExitsOn(int plateId) => [.. Exits.Where(e => e.PlateId == plateId)];
+
+    /// <summary>The lowest positive number that no drawn end plate has as its id.</summary>
+    public int FreeEndPlateId()
+    {
+        var used = EndPlates.Select(p => p.Id).ToHashSet();
+        var id = 1;
+        while (used.Contains(id)) id++;
+        return id;
+    }
+
+    /// <summary>
+    /// Puts every exit on a drawn end plate where its plate and offset say (<see cref="ModuleEndPlate.ExitPose(double)"/>),
+    /// e.g. after a plate or an offset has changed.
+    /// </summary>
+    public void PlaceExitsOnPlates()
+    {
+        foreach (var exit in Exits)
+            if (exit.PlateId is { } id && EndPlate(id) is { } plate) exit.Pose = plate.ExitPose(exit.PlateOffset);
+    }
+
     /// <summary>The exit at <paramref name="place"/>; null when there is none.</summary>
     public ModuleExit? Exit(ExitPlace place)
     {
@@ -101,7 +133,7 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
     public void ChangeExits(Action<List<ModuleExit>> changeExits)
     {
         ArgumentNullException.ThrowIfNull(changeExits);
-        var ends = Sides.Select(side => (side, From: side.FromExit.In(this), To: side.ToExit.In(this))).ToList();
+        var ends = Sides.Select(side => (side, From: side.FromExit?.In(this), To: side.ToExit?.In(this))).ToList();
         changeExits(Exits);
         foreach (var (side, from, to) in ends)
         {
@@ -110,18 +142,19 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
         }
     }
 
-    /// <summary>Whether nothing is drawn: no exits, sides, sections, track elements, areas, labels or measures.</summary>
+    /// <summary>Whether nothing is drawn: no exits, end plates, sides, sections, track elements, areas, labels or measures.</summary>
     [JsonIgnore]
     public bool IsEmpty =>
-        Exits.Count == 0 && MainPath is null && Sides.Count == 0 && Sections.Count == 0 && InternalJoints.Count == 0
+        Exits.Count == 0 && EndPlates.Count == 0 && MainPath is null && Sides.Count == 0 && Sections.Count == 0 && InternalJoints.Count == 0
         && TrackElements.Count == 0
         && OperatorSpaces.Count == 0 && PublicSides.Count == 0 && DuckUnderAreas.Count == 0 && Labels.Count == 0
         && RegistryMeasures is null && AutoDraw is null && ExtensionData is null;
 
-    /// <summary>A copy with copies of what the drawing owns: its lists, exits, sides, sections, joints and track elements.</summary>
+    /// <summary>A copy with copies of what the drawing owns: its lists, end plates, exits, sides, sections, joints and track elements.</summary>
     public override ModuleDrawing Copy()
     {
         var copy = (ModuleDrawing)base.Copy();
+        copy.EndPlates = [.. EndPlates.Select(p => p.Copy())];
         copy.Exits = [.. Exits.Select(e => e.Copy())];
         copy.Sides = [.. Sides.Select(s => s.Copy())];
         copy.Sections = [.. Sections.Select(s => s.Copy())];

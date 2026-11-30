@@ -29,6 +29,9 @@ public static class ExternalReferences
     /// <summary>In the Registry's entry of a standard: the Registry's id of it.</summary>
     public const string StandardId = "standardId";
 
+    /// <summary>In the Registry's entry of a locality or its drawing: the Registry's id of the locality.</summary>
+    public const string LocalityId = "localityId";
+
     extension(IReadOnlyDictionary<string, JsonElement>? references)
     {
         /// <summary>
