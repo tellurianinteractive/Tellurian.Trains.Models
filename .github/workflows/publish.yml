@@ -88,11 +88,17 @@ jobs:
         with:
           global-json-file: global.json
 
+      # Build once without packing on build, then pack what was built. Packing each project with its own build while
+      # GeneratePackageOnBuild is on raced the satellite resource assemblies (da/de/nb/sv) and failed to find them.
+      - name: Build for packing
+        if: steps.version.outputs.publish == 'true'
+        run: dotnet build "$SOLUTION" --configuration Release -p:GeneratePackageOnBuild=false
+
       - name: Pack
         if: steps.version.outputs.publish == 'true'
         run: |
           for package in $PACKAGES; do
-            dotnet pack "$package" --configuration Release --output nupkgs
+            dotnet pack "$package" --configuration Release --no-build --output nupkgs
           done
 
       # Trusted publishing policy on nuget.org: owner tellurian, repository tellurianinteractive/Tellurian.Trains.Models,
