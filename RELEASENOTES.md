@@ -2,7 +2,7 @@
 
 ## Release 1.0.0
 
-Unreleased.
+Released 2026-11-30.
 
 The first release of the **Tellurian.Trains.Models** packages: the shared model of the Tellurian Trains suite in five
 packages with short namespaces. They are new packages, not a continuation of the Tellurian.Trains.Schedules packages,
@@ -91,6 +91,19 @@ as `.hall.json` or `.hallplan.json` is saved as `.locality.json` or `.layoutdraw
 `JsonStringEnumMemberName` when it has one, so `DrawingFileKind.Locality` and `.Layout` are stored as `"hall"` and
 `"hallPlan"`, as before the rename, and reads both that name and the member's name in any case (`"hall"`, `"Hall"`,
 `"locality"`, …). It is now a `JsonConverter<TEnum>` instead of a `JsonStringEnumConverter<TEnum>`.
+
+### Screw holes and guide pins
+
+- **Screw holes have a kind.** `ScrewHoleKind.JointBolt` (the default) or `GuidePin`, and a hole can be marked
+  optional (`IsOptional`). `EndProfile.ScrewHoles` is now a `List<ScrewHole>`; the JSON properties `kind` and
+  `isOptional` are not written for their defaults.
+- **Guide pins replace dowels.** `EndProfile.Dowels` is obsolete: dowels in earlier files are read as guide pin holes
+  and no longer written. Removed: `EndProfileItemKind.Dowel`, `EndProfileItem.Dowel`, `EndProfileLayers.Dowels` and
+  `EndProfileChanges.Dowels`. `FitDifferences.Dowels` is renamed `GuidePinHoles`, and
+  `EndProfileComparison.MatchCircles` is now `MatchScrewHoles`.
+- **Joint fit counts only mandatory joint bolt holes.** `FitTolerances.DefaultMinimumBoltedScrewHoles` goes from 3 to
+  2. Unmatched hole indexes still refer to `ScrewHoles`.
+- **Views** draw guide pin holes filled grey (CSS class `guide-pin`) and optional holes dotted (class `optional`).
 
 ### Changes
 
