@@ -251,6 +251,9 @@
             "ThreeRail"
           ]
         },
+        "isTwoRailCompatible": {
+          "type": "boolean"
+        },
         "label": {
           "type": [
             "string",

@@ -34,6 +34,28 @@ public sealed class LocalityDrawingTests
     }
 
     [TestMethod]
+    public void ACopyWithANewNameIsALocalityDrawingOfItsOwn()
+    {
+        var original = Club().With(l =>
+        {
+            l.Address = "Storgatan 1";
+            l.Revision = 4;
+            l.RevisionLog = [new() { Name = "Anna", Date = new(2026, 11, 1) }];
+            l.ExternalReferences = ExternalReferences.WithModuleRegistryId(null, ExternalReferences.LocalityId, 17);
+        });
+
+        var copy = original.Copy("Other locality");
+
+        Assert.AreNotEqual(original.Id, copy.Id);
+        Assert.AreEqual(("Other locality", "Storgatan 1", 0), (copy.Name, copy.Address, copy.Revision));
+        Assert.IsNull(copy.ExternalReferences);
+        Assert.IsEmpty(copy.RevisionLog);
+        Assert.HasCount(original.Obstacles.Count, copy.Obstacles);
+        Assert.AreEqual(("Club locality", 4), (original.Name, original.Revision), "The original is unchanged.");
+        Assert.IsNotNull(original.ExternalReferences);
+    }
+
+    [TestMethod]
     public void MissingWallIsRefused()
     {
         var locality = LocalityDrawing.Rectangle("Hall", Width, Depth);

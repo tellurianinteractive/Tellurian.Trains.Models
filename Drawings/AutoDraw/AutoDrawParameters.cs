@@ -40,6 +40,13 @@ public sealed record AutoDrawParameters : ExtensibleRecord
     /// <summary>The widest part of the module.</summary>
     public double? Width { get; init; }
 
+    /// <summary>
+    /// The width of the end plates, mm; null makes each as wide as its end profile. With it, a plate can be drawn before it
+    /// has an end profile (<see cref="AutoDrawExit.HasNoEndProfile"/>), and an end profile can be narrower or wider than
+    /// its plate.
+    /// </summary>
+    public double? PlateWidth { get; init; }
+
     /// <summary>The number of through tracks; the end profiles decide when it differs.</summary>
     public int? NumberOfThroughTracks { get; init; }
     /// <summary>The number of baseboard sections.</summary>
