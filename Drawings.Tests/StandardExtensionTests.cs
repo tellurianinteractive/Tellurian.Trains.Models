@@ -14,7 +14,7 @@ public sealed class StandardExtensionTests
     private static readonly Guid FremoId = Guid.Parse("00000000-0000-0000-0000-000000000004");
 
     private static ModuleStandard Standard(Guid id, string shortName, Guid? extends = null) =>
-        new() { Id = id, ShortName = shortName, Scale = new() { ShortName = "H0", Denominator = 87 }, Gauges = [new(16.5)], ExtendsStandardId = extends };
+        new() { Id = id, ShortName = shortName, Scale = new() { ShortName = "H0", Denominator = 87 }, ExtendsStandardId = extends };
 
     private static EndProfile Profile(string designation, ModuleStandard standard) =>
         new() { Id = Guid.NewGuid(), Designation = designation, Scale = "H0", Standards = [new(standard.Id!.Value, standard.ShortName)] };

@@ -8,7 +8,7 @@ namespace Tellurian.Trains.Models.Drawings;
 /// </summary>
 public static class CatalogueValidation
 {
-    /// <summary>Validates a standard: short name, scale, gauges, lengths, track colour, default end profiles and countries.</summary>
+    /// <summary>Validates a standard: short name, scale, lengths, track colour, default end profiles and countries.</summary>
     public static IReadOnlyList<CatalogueProblem> Validate(ModuleStandard standard, Catalogue catalogue)
     {
         ArgumentNullException.ThrowIfNull(standard);
@@ -17,10 +17,6 @@ public static class CatalogueValidation
         if (string.IsNullOrWhiteSpace(standard.ShortName)) problems.Add(new(CatalogueProblemCode.ShortNameMissing, nameof(standard.ShortName)));
         else if (catalogue.Standards.Any(s => s.Id != standard.Id && Same(s.ShortName, standard.ShortName))) problems.Add(new(CatalogueProblemCode.ShortNameInUse, nameof(standard.ShortName)));
         if (standard.Scale is null || catalogue.FindScale(standard.Scale.ShortName) is null) problems.Add(new(CatalogueProblemCode.ScaleUnknown, nameof(standard.Scale)));
-        // Gauge problems are reported on the normal gauge, the first of the list and the field an editor always shows.
-        if (standard.Gauges is not { Count: > 0 } gauges) problems.Add(new(CatalogueProblemCode.GaugesMissing, nameof(standard.NormalGauge)));
-        else if (gauges.Any(g => g.Width <= 0)) problems.Add(new(CatalogueProblemCode.NotPositive, nameof(standard.NormalGauge)));
-        else if (gauges.Select(g => Math.Round(g.Width, 1)).Distinct().Count() != gauges.Count) problems.Add(new(CatalogueProblemCode.GaugeRepeated, nameof(standard.NormalGauge)));
         Positive(standard.RailTopHeight, nameof(standard.RailTopHeight));
         Positive(standard.OperatorSpaceDepth, nameof(standard.OperatorSpaceDepth));
         Positive(standard.DefaultCurveRadius, nameof(standard.DefaultCurveRadius));

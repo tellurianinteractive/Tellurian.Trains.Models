@@ -1727,15 +1727,6 @@
             null
           ]
         },
-        "gauges": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "$ref": "#/$defs/TrackGauge"
-          }
-        },
         "couplings": {
           "type": [
             "string",
@@ -2220,31 +2211,6 @@
             "pose"
           ]
         }
-      ]
-    },
-    "TrackGauge": {
-      "type": "object",
-      "properties": {
-        "width": {
-          "type": "number"
-        },
-        "name": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "default": null
-        },
-        "prototypeWidth": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "default": null
-        }
-      },
-      "required": [
-        "width"
       ]
     }
   }

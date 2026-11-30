@@ -1,8 +1,8 @@
 namespace Tellurian.Trains.Models.Layouts;
 
 /// <summary>
-/// A model scale, e.g. "H0" at 1:87. A scale is a ratio only: the gauges belong to the standard
-/// (<c>ModuleStandard.Gauges</c>), so H0 and H0m are one scale (decision 11 of <c>CrossAppReview.md</c>).
+/// A model scale, e.g. "H0" at 1:87. A scale is a ratio only: the gauges are given on the tracks of end profiles,
+/// so H0 and H0m are one scale (decision 11 of <c>CrossAppReview.md</c>).
 /// </summary>
 public sealed class Scale : LayoutPart, IEquatable<Scale>
 {

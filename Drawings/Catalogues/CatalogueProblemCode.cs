@@ -36,10 +36,4 @@ public enum CatalogueProblemCode
 
     /// <summary>A country isn't an ISO 3166 two-letter code, e.g. <c>SE</c>.</summary>
     CountryInvalid,
-
-    /// <summary>A standard states no gauge.</summary>
-    GaugesMissing,
-
-    /// <summary>A standard has two gauges of the same width.</summary>
-    GaugeRepeated,
 }

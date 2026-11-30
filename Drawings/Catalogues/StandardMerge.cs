@@ -83,7 +83,6 @@ public static class StandardMerge
             m.Source ??= user.Source;
         }
         m.RailSystem ??= user.RailSystem;
-        m.Gauges ??= user.Gauges;
         m.Electricity ??= user.Electricity;
         m.RailTopHeight ??= user.RailTopHeight;
         m.MinimumClearance ??= user.MinimumClearance;
