@@ -61,7 +61,7 @@ public class ModuleDrawingTests
         drawing.ChangeExits(exits => exits.Reverse());
 
         Assert.AreEqual((new ExitPlace(ExitSide.Right, 2), ExitPlace.Right), (drawing.Sides[0].FromExit, drawing.Sides[0].ToExit));
-        Assert.AreEqual(("R1", "R2"), (drawing.Exit(drawing.Sides[0].FromExit)!.Label, drawing.Exit(drawing.Sides[0].ToExit)!.Label));
+        Assert.AreEqual(("R1", "R2"), (drawing.Exit(drawing.Sides[0].FromExit!)!.Label, drawing.Exit(drawing.Sides[0].ToExit!)!.Label));
     }
 
     private static BufferStop Stop(int id) => new() { Id = id, Pose = new(new(0, 0), Angle.Zero) };

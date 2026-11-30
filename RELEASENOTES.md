@@ -1,5 +1,39 @@
 # Release notes
 
+## Release 1.1.0
+
+Released 2026-11-30.
+
+### Drawings
+
+- **Drawn end plates**: a module drawing has end plates of its own (`ModuleDrawing.EndPlates`, `ModuleEndPlate`), drawn
+  before they are given an end profile. An exit sits on a plate at an offset (`ModuleExit.PlateId`, `PlateOffset`), and a
+  side can start or end at a plate (`ModuleSide.FromPlate`, `ToPlate`). An end profile can be narrower or wider than its
+  plate, or off its centre: only the part on the plate is drawn, shaded and checked for fit (`PlateSpan`,
+  `EndProfile.ClippedTo`, `ModuleGeometry.TracksBeyondPlate`). Auto-draw takes `PlateWidth` and `PlateOffset`.
+- **Rail systems**: `EndProfileTrack.IsTwoRailCompatible` marks 2/3-rail tracks. A layout drawing states its
+  `RailSystem` and whether it `PermitsTwoRailCompatibleModules` (`LayoutRails`); joint fit takes the layout's rails into
+  account, and `RailSystemMismatches()` lists the exits the layout doesn't take.
+- **Localities in catalogues**: `Catalogue.Localities` (`CatalogueLocality`), each with an optional locality drawing and
+  filterable by country. Importing never replaces a drawing with none or with one of a lower revision. New
+  `ExternalReferences.LocalityId` and `LocalityDrawing.Copy(name)`.
+
+### Timetables
+
+- **Wagonset coupling notes** are shorter, naming the wagonset by its number and class only, and are given only on the
+  way: not where the train is made up or broken up (a shunting task is still told). The new setting
+  `GeneralSettings.ShowWagonsetCouplingToLocoDrivers` (default on) leaves them out of the loco driver's timetable.
+
+### Breaking changes
+
+- `EndPlate` is now `EndPlate(int? Id, Pose Pose, double Width, IReadOnlyList<ModuleExit> Exits)`; `Exit` (now
+  `ModuleExit?`, the first exit on the plate), `LeftCorner` and `RightCorner` are computed.
+- `ModuleGeometry.EndPlates(drawing, endProfiles)` is replaced by `Plates(...)` and `AvailablePlates(...)`.
+- `ModuleSide.FromExit` and `ToExit` are no longer required and are `ExitPlace?`.
+- `EndProfileComparison` tells a 2/3-rail track from a plain three-rail track (`FitDifferences.RailSystem`).
+- Module files stay at schema version 3, and files written before still read. But a module with a side at a plate
+  without exits leaves out `fromExit`/`toExit`, and the 1.0.0 packages can't read such a file.
+
 ## Release 1.0.0
 
 Released 2026-11-30.

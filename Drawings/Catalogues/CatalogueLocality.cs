@@ -92,7 +92,7 @@ public sealed record CatalogueLocality : ExtensibleRecord
         var merged = imported with { ExternalReferences = MergedReferences(existing.ExternalReferences, imported.ExternalReferences) };
         return existing.Drawing is { } drawing && (imported.Drawing is null || drawing.Revision > imported.Drawing.Revision)
             ? merged.WithDrawing(drawing)
-            : merged;
+            : merged.Drawing is { } importedDrawing ? merged.WithDrawing(importedDrawing) : merged;
     }
 
     /// <summary>The references of both, those of <paramref name="preferred"/> taking precedence; null when neither has any.</summary>
