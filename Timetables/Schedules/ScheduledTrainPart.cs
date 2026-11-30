@@ -549,9 +549,19 @@ public static class ScheduledTrainPartExtensions
                 callNotes.AddRange(trainPart.Together(units).Select(g => new FromParkingNote(g.Vehicle) { IsForDeparture = true, AlsoVehicles = g.Also, Sessions = g.Sessions, Settings = settings }));
             else if (options.FromLayover == TractionLayover.LiftedOff)
                 callNotes.AddRange(trainPart.Together(units).Select(g => new LiftOnNote(g.Vehicle) { IsForDeparture = true, AlsoVehicles = g.Also, Sessions = g.Sessions, Settings = settings }));
-            else if (options.HasCoupleNote)
-                callNotes.AddRange(units.Select(u => new CoupleNote(u.Vehicle) { IsForDeparture = true, Sessions = u.Sessions, Settings = settings }));
+            else if (options.HasCoupleNote && !trainPart.IsMadeUpOrBrokenUpAt(trainPart.From))
+                callNotes.AddRange(units.Select(u => new CoupleNote(u.Vehicle) { IsForDeparture = true, IsDriverNote = trainPart.ShowsWagonsetCouplingToLocoDrivers, Sessions = u.Sessions, Settings = settings }));
         }
+
+        // Where the train starts or ends its run it is made up or broken up, so coupling a wagonset there
+        // needs no saying; on the way the station always reads it, and the loco driver as the plan says.
+        // A shunting task is the exception: its one call is both its ends, and the work done there is the
+        // coupling, so a shunting task is always told what to couple and uncouple.
+        private bool IsMadeUpOrBrokenUpAt(StationCall call) =>
+            !trainPart.Train.IsShuntingTask && (call.IsTrainOrigin || call.IsTrainDestination);
+
+        private bool ShowsWagonsetCouplingToLocoDrivers =>
+            trainPart.Schedule?.Plan?.Timetable.Settings.General.ShowWagonsetCouplingToLocoDrivers ?? true;
 
         /// <remarks>
         /// The mirror of <c>AddWagonSetDepartureNotes</c>: putting the wagonset on its other track takes
@@ -568,8 +578,8 @@ public static class ScheduledTrainPartExtensions
                 callNotes.AddRange(trainPart.Together(units).Select(g => new ToParkingNote(g.Vehicle) { IsForArrival = true, AlsoVehicles = g.Also, Sessions = g.Sessions, Settings = settings }));
             else if (options.ToLayover == TractionLayover.LiftedOff)
                 callNotes.AddRange(trainPart.Together(units).Select(g => new LiftOffNote(g.Vehicle) { IsForArrival = true, AlsoVehicles = g.Also, Sessions = g.Sessions, Settings = settings }));
-            else if (options.HasUncoupleNote)
-                callNotes.AddRange(units.Select(u => new UncoupleNote(u.Vehicle) { IsForArrival = true, Sessions = u.Sessions, Settings = settings }));
+            else if (options.HasUncoupleNote && !trainPart.IsMadeUpOrBrokenUpAt(trainPart.To))
+                callNotes.AddRange(units.Select(u => new UncoupleNote(u.Vehicle) { IsForArrival = true, IsDriverNote = trainPart.ShowsWagonsetCouplingToLocoDrivers, Sessions = u.Sessions, Settings = settings }));
         }
 
         // Loading and unloading happen where the part ends, whatever is done with the wagons after that, so

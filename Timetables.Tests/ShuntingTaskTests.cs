@@ -357,6 +357,19 @@ public class ShuntingTaskTests
     }
 
     [TestMethod]
+    public void AShuntingTaskIsToldWhichWagonsetToAttachAndDetach()
+    {
+        // Its one call is both of its ends, yet the coupling is the very work it is there for.
+        var (plan, part) = LocolessWorking();
+        part.WagonSetOptions = new WagonSetOptions();
+        plan.AssignVehicle(part.Schedule!, plan.CreateVehicle(ScheduledObjectType.Wagonset, "Gbs", 7, null), Sessions.All);
+        var notes = part.From.StationNotes(Sessions.All, SessionsSettings.UseSessions(14), plan);
+
+        Assert.ContainsSingle(notes.OfType<CoupleNote>());
+        Assert.ContainsSingle(notes.OfType<UncoupleNote>());
+    }
+
+    [TestMethod]
     public void AWorkingOfShuntingTasksAloneNeedsNoVehicle()
     {
         var (plan, _) = LocolessWorking();

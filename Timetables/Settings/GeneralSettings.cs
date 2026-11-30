@@ -127,4 +127,15 @@ public sealed class GeneralSettings
     /// the font is installed it is used, and elsewhere the report falls back to a font of the same kind.
     /// </remarks>
     public string ReportFontFamily { get; set; } = "";
+
+    /// <summary>
+    /// When <c>true</c>, the loco driver's timetable says where a wagonset is coupled to or uncoupled
+    /// from the train on its way, as the station's dispatch list always does. Default is <c>true</c>.
+    /// </summary>
+    /// <remarks>
+    /// Some meetings leave the coupling to the station, and the driver then only needs to stop. Where the
+    /// train starts or ends its run, neither reader is told: the train is made up or broken up there.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public bool ShowWagonsetCouplingToLocoDrivers { get; set; } = true;
 }

@@ -107,6 +107,10 @@ public static class GeneratedNoteExtensions
                 new(NoteResources.LocomotiveAtEachEnd, Vehicles(front[0], [.. front.Skip(1)]), Vehicles(back[0], [.. back.Skip(1)])),
             UseNote(var so) => new(NoteResources.Use, so),
             WagonsetRemarkNote(var so) => new(NoteResources.WagonsetRemark, WithRemark(so)),
+            // A wagonset is named by its number and class alone: the wagons it lists and its remark are in
+            // the reader's wagonset table already, and repeating them makes a long note of a short errand.
+            CoupleNote(var so, 0) when so.IsWagonSet => new(NoteResources.CoupleWagonsetBeforeDeparture, WagonsetName(so)),
+            UncoupleNote(var so) when so.IsWagonSet => new(NoteResources.UncoupleWagonset, WagonsetName(so)),
             CoupleNote(var so, 0) => new(NoteResources.CoupleToTrain, WithRemark(so)),
             CoupleNote(var so, var position) => new(NoteResources.CoupleToTrainInPosition, WithRemark(so), NoteArg.Plain(position)),
             UncoupleNote(var so) => new(NoteResources.UncoupleFromTrain, so),
@@ -268,6 +272,21 @@ public static class GeneratedNoteExtensions
         return remark.Length == 0
             ? vehicle
             : NoteArg.Markup($"{vehicle.Text} {remark}", $"{vehicle.Html} <i>{WebUtility.HtmlEncode(remark)}</i>");
+    }
+
+    // A wagonset as the reader finds it in the wagonset table (see ScheduledObject.Designation): by its
+    // external id where it has one, an imported wagonset's own name, otherwise by its number padded as in
+    // its composed identity — followed by its own class where it has one, but not the wagons it lists.
+    // The identifier is what is looked for and carries the emphasis; the class beside it is plain.
+    private static NoteArg WagonsetName(ScheduledObject so)
+    {
+        var identifier = NoteArg.Emphasised(so.HasExternalId
+            ? so.ExternalId!.Trim()
+            : so.Number.ToString("D2", System.Globalization.CultureInfo.InvariantCulture));
+        var vehicleClass = so.Class.Trim();
+        return vehicleClass.Length == 0
+            ? identifier
+            : NoteArg.Markup($"{identifier.Text} {vehicleClass}", $"{identifier.Html} {WebUtility.HtmlEncode(vehicleClass)}");
     }
 
     // One vehicle as itself, several as a list with each emphasised as a lone one would be.

@@ -32,7 +32,9 @@ public class VehicleNoteSessionsTests
         ScheduledObjectType vehicleType = ScheduledObjectType.Locomotive,
         Sessions? trainRuns = null,
         Sessions? vehicleAssigned = null,
-        bool carriesWagons = true)
+        bool carriesWagons = true,
+        int fromCall = 0,
+        int toCall = 2)
     {
         TestDataFactory.Init();
         var category = new TrainCategory { Id = 1, Name = "P", Prefix = "P" };
@@ -43,7 +45,7 @@ public class VehicleNoteSessionsTests
         Forward(plan).Sessions = trainRuns ?? Sessions.All;
 
         var schedule = plan.CreateSchedule();
-        var part = schedule.Append(Forward(plan).AsTrainPart).Value;
+        var part = schedule.Append(Forward(plan).AsTrainPart(fromCall, toCall)).Value;
         if (vehicleType == ScheduledObjectType.Wagonset) part.WagonSetOptions = new WagonSetOptions();
         else part.TractionOptions = new TractionOptions();
 
@@ -70,14 +72,111 @@ public class VehicleNoteSessionsTests
     public void AWagonsetIsUncoupledWhereItsPartEnds()
     {
         // The mirror of the couple note at the part's start, and until now the one half that was derived
-        // from the options but never said: HasUncoupleNote was read for traction only.
-        var (plan, part, wagonset) = Arrange(ScheduledObjectType.Wagonset);
+        // from the options but never said: HasUncoupleNote was read for traction only. The part ends on
+        // the way, at Yb: where the train ends its run it is broken up, and nothing is said.
+        var (plan, part, wagonset) = Arrange(ScheduledObjectType.Wagonset, toCall: 1);
 
         var note = ArrivalNotes(plan, part).OfType<UncoupleNote>().Single();
 
         Assert.AreEqual(wagonset, note.ScheduledObject);
         Assert.IsTrue(note.IsForArrival);
-        Assert.AreEqual($"Uncouple {wagonset} from train.", note.ToText);
+        Assert.AreEqual("Detach wagonset 42 T44.", note.ToText, "A wagonset is named by its number and class alone.");
+    }
+
+    [TestMethod]
+    public void AWagonsetIsCoupledBeforeDepartureWhereItsPartStartsOnTheWay()
+    {
+        var (plan, part, wagonset) = Arrange(ScheduledObjectType.Wagonset, fromCall: 1);
+
+        var note = DepartureNotes(plan, part).OfType<CoupleNote>().Single();
+
+        Assert.AreEqual(wagonset, note.ScheduledObject);
+        Assert.IsTrue(note.IsForDeparture);
+        Assert.AreEqual("Before departure, attach wagonset 42 T44.", note.ToText);
+    }
+
+    [TestMethod]
+    public void TheDispatchListIsToldOfAWagonsetCoupledOnTheWay()
+    {
+        var (plan, part, _) = Arrange(ScheduledObjectType.Wagonset, fromCall: 1);
+        var runs = Forward(plan).Sessions;
+
+        Assert.ContainsSingle(part.From.StationNotes(runs, Settings, plan).OfType<CoupleNote>());
+    }
+
+    [TestMethod]
+    public void NoWagonsetIsCoupledWhereTheTrainStartsNorUncoupledWhereItEnds()
+    {
+        // The train is made up at its origin and broken up at its destination; neither reader needs telling.
+        var (plan, part, _) = Arrange(ScheduledObjectType.Wagonset);
+        var runs = Forward(plan).Sessions;
+
+        Assert.IsEmpty(part.From.DriverNotes(runs, Settings, plan).OfType<CoupleNote>());
+        Assert.IsEmpty(part.From.StationNotes(runs, Settings, plan).OfType<CoupleNote>());
+        Assert.IsEmpty(part.To.DriverNotes(runs, Settings, plan).OfType<UncoupleNote>());
+        Assert.IsEmpty(part.To.StationNotes(runs, Settings, plan).OfType<UncoupleNote>());
+    }
+
+    [TestMethod]
+    public void ALocomotiveIsStillCoupledWhereTheTrainStarts()
+    {
+        var (plan, part, locomotive) = Arrange(ScheduledObjectType.Locomotive);
+
+        Assert.AreEqual(locomotive, DepartureNotes(plan, part).OfType<CoupleNote>().Single().ScheduledObject);
+    }
+
+    [TestMethod]
+    public void TheLocoDriverIsNotToldOfWagonsetCouplingWhenThePlanSaysSo()
+    {
+        var (plan, part, _) = Arrange(ScheduledObjectType.Wagonset, toCall: 1);
+        plan.Timetable.Settings.General.ShowWagonsetCouplingToLocoDrivers = false;
+        var runs = Forward(plan).Sessions;
+
+        Assert.IsEmpty(part.To.DriverNotes(runs, Settings, plan).OfType<UncoupleNote>());
+        Assert.ContainsSingle(part.To.StationNotes(runs, Settings, plan).OfType<UncoupleNote>(), "The dispatch list always says it.");
+    }
+
+    [TestMethod]
+    public void TheLocoDriverIsNotToldOfAWagonsetAttachedWhenThePlanSaysSo()
+    {
+        var (plan, part, _) = Arrange(ScheduledObjectType.Wagonset, fromCall: 1);
+        plan.Timetable.Settings.General.ShowWagonsetCouplingToLocoDrivers = false;
+        var runs = Forward(plan).Sessions;
+
+        Assert.IsEmpty(part.From.DriverNotes(runs, Settings, plan).OfType<CoupleNote>());
+        Assert.ContainsSingle(part.From.StationNotes(runs, Settings, plan).OfType<CoupleNote>(), "The dispatch list always says it.");
+    }
+
+    [TestMethod]
+    public void AWagonsetWithoutAClassIsNamedByItsNumber()
+    {
+        var (plan, part, wagonset) = Arrange(ScheduledObjectType.Wagonset, toCall: 1);
+        wagonset.Class = "";
+
+        Assert.AreEqual("Detach wagonset 42.", ArrivalNotes(plan, part).OfType<UncoupleNote>().Single().ToText);
+    }
+
+    [TestMethod]
+    public void AnImportedWagonsetIsNamedByItsExternalId()
+    {
+        // The wagonset table shows an imported wagonset by its external id, and the number XPLN gives it
+        // may be no more than its source row.
+        var (plan, part, wagonset) = Arrange(ScheduledObjectType.Wagonset, toCall: 1);
+        wagonset.ExternalId = "GS A";
+
+        Assert.AreEqual("Detach wagonset GS A T44.", ArrivalNotes(plan, part).OfType<UncoupleNote>().Single().ToText);
+    }
+
+    [TestMethod]
+    public void WagonsetCouplingReadsInDanish()
+    {
+        var (plan, arriving, _) = Arrange(ScheduledObjectType.Wagonset, toCall: 1);
+        var departing = plan.Schedules.Single().Add(Forward(plan).AsTrainPart(1, 2));
+        departing.WagonSetOptions = new WagonSetOptions();
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("da-DK");
+
+        Assert.AreEqual("Afsæt vognsæt 42 T44.", ArrivalNotes(plan, arriving).OfType<UncoupleNote>().Single().ToText);
+        Assert.AreEqual("Før afgang, indsæt vognsæt 42 T44.", DepartureNotes(plan, departing).OfType<CoupleNote>().Single().ToText);
     }
 
     [TestMethod]
@@ -256,9 +355,10 @@ public class VehicleNoteSessionsTests
         // A locomotive and the wagonset it hauls give two parts over the same two calls, and a part is
         // equal to any part over those calls — so both resolve to both vehicles. Each vehicle's note is
         // built twice and must collapse, sessions and formatting included.
-        var (plan, part, _) = Arrange(ScheduledObjectType.Locomotive, vehicleAssigned: Sessions.FromSessionNumbers(1, 3), carriesWagons: false);
+        // Both start on the way, at Yb: where the train starts its run no wagonset is coupled.
+        var (plan, part, _) = Arrange(ScheduledObjectType.Locomotive, vehicleAssigned: Sessions.FromSessionNumbers(1, 3), carriesWagons: false, fromCall: 1);
         var wagons = plan.CreateSchedule();
-        var wagonPart = wagons.Append(Forward(plan).AsTrainPart).Value;
+        var wagonPart = wagons.Append(Forward(plan).AsTrainPart(1, 2)).Value;
         wagonPart.WagonSetOptions = new WagonSetOptions();
         plan.AssignVehicle(wagons, plan.CreateVehicle(ScheduledObjectType.Wagonset, "Bo", 7, null), Sessions.All);
 
