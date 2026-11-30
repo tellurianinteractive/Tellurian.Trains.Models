@@ -1,6 +1,6 @@
 name: Build, test and publish NuGet packages
 
-# Every push and pull request builds the solution and runs all tests.
+# Every push to any branch, every pull request and every manual run builds the solution and runs all tests.
 # Push to master: also packs the five Tellurian.Trains.Models.* packages and pushes them to nuget.org when nuget.org has no
 # Tellurian.Trains.Models.Layouts with <Version> from Directory.Build.props yet. All packages share that version, so bumping it
 # publishes all five.
@@ -8,7 +8,6 @@ name: Build, test and publish NuGet packages
 
 on:
   push:
-    branches: [master]
   pull_request:
   workflow_dispatch:
 

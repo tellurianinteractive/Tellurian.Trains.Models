@@ -109,7 +109,7 @@ Test projects use MSTest.Sdk (version in `global.json`) with the Microsoft.Testi
 
 Single workflow (`.github/workflows/publish.yml`; the file name is part of the nuget.org Trusted Publishing policy: owner `tellurian`, repository `tellurianinteractive/Tellurian.Trains.Models`, workflow `publish.yml`, environment `nuget`, so never rename it). The .NET SDK comes from `global.json`. Two jobs:
 
-1. **test** - Every push to `master`, every pull request and every manual run: builds the solution in Release and runs all five test projects
+1. **test** - Every push to any branch, every pull request and every manual run: builds the solution in Release and runs all five test projects
 2. **publish** - Only on a push to `master` (or a manual run on `master`), after the tests pass, and only when nuget.org has no `Tellurian.Trains.Models.Layouts` with the `<Version>` in `Directory.Build.props` yet (a manual run publishes the packages still missing): packs the five packages and pushes them to NuGet.org with Trusted Publishing
 
 To release, bump `<Version>` in `Directory.Build.props` and push to `master`. No tags are pushed by hand.
