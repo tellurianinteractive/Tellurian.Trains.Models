@@ -637,6 +637,24 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Before departure, attach wagonset {0}..
+        /// </summary>
+        internal static string CoupleWagonsetBeforeDeparture {
+            get {
+                return ResourceManager.GetString("CoupleWagonsetBeforeDeparture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Detach wagonset {0}..
+        /// </summary>
+        internal static string UncoupleWagonset {
+            get {
+                return ResourceManager.GetString("UncoupleWagonset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Uncouple {0} from train..
         /// </summary>
         internal static string UncoupleFromTrain {

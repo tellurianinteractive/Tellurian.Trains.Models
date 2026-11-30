@@ -85,6 +85,14 @@
   <data name="UnloadWagonsAndReturn" xml:space="preserve">
     <value>Unload {0} and carry the goods back to {1}.</value>
   </data>
+  <data name="CoupleWagonsetBeforeDeparture" xml:space="preserve">
+    <value>Before departure, attach wagonset {0}.</value>
+    <comment>{0}=wagonset number and class</comment>
+  </data>
+  <data name="UncoupleWagonset" xml:space="preserve">
+    <value>Detach wagonset {0}.</value>
+    <comment>{0}=wagonset number and class</comment>
+  </data>
   <data name="UncoupleFromTrain" xml:space="preserve">
     <value>Uncouple {0} from train.</value>
     <comment>{0}=vehicle</comment>

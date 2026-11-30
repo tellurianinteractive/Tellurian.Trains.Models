@@ -82,6 +82,14 @@
   <data name="UnloadWagonsAndReturn" xml:space="preserve">
     <value>{0} entladen und das Gut nach {1} zurückbringen.</value>
   </data>
+  <data name="CoupleWagonsetBeforeDeparture" xml:space="preserve">
+    <value>Vor Abfahrt Wagengruppe {0} beistellen.</value>
+    <comment>{0}=wagonset number and class</comment>
+  </data>
+  <data name="UncoupleWagonset" xml:space="preserve">
+    <value>Wagengruppe {0} absetzen.</value>
+    <comment>{0}=wagonset number and class</comment>
+  </data>
   <data name="UncoupleFromTrain" xml:space="preserve">
     <value>{0} vom Zug abkuppeln.</value>
   </data>

@@ -33,6 +33,18 @@ public sealed class PlanFileTests
     }
 
     [TestMethod]
+    public void WagonsetCouplingKeptFromLocoDriversIsReadBack()
+    {
+        // The setting defaults to true, so a value lost on the way would silently turn it back on.
+        var plan = ReadVarnamo();
+        plan.Timetable.Settings.General.ShowWagonsetCouplingToLocoDrivers = false;
+
+        var restored = PlanFile.Read(PlanFile.Write(plan));
+
+        Assert.IsFalse(restored.Timetable.Settings.General.ShowWagonsetCouplingToLocoDrivers);
+    }
+
+    [TestMethod]
     public void APlanReadsTheSameAfterBeingWrittenInTheEnvelope()
     {
         var plan = ReadVarnamo();

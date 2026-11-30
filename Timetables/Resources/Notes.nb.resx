@@ -82,6 +82,14 @@
   <data name="UnloadWagonsAndReturn" xml:space="preserve">
     <value>Loss {0} og bær tilbake godset til {1}.</value>
   </data>
+  <data name="CoupleWagonsetBeforeDeparture" xml:space="preserve">
+    <value>Før avgang, sett inn vognsett {0}.</value>
+    <comment>{0}=wagonset number and class</comment>
+  </data>
+  <data name="UncoupleWagonset" xml:space="preserve">
+    <value>Sett av vognsett {0}.</value>
+    <comment>{0}=wagonset number and class</comment>
+  </data>
   <data name="UncoupleFromTrain" xml:space="preserve">
     <value>Koble {0} fra toget.</value>
   </data>
