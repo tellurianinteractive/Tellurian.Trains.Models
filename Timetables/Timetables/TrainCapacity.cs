@@ -44,7 +44,7 @@ public readonly struct TrainCapacity
 /// <summary>
 /// Provides extension methods for <see cref="TrainCapacity"/>.
 /// </summary>
-public static class TrainLengthExtensions
+public static class TrainCapacityExtensions
 {
     extension(TrainCapacity capacity)
     {

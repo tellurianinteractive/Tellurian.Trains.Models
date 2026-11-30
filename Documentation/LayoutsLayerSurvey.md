@@ -1,6 +1,6 @@
 # Survey: what the Layouts layer needs for Module Draw to work with it alone
 
-> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository. It also predates the rename of 2026-11-29: what it calls a hall is now a **locality drawing** and a hall plan a **layout drawing** (`Hall` → `LocalityDrawing`, `HallPlan` → `LayoutDrawing`, `DrawnLayout` → `LayoutDrawingContent`); `RELEASENOTES.md` lists these names too.
 
 Written 2026-11-20. Read-only: nothing was changed in either repository. A small throw-away console project was built outside the repositories to check what source-generated JSON can do (section 4.4); nothing else was built or run.
 

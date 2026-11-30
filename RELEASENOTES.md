@@ -133,13 +133,15 @@ as `.hall.json` or `.hallplan.json` is saved as `.locality.json` or `.layoutdraw
 - **Lists and cancellation in the catalogue services.** `ICompaniesService.GetAllCompaniesAsync` (was
   `GetAllCompaiesAsync`) and `ITrainCategoriesService.GetAllTrainCategoriesAsync` take a `CancellationToken` and return
   `IReadOnlyList<T>`. All import and export services pass the token on to their reading and writing.
+- **Names.** `TrainLengthExtensions` is `TrainCapacityExtensions`. `XlsxDataSetProvider` takes an
+  `ILogger<XlsxDataSetProvider>`, as `OdsDataSetProvider` takes an `ILogger<OdsDataSetProvider>`.
 - **Spelling.** `CommonDayPatterns.Thuesday` is `Tuesday`; `DataSetConfiguration.BackgroundColorColumIndex` is
   `BackgroundColorColumnIndex`; the parameter of `IDataSetProvider.ImportDataSet` is `configuration`.
-- **Sealed:** `CompaniesFromJsonService`, `EmptyCompaniesService`, `JsonExportService`, `JsonImportService`,
+- **Sealed:** `CompaniesFromJsonService`, `JsonExportService`, `JsonImportService`,
   `TrainCategoriesFromCsvService`, `DatabaseExportService`, `DatabaseImportService`, `PlanDbContext`,
   `DataSetConfiguration` and `WorksheetConfiguration`.
 - **No longer public:** the plan file migration steps `SchemaVersion1` to `SchemaVersion7` (use
   `PlanFileMigrations.All`), `ClassNames`, `DrawnLayoutJsonConverter` and, in the XPLN importer, `StringExtensions` and
   `LayoutExtensions` (was `LayoutExtenstions`).
-- **Removed:** the Microsoft Access importer; the reflection-based JSON helpers on `ImportResult<T>` (`Json()` and
+- **Removed:** `EmptyCompaniesService` (XPLN no longer needs a companies service); the Microsoft Access importer; the reflection-based JSON helpers on `ImportResult<T>` (`Json()` and
   `Write()`); the Planning utilities, which moved with the Timetable Planner to its own repository.

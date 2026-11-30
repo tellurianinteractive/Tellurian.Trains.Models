@@ -11,7 +11,7 @@ namespace Tellurian.Trains.Models.Timetables.Xpln.DataSetProviders;
 /// and extract worksheet data.
 /// </summary>
 /// <param name="logger">Logger for recording import progress and errors.</param>
-public sealed class XlsxDataSetProvider(ILogger logger) : IDataSetProvider
+public sealed class XlsxDataSetProvider(ILogger<XlsxDataSetProvider> logger) : IDataSetProvider
 {
     private readonly ILogger Logger = logger;
 

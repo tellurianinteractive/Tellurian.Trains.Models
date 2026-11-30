@@ -67,6 +67,29 @@ public sealed class CamelCaseEnumConverterTests
     }
 
     [TestMethod]
+    [DataRow(DrawingFileKind.Locality, DrawingFileKind.Layout, """{"kind":"hall","optionalKind":"hallPlan"}""")]
+    [DataRow(DrawingFileKind.Module, null, """{"kind":"module","optionalKind":null}""")]
+    [DataRow(DrawingFileKind.Layout, DrawingFileKind.EndProfile, """{"kind":"hallPlan","optionalKind":"endProfile"}""")]
+    public void WritesThroughASourceGeneratedContext(DrawingFileKind kind, DrawingFileKind? optionalKind, string expected)
+    {
+        var json = JsonSerializer.Serialize(new DrawingFileKinds(kind, optionalKind), CamelCaseEnumConverterJsonContext.Default.DrawingFileKinds);
+
+        Assert.AreEqual(expected, json);
+    }
+
+    [TestMethod]
+    [DataRow("""{"kind":"hall","optionalKind":"HALLPLAN"}""", DrawingFileKind.Locality, DrawingFileKind.Layout)]
+    [DataRow("""{"kind":"Locality","optionalKind":"layout"}""", DrawingFileKind.Locality, DrawingFileKind.Layout)]
+    [DataRow("""{"kind":"module","optionalKind":null}""", DrawingFileKind.Module, null)]
+    [DataRow("""{"kind":"catalogue"}""", DrawingFileKind.Catalogue, null)]
+    public void ReadsThroughASourceGeneratedContext(string json, DrawingFileKind expectedKind, DrawingFileKind? expectedOptionalKind)
+    {
+        var kinds = JsonSerializer.Deserialize(json, CamelCaseEnumConverterJsonContext.Default.DrawingFileKinds);
+
+        Assert.AreEqual(new DrawingFileKinds(expectedKind, expectedOptionalKind), kinds);
+    }
+
+    [TestMethod]
     public void ANumberIsStillRead()
     {
         Assert.AreEqual(DrawingFileKind.Locality, JsonSerializer.Deserialize<DrawingFileKind>("2", Options));

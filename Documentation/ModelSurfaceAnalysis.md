@@ -1,6 +1,6 @@
 # What the shared model needs to expose: the planner and the Module Registry
 
-> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository.
+> The package, project and namespace names in this document are those of the time it was written. The model is now in the Tellurian.Trains.Models packages (formerly Tellurian.Trains.Schedules); `RELEASENOTES.md` maps the old names to the new ones, and the planner is in the Tellurian.Trains.Planning repository. It also predates the rename of 2026-11-29: what it calls a hall is now a **locality drawing** and a hall plan a **layout drawing** (`Hall` → `LocalityDrawing`, `HallPlan` → `LayoutDrawing`, `DrawnLayout` → `LayoutDrawingContent`); `RELEASENOTES.md` lists these names too.
 
 Written 2026-11-28 as a read-only analysis; nothing was changed. It asks what `Model.Layouts` (with the drawing types moved from Module Draw) has to expose to meet two requirements, and what can go back to being Module Draw's own business. It was checked against the source of this repository, Module Draw (`Tellurian.Trains.Drawing`, packages 4.4.4) and the Module Registry (`Modules Registry App`, packages 4.4.0) as they are in their working copies.
 
