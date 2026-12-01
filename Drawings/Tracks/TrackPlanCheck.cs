@@ -1,0 +1,103 @@
+using Tellurian.Trains.Models.Drawings.Geometry;
+
+namespace Tellurian.Trains.Models.Drawings;
+
+/// <summary>What is wrong with a point of a module's track plan (<see cref="TrackPlanCheck"/>).</summary>
+public enum TrackPlanProblemCode
+{
+    /// <summary>Three tracks meet, but not as a turnout: no one of them leads in with the other two leading out.</summary>
+    NotATurnout,
+
+    /// <summary>Four or more track directions meet at one point.</summary>
+    TooManyTracksMeet,
+
+    /// <summary>A track ends at an end plate, but not at one of its end profile's track positions.</summary>
+    TrackOffEndProfile,
+
+    /// <summary>A track of an end profile has no drawn track joined to it.</summary>
+    EndProfileTrackNotJoined,
+}
+
+/// <summary>A problem of a module's track plan, and where it is.</summary>
+public sealed record TrackPlanProblem(TrackPlanProblemCode Code, Point At);
+
+/// <summary>
+/// Checks a module's track plan (spec MD-6, MD-7): where tracks meet, three as a turnout, one leading in and two out, and
+/// not four or more; and at the end plates, every track on one of the end profile's track positions, within the joint
+/// tolerance, and every end profile track with a track joined to it.
+/// </summary>
+public static class TrackPlanCheck
+{
+    /// <summary>
+    /// Two directions are counted as the same way when they are less than this many degrees apart: the two outgoing tracks
+    /// of a turnout both go on from the track coming in. No turnout branches off more steeply, and a limit well below a
+    /// right angle keeps a branch drawn at a right angle, a hair off on screen, from passing as a turnout.
+    /// </summary>
+    public const double SameWay = 60;
+
+    /// <summary>The problems of <paramref name="drawing"/>'s track plan, with <paramref name="tolerance"/> mm at the end plates.</summary>
+    public static IReadOnlyList<TrackPlanProblem> Problems(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles, double tolerance)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(endProfiles);
+        var network = new TrackNetwork(drawing);
+        var problems = new List<TrackPlanProblem>();
+
+        var checkedPoints = new List<Point>();
+        foreach (var end in network.Lines.SelectMany(l => l.Ends))
+        {
+            if (checkedPoints.Any(p => p.IsCloseTo(end, TrackNetwork.JoinTolerance))) continue;
+            checkedPoints.Add(end);
+            var directions = Directions(network, end);
+            if (directions.Count >= 4) problems.Add(new(TrackPlanProblemCode.TooManyTracksMeet, end));
+            else if (directions.Count == 3 && !IsTurnout(directions)) problems.Add(new(TrackPlanProblemCode.NotATurnout, end));
+        }
+
+        var positions = drawing.Exits
+            .SelectMany(e => endProfiles(e.EndProfile.Id) is { } profile ? ModuleGeometry.TrackPositions(e, profile) : [])
+            .Select(p => p.Position)
+            .ToList();
+        foreach (var end in network.Lines.SelectMany(l => l.Ends).Where(e => TrackNetwork.IsAtExit(e, drawing, endProfiles)))
+        {
+            if (!positions.Any(p => p.IsCloseTo(end, tolerance)) && !problems.Any(p => p.Code == TrackPlanProblemCode.TrackOffEndProfile && p.At.IsCloseTo(end, TrackNetwork.JoinTolerance)))
+                problems.Add(new(TrackPlanProblemCode.TrackOffEndProfile, end));
+        }
+        problems.AddRange(ModuleGeometry.OpenTrackPositions(drawing, endProfiles)
+            .Select(p => new TrackPlanProblem(TrackPlanProblemCode.EndProfileTrackNotJoined, p.Position)));
+        return problems;
+    }
+
+    /// <summary>
+    /// The directions tracks leave <paramref name="point"/> in: one along a track that ends there, two along a track it lies
+    /// on between its ends.
+    /// </summary>
+    private static List<Vector> Directions(TrackNetwork network, Point point)
+    {
+        var directions = new List<Vector>();
+        foreach (var line in network.Lines.Where(l => l.Passes(point)))
+        {
+            var path = line.Path;
+            if (path.Start.IsCloseTo(point, TrackNetwork.JoinTolerance)) directions.Add(path.StartPose.Forward);
+            else if (path.End.IsCloseTo(point, TrackNetwork.JoinTolerance)) directions.Add(-path.EndPose.Forward);
+            else
+            {
+                var forward = path.Project(point).Pose.Forward;
+                directions.Add(forward);
+                directions.Add(-forward);
+            }
+        }
+        return directions;
+    }
+
+    /// <summary>Whether three directions are a turnout: one of them, turned round, goes the same way as both the others.</summary>
+    private static bool IsTurnout(IReadOnlyList<Vector> directions)
+    {
+        var limit = Math.Cos(SameWay * Math.PI / 180);
+        for (var i = 0; i < 3; i++)
+        {
+            var coming = -directions[i];
+            if (Enumerable.Range(0, 3).Where(j => j != i).All(j => coming.Dot(directions[j]) > limit)) return true;
+        }
+        return false;
+    }
+}

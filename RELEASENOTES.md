@@ -19,6 +19,9 @@ Released 2026-12-01.
   into the tools' world coordinates. The script only forwards events, cancels the browser's own scrolling and sets the
   viewBox it is given. `DrawingCanvas.ViewChanged`, `PointerDown`, `PointerMove` and `PointerUp` stay public, for tests,
   but are no longer called from script.
+- **Track plan checks**: `TrackPlanCheck.Problems` reports where three tracks meet but not as a turnout (one in, two
+  out), where four or more meet, a track ending at an end plate off its end profile's track positions, and an end profile
+  track with no track joined to it (`TrackPlanProblem`, `TrackPlanProblemCode`).
 - **Parallel polylines and a grid from a corner**: `Polyline.Offset` gives the open polyline parallel to another at a
   distance, the moved edges meeting where they cross, so the distance is the same at a bend too, e.g. a track parallel to
   another at a centre distance. `DrawingCanvas.GridSpacing` and `GridOrigin` (also on `ModuleView`) show the grid an editor
