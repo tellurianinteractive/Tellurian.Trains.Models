@@ -6,14 +6,21 @@ namespace Tellurian.Trains.Models.Drawings.Components;
 /// </summary>
 public sealed record MeasureFrame(MeasureOrigin Kind, Point Origin)
 {
-    /// <summary>Rail top and the centre line: the stored coordinates.</summary>
+    /// <summary>Rail top and the stored centre line: the stored coordinates.</summary>
     public static MeasureFrame RailTopCentre { get; } = new(MeasureOrigin.RailTopCentre, Point.Origin);
 
-    /// <summary>The frame of <paramref name="kind"/> for <paramref name="profile"/>; a profile without a plate uses rail top.</summary>
-    public static MeasureFrame For(EndProfile profile, MeasureOrigin kind) =>
-        kind == MeasureOrigin.PlateLowerLeft && PlateShape.From(profile) is { } plate
-            ? new(kind, new(plate.Left, plate.Bottom))
-            : RailTopCentre;
+    /// <summary>
+    /// The frame of <paramref name="kind"/> for <paramref name="profile"/>. Rail top and centre measures from the middle
+    /// of the plate as it is now, so it stays centred when one side of the plate is widened; a profile without a plate
+    /// uses the stored coordinates.
+    /// </summary>
+    public static MeasureFrame For(EndProfile profile, MeasureOrigin kind)
+    {
+        if (PlateShape.From(profile) is not { } plate) return RailTopCentre;
+        if (kind == MeasureOrigin.PlateLowerLeft) return new(kind, new(plate.Left, plate.Bottom));
+        var middle = (plate.Left + plate.Right) / 2;
+        return Math.Abs(middle) <= Tolerance.Length ? RailTopCentre : new(MeasureOrigin.RailTopCentre, new(middle, 0));
+    }
 
     /// <summary>A stored point in this frame.</summary>
     public Point ToDisplay(Point point) => new(point.X - Origin.X, point.Y - Origin.Y);

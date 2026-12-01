@@ -1,5 +1,17 @@
 # Release notes
 
+## Release 1.1.3
+
+Released 2026-12-01.
+
+### Drawings
+
+- **Rail top and centre follows the plate**: `MeasureFrame.For` with `MeasureOrigin.RailTopCentre` measures X from the
+  middle of the plate as it is now, not from the stored centre line, so it stays centred after one side of the plate is
+  widened. Heights are still from rail top, and a profile without a plate, or with a plate centred on the stored centre
+  line, still gets `MeasureFrame.RailTopCentre`. `EndProfileSheetView` measures the same way.
+- `PlateShape.Encloses(center, radius)` tells whether a circle, such as a screw hole, lies wholly within the plate.
+
 ## Release 1.1.1
 
 Released 2026-11-30.

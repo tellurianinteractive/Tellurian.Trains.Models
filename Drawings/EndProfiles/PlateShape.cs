@@ -144,6 +144,24 @@ public sealed record PlateShape : ExtensibleRecord
     }
 
     /// <summary>
+    /// Whether a circle at <paramref name="center"/> with <paramref name="radius"/>, e.g. a screw hole, lies wholly within
+    /// the plate: between its sides, above its bottom and below its upper edge.
+    /// </summary>
+    public bool Encloses(Point center, double radius)
+    {
+        if (center.X - radius < Left - Tolerance.Length || center.X + radius > Right + Tolerance.Length || center.Y - radius < Bottom - Tolerance.Length) return false;
+        // The upper edge is checked across the circle's width, against the height of the circle's top there.
+        const int Samples = 16;
+        for (var i = 0; i <= Samples; i++)
+        {
+            var dx = radius * (2.0 * i / Samples - 1);
+            var top = center.Y + Math.Sqrt(Math.Max(0, radius * radius - dx * dx));
+            if (EdgeHeightAt(center.X + dx) is not { } edge || top > edge + Tolerance.Length) return false;
+        }
+        return true;
+    }
+
+    /// <summary>
     /// Whether the upper edge is level at <paramref name="y"/> all the way from <paramref name="left"/> to
     /// <paramref name="right"/>, inside the plate, e.g. under a track's underside.
     /// </summary>

@@ -28,6 +28,18 @@ public sealed class MeasureFrameTests
     }
 
     [TestMethod]
+    public void RailTopFrameMeasuresFromTheMiddleOfAWidenedPlate()
+    {
+        var plate = new PlateShape([new(-250, -4), new(0, 0), new(350, -4)], -104);
+        var profile = Profile().With(edited => { edited.Outline = plate.Outline(); edited.GroundLine = plate.GroundLine(); });
+        var frame = MeasureFrame.For(profile, MeasureOrigin.RailTopCentre);
+        Assert.AreEqual(new Point(50, 0), frame.Origin, "The right side widened by 100 mm moves the middle 50 mm right.");
+        Assert.AreEqual(-50, frame.ToDisplayX(0), "A track on the stored centre line is 50 mm left of the middle.");
+        Assert.AreEqual(0, frame.ToDisplayY(0), "Heights are still from rail top.");
+        Assert.AreEqual(100, frame.FromDisplayX(50));
+    }
+
+    [TestMethod]
     public void LowerLeftFrameMeasuresFromThePlateCorner()
     {
         var frame = MeasureFrame.For(Profile(), MeasureOrigin.PlateLowerLeft);

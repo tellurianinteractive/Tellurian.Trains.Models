@@ -1,5 +1,5 @@
 @* An end profile with its measures, as Module Draw prints it (EndProfileSheet): the plate, tracks and holes with their
-   dimensions measured from rail top and the centre line, and the designation as title. A plain SVG without script, so
+   dimensions measured from rail top and the middle of the plate, and the designation as title. A plain SVG without script, so
    it works on a static page, such as the Module Registry's, and prints. *@
 @if (_profile is null || _sheet is null)
 {
@@ -60,6 +60,6 @@ else
                 _profile = null;
             }
         }
-        _sheet = _profile is null ? null : EndProfileSheet.Create(_profile, MeasureFrame.RailTopCentre, Details);
+        _sheet = _profile is null ? null : EndProfileSheet.Create(_profile, MeasureFrame.For(_profile, MeasureOrigin.RailTopCentre), Details);
     }
 }
