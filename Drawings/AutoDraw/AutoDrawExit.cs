@@ -28,6 +28,13 @@ public sealed record AutoDrawExit : ExtensibleRecord
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double PlateOffset { get; init; }
 
+    /// <summary>
+    /// The label of the exit whose end plate this exit is on, beside that exit's end profile; null for an exit with an end
+    /// plate of its own. One plate can carry several end profiles, each at its own <see cref="PlateOffset"/>.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? OnPlateOf { get; init; }
+
     /// <summary>Whether the exit has no end profile yet: only its end plate is drawn.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasNoEndProfile => EndProfileId is null && string.IsNullOrWhiteSpace(EndProfile);

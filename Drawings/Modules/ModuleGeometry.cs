@@ -42,6 +42,38 @@ public static class ModuleGeometry
             .Select(t => new Pose(ToPlan(exit, t.Offset), exit.Pose.Heading))];
 
     /// <summary>
+    /// The track positions of the drawing's end profiles (<see cref="TrackPositions"/>) that no drawn track starts or ends at:
+    /// where the tracks drawn inside the module are to be joined to the end profiles, e.g. on a station drawn without through
+    /// tracks. Exits whose end profile isn't available have none.
+    /// </summary>
+    public static IReadOnlyList<Pose> OpenTrackPositions(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(endProfiles);
+        var ends = drawing.TrackElements.SelectMany(t => t.Routes()).SelectMany(r => new[] { r.Start, r.End }).ToList();
+        return [.. drawing.Exits
+            .SelectMany(e => endProfiles(e.EndProfile.Id) is { } profile ? TrackPositions(e, profile) : [])
+            .Where(p => !ends.Any(end => end.IsCloseTo(p.Position, TrackNetwork.JoinTolerance)))];
+    }
+
+    /// <summary>
+    /// The ends of the drawing's tracks that join no other track and aren't at an exit: where tracks are to be continued,
+    /// e.g. the inner end of the straight track from an end plate on a station drawn without through tracks. An end at a
+    /// buffer stop isn't free.
+    /// </summary>
+    public static IReadOnlyList<Point> FreeTrackEnds(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(endProfiles);
+        var ends = drawing.TrackElements.SelectMany(t => t.Routes()).SelectMany(r => new[] { r.Start, r.End }).ToList();
+        var stops = drawing.TrackElements.OfType<BufferStop>().Select(b => b.Pose.Position).ToList();
+        return [.. ends
+            .Where(end => ends.Count(other => other.IsCloseTo(end, TrackNetwork.JoinTolerance)) == 1)
+            .Where(end => !stops.Any(stop => stop.IsCloseTo(end, TrackNetwork.JoinTolerance)))
+            .Where(end => !TrackNetwork.IsAtExit(end, drawing, endProfiles))];
+    }
+
+    /// <summary>
     /// The outline of the drawing: the end plates and the sides between them, counter-clockwise.
     /// Null when the drawing has no sides.
     /// </summary>

@@ -27,6 +27,25 @@
         stroke-opacity: 0.55;
     }
 
+/* Where the tracks drawn inside the module are to be joined to an end profile's tracks. */
+.md-open-track {
+    stroke: var(--track-color, #1f5fbf);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+    stroke-linecap: round;
+}
+
+.md-open-track-end {
+    fill: var(--track-color, #1f5fbf);
+}
+
+/* A track end that joins nothing yet: a ring, where tracks continue. */
+.md-free-track-end {
+    fill: var(--drawing-background, #ffffff);
+    stroke: var(--track-color, #1f5fbf);
+    stroke-width: 2;
+}
+
 /* End profile shading (ModuleDrawing §9.1): dark where the profile is above rail top, light where it is below. */
 .md-profile {
     stroke: none;
