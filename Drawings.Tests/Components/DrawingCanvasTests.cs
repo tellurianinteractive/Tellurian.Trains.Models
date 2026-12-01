@@ -269,4 +269,22 @@ public sealed class DrawingCanvasTests
         canvas.InvokeAsync(() => canvas.Instance.Wheel(pointer.X, pointer.Y, -100, 0)).Wait();
         Assert.IsTrue(view.ScreenToWorld(pointer).IsCloseTo(under), $"{view.ScreenToWorld(pointer)} should stay at {under}.");
     }
+
+    // A grid of 10 mm from a corner at (-250, 300): its lines start there, and it is shown as long as it isn't too fine.
+    [TestMethod]
+    public void GridStartsAtItsOriginWithTheGivenSpacing()
+    {
+        using var context = Context();
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, View with { Scale = 1 })
+            .Add(c => c.GridSpacing, 10.0)
+            .Add(c => c.GridOrigin, new Point(-250, 300)));
+
+        var pattern = canvas.Find("pattern.drawing-grid");
+        Assert.AreEqual("10", pattern.GetAttribute("width"));
+        Assert.AreEqual(("-250", "-300"), (pattern.GetAttribute("x"), pattern.GetAttribute("y")), "SVG Y points down.");
+
+        canvas.Render(p => p.Add(c => c.Viewport, View with { Scale = 0.1 }));
+        Assert.AreNotEqual("10", canvas.Find("pattern.drawing-grid").GetAttribute("width"), "1 px between lines is too fine to show.");
+    }
 }

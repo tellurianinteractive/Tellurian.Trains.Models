@@ -19,6 +19,10 @@ Released 2026-12-01.
   into the tools' world coordinates. The script only forwards events, cancels the browser's own scrolling and sets the
   viewBox it is given. `DrawingCanvas.ViewChanged`, `PointerDown`, `PointerMove` and `PointerUp` stay public, for tests,
   but are no longer called from script.
+- **Parallel polylines and a grid from a corner**: `Polyline.Offset` gives the open polyline parallel to another at a
+  distance, the moved edges meeting where they cross, so the distance is the same at a bend too, e.g. a track parallel to
+  another at a centre distance. `DrawingCanvas.GridSpacing` and `GridOrigin` (also on `ModuleView`) show the grid an editor
+  snaps to, from the corner its coordinates are measured from; a spacing too fine for the zoom shows the zoom's own.
 - **Tracks joined anywhere on another track**: the track network treats a track end lying on another track, also between
   its points, as joined to it, as a siding drawn as a polyline branching off the main track (spec MD-6). The stub mark,
   reaching an exit and `ModuleGeometry.FreeTrackEnds` follow; two tracks crossing without an end there aren't joined.

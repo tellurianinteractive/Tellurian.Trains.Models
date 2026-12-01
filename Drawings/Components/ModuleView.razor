@@ -129,7 +129,7 @@ else
                 }
             }
         </g>;
-    <DrawingCanvas @ref="_canvas" FitText="@FitText" Viewport="_view" ViewportChanged="OnViewChanged" AutoFit="_bounds" ShowGrid="ShowGrid" ShowScaleBar="ShowScaleBar"
+    <DrawingCanvas @ref="_canvas" FitText="@FitText" Viewport="_view" ViewportChanged="OnViewChanged" AutoFit="_bounds" ShowGrid="ShowGrid" GridSpacing="GridSpacing" GridOrigin="GridOrigin" ShowScaleBar="ShowScaleBar"
                    PanWithPrimaryButton="!IsEditable" Label="@(Label ?? _module?.Title)" Class="module-view"
                    OnPointerDown="OnPointerDown" OnPointerMove="OnPointerMove" OnPointerUp="OnPointerUp" OnKeyDownCallback="OnKeyDown" Overlay="Overlay">
         @content
@@ -242,6 +242,12 @@ else
     /// </summary>
     [Parameter] public string? PrintTitle { get; set; }
     [Parameter] public bool ShowGrid { get; set; }
+
+    /// <summary>The grid's spacing, mm, e.g. the one an editor snaps to (<see cref="DrawingCanvas.GridSpacing"/>); null follows the zoom.</summary>
+    [Parameter] public double? GridSpacing { get; set; }
+
+    /// <summary>Where the grid's lines start (<see cref="DrawingCanvas.GridOrigin"/>).</summary>
+    [Parameter] public Point GridOrigin { get; set; }
     [Parameter] public bool ShowScaleBar { get; set; } = true;
     [Parameter] public string Error { get; set; } = "The module can't be shown.";
     [Parameter] public string? Label { get; set; }

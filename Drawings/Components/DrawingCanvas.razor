@@ -7,14 +7,14 @@
          tabindex="0" role="img" aria-label="@Label" @onkeydown="OnKeyDown">
         @if (ShowGrid)
         {
-            var spacing = NiceSteps.GridSpacing(CurrentView.Scale);
+            var spacing = GridSpacing is > 0 and var chosen && chosen * CurrentView.Scale >= MinimumGridPixels ? chosen : NiceSteps.GridSpacing(CurrentView.Scale);
             var major = spacing * MajorGridEvery;
             var visible = CurrentView.VisibleWorld.Inflated(Math.Max(CurrentView.VisibleWorld.Width, CurrentView.VisibleWorld.Height));
             <defs>
-                <pattern id="@($"{_id}-grid")" class="drawing-grid" width="@SvgPath.Number(spacing)" height="@SvgPath.Number(spacing)" patternUnits="userSpaceOnUse">
+                <pattern id="@($"{_id}-grid")" class="drawing-grid" x="@SvgPath.Number(GridOrigin.X)" y="@SvgPath.Number(-GridOrigin.Y)" width="@SvgPath.Number(spacing)" height="@SvgPath.Number(spacing)" patternUnits="userSpaceOnUse">
                     <path d="@($"M {SvgPath.Number(spacing)} 0 L 0 0 0 {SvgPath.Number(spacing)}")" class="drawing-grid-minor" />
                 </pattern>
-                <pattern id="@($"{_id}-grid-major")" width="@SvgPath.Number(major)" height="@SvgPath.Number(major)" patternUnits="userSpaceOnUse">
+                <pattern id="@($"{_id}-grid-major")" x="@SvgPath.Number(GridOrigin.X)" y="@SvgPath.Number(-GridOrigin.Y)" width="@SvgPath.Number(major)" height="@SvgPath.Number(major)" patternUnits="userSpaceOnUse">
                     <rect width="@SvgPath.Number(major)" height="@SvgPath.Number(major)" fill="@($"url(#{_id}-grid)")" />
                     <path d="@($"M {SvgPath.Number(major)} 0 L 0 0 0 {SvgPath.Number(major)}")" class="drawing-grid-major" />
                 </pattern>
@@ -169,6 +169,18 @@
     [Parameter] public RenderFragment? Overlay { get; set; }
 
     [Parameter] public bool ShowGrid { get; set; } = true;
+
+    /// <summary>
+    /// The grid's spacing in world millimetres, e.g. the one points snap to; null follows the zoom. A spacing too fine to
+    /// see at the zoom shows the zoom's own instead.
+    /// </summary>
+    [Parameter] public double? GridSpacing { get; set; }
+
+    /// <summary>Where the grid's lines start, in world millimetres, e.g. the corner coordinates are measured from.</summary>
+    [Parameter] public Point GridOrigin { get; set; }
+
+    /// <summary>The finest grid shown, in pixels between its lines.</summary>
+    private const double MinimumGridPixels = 6;
     [Parameter] public bool ShowScaleBar { get; set; } = true;
 
     /// <summary>
