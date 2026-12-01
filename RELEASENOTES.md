@@ -19,6 +19,9 @@ Released 2026-12-01.
   into the tools' world coordinates. The script only forwards events, cancels the browser's own scrolling and sets the
   viewBox it is given. `DrawingCanvas.ViewChanged`, `PointerDown`, `PointerMove` and `PointerUp` stay public, for tests,
   but are no longer called from script.
+- **Tracks joined anywhere on another track**: the track network treats a track end lying on another track, also between
+  its points, as joined to it, as a siding drawn as a polyline branching off the main track (spec MD-6). The stub mark,
+  reaching an exit and `ModuleGeometry.FreeTrackEnds` follow; two tracks crossing without an end there aren't joined.
 - **Straight track from the ends**: `AutoDrawParameters.EndTrackLength`, for a module drawn without through tracks, is how
   long the straight track is that each end profile's track gets from its end plate into the module, e.g. the piece soldered
   at the end plate; the tracks drawn inside are joined to its inner end. Written only when set; null leaves it to the drawer.

@@ -192,5 +192,5 @@ public static class StationTrackMeasurement
 
     private static bool IsStub(TrackNetwork network, ModuleDrawing drawing, int trackId, Func<Guid, EndProfile?> endProfiles) =>
         network.LinesOfTrack(trackId).Any(line => line.Ends.Any(end =>
-            !network.LinesEndingAt(end, line).Any() && !TrackNetwork.IsAtExit(end, drawing, endProfiles)));
+            !network.LinesJoinedAt(end, line).Any() && !TrackNetwork.IsAtExit(end, drawing, endProfiles)));
 }
