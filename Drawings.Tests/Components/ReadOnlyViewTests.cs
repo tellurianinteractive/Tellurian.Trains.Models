@@ -93,6 +93,24 @@ public sealed partial class ReadOnlyViewTests
         StringAssert.Contains(html, "aria-label=\"Station\"");
     }
 
+    // An editor's restored view is shown instead of the module fitted to the view.
+    [TestMethod]
+    public async Task ModuleViewShowsTheInitialViewInsteadOfFitting()
+    {
+        var module = Station();
+        var view = new Viewport { Center = new(123, 45), Scale = 2.5, Width = 800, Height = 400 };
+        var parameters = new Dictionary<string, object?>
+        {
+            [nameof(Views.ModuleView.Module)] = module,
+            [nameof(Views.ModuleView.EndProfiles)] = (Func<Guid, EndProfile?>)Catalogue.FindEndProfile,
+        };
+        var fitted = await StaticRendering.RenderAsync<ModuleView>(parameters);
+        var restored = await StaticRendering.RenderAsync<ModuleView>(new Dictionary<string, object?>(parameters) { [nameof(Views.ModuleView.InitialView)] = view });
+
+        StringAssert.Contains(restored, $"viewBox=\"{view.ViewBox}\"");
+        Assert.DoesNotContain($"viewBox=\"{view.ViewBox}\"", fitted);
+    }
+
     // Text sizes in a module of a few metres: markers there are 3 % of its extent, which is too large for track
     // designations, tracks being as close as 46 mm, and for end profile names, which mustn't be wider than the profile.
     [TestMethod]

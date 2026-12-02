@@ -35,7 +35,8 @@ public static class LineJoints
                 : JointFitEvaluator.Evaluate(
                     profileA, exitA!.Orientation, ModuleGeometry.PlateSpan(drawingA, exitA),
                     profileB, exitB!.Orientation, ModuleGeometry.PlateSpan(drawingB, exitB),
-                    layout.Overrides, layout.EffectiveFitTolerances, layout.Rails),
+                    layout.Overrides, layout.EffectiveFitTolerances, layout.Rails,
+                    exitA.EffectiveRailSystems(profileA), exitB.EffectiveRailSystems(profileB)),
             Decision = layout.FindJoint(first, second),
             HeightStep = exitA is null || exitB is null
                 ? null

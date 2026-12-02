@@ -33,7 +33,7 @@ public static class EndProfileTemplate
             Outline = PathDrawing.Polyline([new(-half, bottom), new(half, bottom), new(half, top), new(-half, top)], isClosed: true),
             GroundLine = PathDrawing.Polyline([new(-half, top), new(half, top)]),
             TrackHeight = parameters.TrackHeight,
-            Tracks = [.. parameters.TrackOffsets.Select(offset => new EndProfileTrack { Offset = offset, Gauges = [parameters.Gauge], RailSystem = parameters.RailSystem })],
+            Tracks = [.. parameters.TrackOffsets.Select(offset => new EndProfileTrack { Offset = offset, Gauges = [parameters.Gauge] })],
             ScrewHoles = [.. parameters.ScrewHoles
                 .Select(p => new ScrewHole(p, parameters.ScrewHoleDiameter))
                 .Where(h => FitsInPlate(h, half, top, bottom))],

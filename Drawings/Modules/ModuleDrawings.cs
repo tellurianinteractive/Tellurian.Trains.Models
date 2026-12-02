@@ -25,11 +25,15 @@ public static class ModuleDrawings
             [.. ExitTracks(drawing, endProfiles).SelectMany(track => track.Gauges).Distinct().Order()];
 
         /// <summary>
-        /// The rail systems of the module's track, each once: those of the tracks of its exits' end profiles, which
-        /// <paramref name="endProfiles"/> finds by id. Empty when no end profile is found.
+        /// The rail systems the module is wired for, each once and two-rail first: those of its exits
+        /// (<see cref="ModuleExit.EffectiveRailSystems"/>), whose end profiles <paramref name="endProfiles"/> finds by id
+        /// for exits that don't state them. Empty when no exit tells.
         /// </summary>
-        public IReadOnlyList<RailSystem> RailSystems(Func<Guid, EndProfile?> endProfiles) =>
-            [.. ExitTracks(drawing, endProfiles).Select(track => track.RailSystem).Distinct().Order()];
+        public IReadOnlyList<RailSystem> RailSystems(Func<Guid, EndProfile?> endProfiles)
+        {
+            ArgumentNullException.ThrowIfNull(endProfiles);
+            return [.. drawing.Exits.SelectMany(exit => exit.EffectiveRailSystems(endProfiles(exit.EndProfile.Id))).Distinct().Order()];
+        }
     }
 
     private static IEnumerable<EndProfileTrack> ExitTracks(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)

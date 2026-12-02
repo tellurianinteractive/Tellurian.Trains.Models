@@ -2,10 +2,19 @@
 
 ## Release 1.1.4
 
-Released 2026-12-01.
+Released 2026-12-02.
 
 ### Drawings
 
+- **The rail system is the module end's, not the end profile's** (`CrossAppReview.md` decision 22): `ModuleExit.RailSystems`
+  says whether an end is wired two-rail, three-rail or both; an exit in an older file states none and takes them from its
+  end profile's tracks (`EffectiveRailSystems`). `EndProfileTrack.RailSystem` and `IsTwoRailCompatible` are legacy, still
+  read for that, and end profiles are compared without them; `IsTwoAndThreeRail`, `CanJoinRailsWith`,
+  `EndProfileComparison.CompareTracksAtJoint` and `EndProfileTemplateParameters.RailSystem` are gone. Two ends can be
+  joined when they share a rail system (`LayoutRails.CanJoin`); `LayoutRails.Allows` takes an end's rail systems, a
+  two-rail layout taking ends wired for both only when `PermitsTwoRailCompatibleModules` is on.
+  `JointFitEvaluator.Evaluate` takes the two ends' rail systems, `RailSystemMismatch` has the exit's, and
+  `drawing.RailSystems` is the union of its exits'.
 - **Zoom at the pointer, pan with Ctrl**: in `DrawingCanvas`, the mouse wheel zooms in and out at the pointer, which
   stays in place, as do a touchpad's pinch and scroll. Dragging with Ctrl held down pans, the pointer showing a hand; a
   Ctrl click without dragging still reaches the tools, e.g. to add to the selection. The middle button and Space still
@@ -19,6 +28,9 @@ Released 2026-12-01.
   into the tools' world coordinates. The script only forwards events, cancels the browser's own scrolling and sets the
   viewBox it is given. `DrawingCanvas.ViewChanged`, `PointerDown`, `PointerMove` and `PointerUp` stay public, for tests,
   but are no longer called from script.
+- **`ModuleView` keeps its view**: the same module given again, e.g. an editor's draft saved, is drawn with the view
+  it has; only another module is fitted. `InitialView` shows a module in a given view, e.g. the one an editor had when
+  it was closed, instead of fitting it, and keeps it when the canvas is measured or resized, until the user fits it.
 - **Track plan checks**: `TrackPlanCheck.Problems` reports where three tracks meet but not as a turnout (one in, two
   out), where four or more meet, a track ending at an end plate off its end profile's track positions, and an end profile
   track with no track joined to it (`TrackPlanProblem`, `TrackPlanProblemCode`).
@@ -47,7 +59,7 @@ Released 2026-12-01.
 
 ## Release 1.1.3
 
-Released 2026-12-01.
+Released 2026-12-02.
 
 ### Drawings
 

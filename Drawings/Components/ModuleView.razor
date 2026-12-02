@@ -129,7 +129,7 @@ else
                 }
             }
         </g>;
-    <DrawingCanvas @ref="_canvas" FitText="@FitText" Viewport="_view" ViewportChanged="OnViewChanged" AutoFit="_bounds" ShowGrid="ShowGrid" GridSpacing="GridSpacing" GridOrigin="GridOrigin" ShowScaleBar="ShowScaleBar"
+    <DrawingCanvas @ref="_canvas" FitText="@FitText" Viewport="_view" ViewportChanged="OnViewChanged" AutoFit="@(_keepsView ? null : _bounds)" FitArea="@(_keepsView ? _bounds : null)" ShowGrid="ShowGrid" GridSpacing="GridSpacing" GridOrigin="GridOrigin" ShowScaleBar="ShowScaleBar"
                    PanWithPrimaryButton="!IsEditable" Label="@(Label ?? _module?.Title)" Class="module-view"
                    OnPointerDown="OnPointerDown" OnPointerMove="OnPointerMove" OnPointerUp="OnPointerUp" OnKeyDownCallback="OnKeyDown" Overlay="Overlay">
         @content
@@ -215,6 +215,15 @@ else
     public Viewport View => _view;
 
     /// <summary>
+    /// The view to show the module in when it is first shown, e.g. the one an editor had when it was closed, instead of
+    /// fitting it; the view is then kept until the user fits it. Without it, the module is fitted to the view.
+    /// </summary>
+    [Parameter] public Viewport? InitialView { get; set; }
+
+    /// <summary>True when the view was given (<see cref="InitialView"/>), so it isn't fitted when the canvas is measured or resized.</summary>
+    private bool _keepsView;
+
+    /// <summary>
     /// Looks up end profiles for the end plates, shading and names; not needed with <see cref="Json"/>.
     /// With <see cref="Json"/>, profiles it doesn't find are taken from the file.
     /// </summary>
@@ -290,6 +299,9 @@ else
 
     private Func<Guid, EndProfile?>? _lookup;
 
+    /// <summary>The id of the module shown, to tell the same module given again from another.</summary>
+    private Guid? _shownModuleId;
+
     protected override void OnParametersSet()
     {
         object? source = Module ?? (object?)Json;
@@ -323,7 +335,10 @@ else
             _drawing = null;
             return;
         }
-        Show(drawing, fit: true);
+        // The same module given again, e.g. an editor's draft saved, keeps the view; only another module is fitted.
+        var isSame = _drawing is not null && _module?.Id == _shownModuleId;
+        _shownModuleId = _module?.Id;
+        Show(drawing, fit: !isSame);
     }
 
     /// <summary>Works out what is drawn for <paramref name="drawing"/>; <paramref name="fit"/> fits the view to it.</summary>
@@ -336,7 +351,12 @@ else
         _bounds = Bounds(drawing, _plates);
         _dimensions = Show(ModuleLayers.Measures) ? ModuleDimensions.Create(drawing, Measures ?? Measured(drawing, _lookup), MarkerSize * 1.5) : null;
         if (_dimensions is { Lines.Count: > 0 } dimensions) _bounds = _bounds.Union(dimensions.Bounds.Inflated(MarkerSize * 2));
-        if (fit) _view = Viewport.Fit(_bounds, Width, Height);
+        if (fit && InitialView is { } initial && !_keepsView)
+        {
+            _view = initial;
+            _keepsView = true;
+        }
+        else if (fit) _view = Viewport.Fit(_bounds, Width, Height);
         _name = ModuleNameLabel.Text(_module!);
         _openTrackPositions = _lookup is null ? [] : ModuleGeometry.OpenTrackPositions(drawing, _lookup);
         _freeTrackEnds = _lookup is null ? [] : ModuleGeometry.FreeTrackEnds(drawing, _lookup);

@@ -46,29 +46,20 @@ public sealed class EndProfileTrack : LayoutPart
     [System.Text.Json.Serialization.JsonIgnore]
     public double EffectiveBedWidth => BedWidth ?? TrackCrossSection.SleeperLength(WidestGauge);
 
-    /// <summary>How the track is powered.</summary>
+    /// <summary>
+    /// Legacy: how the track was said to be powered before the rail system moved to the module's exits
+    /// (<see cref="ModuleExit.RailSystems"/>, decision 22 of <c>CrossAppReview.md</c>). Still read, and used only for an
+    /// exit that doesn't state its rail systems (<see cref="ModuleExit.EffectiveRailSystems"/>); no longer edited, and to
+    /// be removed with the next major schema version. End profiles are compared without it.
+    /// </summary>
     public RailSystem RailSystem { get; set; }
 
     /// <summary>
-    /// For a three-rail track: whether two-rail stock can also run on it, so it is a 2/3-rail track
-    /// (<see cref="IsTwoAndThreeRail"/>). Written only when true; older readers see a three-rail track.
+    /// Legacy, with <see cref="RailSystem"/>: for a three-rail track, whether two-rail stock could also run on it. Written
+    /// only when true.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsTwoRailCompatible { get; set; }
-
-    /// <summary>Whether the track is for both two-rail and three-rail stock: a three-rail track that two-rail stock can run on.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsTwoAndThreeRail => RailSystem == RailSystem.ThreeRail && IsTwoRailCompatible;
-
-    /// <summary>
-    /// Whether the track can be joined to <paramref name="other"/> as far as their rail systems go: the same rail system,
-    /// or one of them is a 2/3-rail track. Whether the layout takes the tracks is the layout's <see cref="LayoutRails"/>.
-    /// </summary>
-    public bool CanJoinRailsWith(EndProfileTrack other)
-    {
-        ArgumentNullException.ThrowIfNull(other);
-        return RailSystem == other.RailSystem || IsTwoAndThreeRail || other.IsTwoAndThreeRail;
-    }
 
     /// <summary>A label for the reader, e.g. "1".</summary>
     public string? Label { get; set; }

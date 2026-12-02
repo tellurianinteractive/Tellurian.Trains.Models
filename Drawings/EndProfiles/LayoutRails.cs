@@ -1,32 +1,40 @@
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// The rail system a layout is run with, and which tracks it therefore takes: a two-rail layout takes two-rail tracks,
-/// and 2/3-rail tracks (<see cref="EndProfileTrack.IsTwoAndThreeRail"/>) only when it permits them; a three-rail layout
-/// takes three-rail tracks, 2/3-rail ones included.
+/// The rail system a layout is run with, and which module ends it therefore takes (decision 22 of
+/// <c>CrossAppReview.md</c>): a two-rail layout takes two-rail ends, and ends wired for both two- and three-rail only when
+/// it permits them; a three-rail layout takes every end wired for three-rail, those wired for both included.
 /// </summary>
 /// <param name="RailSystem">The rail system of the layout; two-rail unless stated.</param>
-/// <param name="PermitsTwoRailCompatibleModules">For a two-rail layout: whether modules with 2/3-rail tracks are permitted.</param>
+/// <param name="PermitsTwoRailCompatibleModules">For a two-rail layout: whether module ends wired for both are permitted.</param>
 public sealed record LayoutRails(RailSystem RailSystem = RailSystem.TwoRail, bool PermitsTwoRailCompatibleModules = false)
 {
-    /// <summary>A two-rail layout that doesn't permit 2/3-rail modules.</summary>
+    /// <summary>A two-rail layout that doesn't permit ends wired for both.</summary>
     public static LayoutRails Default { get; } = new();
 
-    /// <summary>Whether the layout takes <paramref name="track"/>.</summary>
-    public bool Allows(EndProfileTrack track)
+    /// <summary>
+    /// Whether the layout takes a module end wired for <paramref name="railSystems"/>
+    /// (<see cref="ModuleExit.EffectiveRailSystems"/>). An end whose rail systems aren't known is taken.
+    /// </summary>
+    public bool Allows(IReadOnlyCollection<RailSystem> railSystems)
     {
-        ArgumentNullException.ThrowIfNull(track);
+        ArgumentNullException.ThrowIfNull(railSystems);
+        if (railSystems.Count == 0) return true;
         return RailSystem switch
         {
-            RailSystem.ThreeRail => track.RailSystem == RailSystem.ThreeRail,
-            _ => track.RailSystem == RailSystem.TwoRail || (track.IsTwoAndThreeRail && PermitsTwoRailCompatibleModules),
+            RailSystem.ThreeRail => railSystems.Contains(RailSystem.ThreeRail),
+            _ => railSystems.Contains(RailSystem.TwoRail) && (PermitsTwoRailCompatibleModules || !railSystems.Contains(RailSystem.ThreeRail)),
         };
     }
 
-    /// <summary>Whether the layout takes every track of <paramref name="profile"/>.</summary>
-    public bool Allows(EndProfile profile)
+    /// <summary>
+    /// Whether module ends wired for <paramref name="first"/> and <paramref name="second"/> can be joined as far as their
+    /// rail systems go: they share one. Ends whose rail systems aren't known can be joined to any.
+    /// </summary>
+    public static bool CanJoin(IReadOnlyCollection<RailSystem> first, IReadOnlyCollection<RailSystem> second)
     {
-        ArgumentNullException.ThrowIfNull(profile);
-        return profile.Tracks.All(Allows);
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return first.Count == 0 || second.Count == 0 || first.Intersect(second).Any();
     }
 }

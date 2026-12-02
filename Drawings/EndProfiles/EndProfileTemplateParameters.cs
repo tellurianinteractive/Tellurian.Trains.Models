@@ -34,8 +34,6 @@ public sealed record EndProfileTemplateParameters
     /// <summary>The gauge of every track, mm.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required double Gauge { get; init; }
-    /// <summary>The rail system of every track.</summary>
-    public RailSystem RailSystem { get; init; }
     /// <summary>The centres of the screw holes; holes too close to the plate's edges are left out.</summary>
     public IReadOnlyList<Point> ScrewHoles { get; init; } = [];
     /// <summary>The diameter of every screw hole, mm.</summary>
