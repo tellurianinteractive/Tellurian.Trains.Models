@@ -125,7 +125,7 @@ To release, bump `<Version>` in `Directory.Build.props` and push to `master`. No
 
 This repo produces NuGet packages consumed by other Tellurian.Trains projects. During active development, iterate through the local feed `C:\NuGets` instead of publishing every experimental version to nuget.org.
 
-- Per iteration: bump `<Version>` in `Directory.Build.props` (patch), `dotnet pack`, push to `C:\NuGets`. Do NOT edit `RELEASENOTES.md`.
+- Only bump version once from the one published NuGet, for subsequent interations overwrite same version: bump `<Version>` in `Directory.Build.props` (patch), `dotnet pack`, push to `C:\NuGets`. Do NOT edit `RELEASENOTES.md`.
 - At publication: consolidate iterations into one `RELEASENOTES.md` entry, decide patch/minor/major, push to nuget.org.
 - CI runners don't have `C:\NuGets` — a consumer pinned to a local-only version cannot ship (NU1101). Intended safety net.
 

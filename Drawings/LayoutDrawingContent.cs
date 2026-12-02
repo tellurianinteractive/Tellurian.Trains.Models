@@ -56,7 +56,10 @@ public sealed class LayoutDrawingContent
     /// <summary>The rail system the layout is run with; two-rail unless stated.</summary>
     public RailSystem RailSystem { get; set; }
 
-    /// <summary>For a two-rail layout: whether modules with 2/3-rail tracks (<see cref="EndProfileTrack.IsTwoAndThreeRail"/>) are permitted; not unless stated.</summary>
+    /// <summary>
+    /// For a two-rail layout: whether module ends wired for both two- and three-rail (<see cref="ModuleExit.RailSystems"/>)
+    /// are permitted; not unless stated, since most meetings forbid them.
+    /// </summary>
     public bool PermitsTwoRailCompatibleModules { get; set; }
 
     /// <summary>Which tracks the layout takes, from its <see cref="RailSystem"/> and <see cref="PermitsTwoRailCompatibleModules"/>.</summary>

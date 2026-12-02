@@ -27,6 +27,32 @@ public sealed class ModuleExit : LayoutPart
     /// </summary>
     public ProfileOrientation Orientation { get; set; }
 
+    /// <summary>
+    /// How the module end is wired: two-rail, three-rail, or both for an end wired for both (decision 22 of
+    /// <c>CrossAppReview.md</c>). It is data for joining modules only: inside the module it is just tracks. Null in files
+    /// written before it, and then it follows from the end profile's tracks (<see cref="EffectiveRailSystems"/>).
+    /// </summary>
+    public List<RailSystem>? RailSystems { get; set; }
+
+    /// <summary>
+    /// The rail systems the end is wired for, each once and two-rail first: <see cref="RailSystems"/> when stated, else
+    /// those of the tracks of <paramref name="endProfile"/>, its end profile, as files written before
+    /// <see cref="RailSystems"/> said it (a three-rail track that two-rail stock can run on is both). Empty when neither
+    /// tells.
+    /// </summary>
+    public IReadOnlyList<RailSystem> EffectiveRailSystems(EndProfile? endProfile)
+    {
+        if (RailSystems is { Count: > 0 }) return [.. RailSystems.Distinct().Order()];
+        if (endProfile is null) return [];
+        return [.. endProfile.Tracks.SelectMany(LegacyRailSystems).Distinct().Order()];
+
+        static IEnumerable<RailSystem> LegacyRailSystems(EndProfileTrack track)
+        {
+            yield return track.RailSystem;
+            if (track.RailSystem == RailSystem.ThreeRail && track.IsTwoRailCompatible) yield return RailSystem.TwoRail;
+        }
+    }
+
     /// <summary>Rail top relative to the standard's rail-top height, mm; 0 except on ramp modules.</summary>
     public double RailTopOffset { get; set; }
 
@@ -57,5 +83,10 @@ public sealed class ModuleExit : LayoutPart
     public override string ToString() => Label;
 
     /// <inheritdoc/>
-    public override ModuleExit Copy() => (ModuleExit)base.Copy();
+    public override ModuleExit Copy()
+    {
+        var copy = (ModuleExit)base.Copy();
+        copy.RailSystems = RailSystems is null ? null : [.. RailSystems];
+        return copy;
+    }
 }

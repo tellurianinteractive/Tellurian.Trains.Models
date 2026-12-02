@@ -49,6 +49,14 @@ public sealed record AutoDrawParameters : ExtensibleRecord
 
     /// <summary>The number of through tracks; the end profiles decide when it differs.</summary>
     public int? NumberOfThroughTracks { get; init; }
+
+    /// <summary>
+    /// New, not in the Registry. With no through tracks (<see cref="NumberOfThroughTracks"/> 0), how long the straight track
+    /// is that each end profile's track gets from its end plate into the module, mm, e.g. the piece soldered at the end plate;
+    /// the tracks drawn inside the module are joined to its inner end. Null leaves it to the drawer (Module Draw: 20 mm).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? EndTrackLength { get; init; }
     /// <summary>The number of baseboard sections.</summary>
     public int? NumberOfSections { get; init; }
     /// <summary>The registered exits; default exits are assumed when empty.</summary>

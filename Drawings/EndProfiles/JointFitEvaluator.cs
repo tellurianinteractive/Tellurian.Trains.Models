@@ -21,15 +21,19 @@ public static class JointFitEvaluator
     /// Evaluates how end A and end B fit, each in its profile orientation at its exit and placed on its end plate: only the
     /// stretch where both plates are (<paramref name="plateA"/> and <paramref name="plateB"/>, each in its profile's end view
     /// X as built at its exit; null for all of the profile) is compared. The tracks are compared wherever they are.
-    /// A 2/3-rail track can meet a track of either rail system; with <paramref name="rails"/>, a track that the layout
-    /// doesn't take, at either end, is a difference in <see cref="FitDifferences.RailSystem"/>.
+    /// The rail systems are the module ends', not the end profiles' (decision 22 of <c>CrossAppReview.md</c>): ends wired for
+    /// <paramref name="railSystemsA"/> and <paramref name="railSystemsB"/> (<see cref="ModuleExit.EffectiveRailSystems"/>)
+    /// that share none, or an end that the layout's <paramref name="rails"/> doesn't take, is a difference in
+    /// <see cref="FitDifferences.RailSystem"/>. Rail systems not given aren't checked.
     /// </summary>
     public static JointFitResult Evaluate(
         EndProfile a, ProfileOrientation orientationA, PlateSpan? plateA,
         EndProfile b, ProfileOrientation orientationB, PlateSpan? plateB,
         IEnumerable<EndProfileCompatibilityOverride>? overrides = null,
         FitTolerances? tolerances = null,
-        LayoutRails? rails = null)
+        LayoutRails? rails = null,
+        IReadOnlyCollection<RailSystem>? railSystemsA = null,
+        IReadOnlyCollection<RailSystem>? railSystemsB = null)
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
@@ -39,8 +43,11 @@ public static class JointFitEvaluator
         var facingA = a.Oriented(orientationA).MirroredX().ClippedTo(meeting);
         var endB = b.Oriented(orientationB).ClippedTo(meeting);
 
-        var differences = EndProfileComparison.CompareTracksAtJoint(facingA.Tracks, endB.Tracks, tolerances.Joint);
-        if (rails is not null && !(rails.Allows(a) && rails.Allows(b))) differences |= FitDifferences.RailSystem;
+        var differences = EndProfileComparison.CompareTracks(facingA.Tracks, endB.Tracks, tolerances.Joint);
+        railSystemsA ??= [];
+        railSystemsB ??= [];
+        if (!LayoutRails.CanJoin(railSystemsA, railSystemsB) || (rails is not null && !(rails.Allows(railSystemsA) && rails.Allows(railSystemsB))))
+            differences |= FitDifferences.RailSystem;
 
         IReadOnlyList<int> unmatchedA = [];
         IReadOnlyList<int> unmatchedB = [];

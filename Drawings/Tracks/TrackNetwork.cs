@@ -5,7 +5,8 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// The centre lines of a drawing's track elements, each with the <see cref="StationTrack"/> it is part of, and how
-/// they are joined. A plain element (straight, curve, flex) is part of the track it refers to. A turnout, crossing or
+/// they are joined: where their ends meet, or where an end lies on another line, also between its points, as where a
+/// track drawn as a polyline branches off another (spec MD-6). A plain element (straight, curve, flex) is part of the track it refers to. A turnout, crossing or
 /// double slip is shared: each of its routes is part of the track that continues from the route's end, so a turnout on
 /// the main track gives its diverging route to the siding. Where nothing continues, the route follows its element.
 /// </summary>
@@ -30,17 +31,32 @@ internal sealed class TrackNetwork
     public sealed record Line(TrackElement Element, SegmentPath Path, int? TrackId)
     {
         public IEnumerable<Point> Ends => [Path.Start, Path.End];
+
+        /// <summary>Whether <paramref name="point"/> lies on the line, within <see cref="JoinTolerance"/>, at an end or between them.</summary>
+        public bool Passes(Point point) => Path.Project(point).Pose.Position.IsCloseTo(point, JoinTolerance);
     }
 
     public IReadOnlyList<Line> Lines { get; }
 
     public IEnumerable<Line> LinesOfTrack(int trackId) => Lines.Where(l => l.TrackId == trackId);
 
-    /// <summary>The lines that have an end at <paramref name="point"/>, other than <paramref name="except"/>.</summary>
-    public IEnumerable<Line> LinesEndingAt(Point point, Line? except = null) =>
-        Lines.Where(l => !ReferenceEquals(l, except) && l.Ends.Any(e => e.IsCloseTo(point, JoinTolerance)));
+    /// <summary>
+    /// The lines joined at <paramref name="point"/>, other than <paramref name="except"/>: those with an end there, and those
+    /// it lies on between their ends, as the track a branch starts from.
+    /// </summary>
+    public IEnumerable<Line> LinesJoinedAt(Point point, Line? except = null) =>
+        Lines.Where(l => !ReferenceEquals(l, except) && l.Passes(point));
 
-    /// <summary>The lines that can be reached from <paramref name="from"/> through joined ends, including themselves.</summary>
+    /// <summary>
+    /// The lines joined to <paramref name="line"/>: at its ends (<see cref="LinesJoinedAt"/>), and those with an end on it,
+    /// such as branches starting between its ends.
+    /// </summary>
+    public IEnumerable<Line> LinesJoinedTo(Line line) =>
+        line.Ends.SelectMany(e => LinesJoinedAt(e, line))
+            .Concat(Lines.Where(other => !ReferenceEquals(other, line) && other.Ends.Any(line.Passes)))
+            .Distinct(ReferenceEqualityComparer.Instance).Cast<Line>();
+
+    /// <summary>The lines that can be reached from <paramref name="from"/> through joins, including themselves.</summary>
     public IReadOnlyCollection<Line> ReachableFrom(IEnumerable<Line> from)
     {
         var reached = new HashSet<Line>(from, ReferenceEqualityComparer.Instance);
@@ -48,7 +64,7 @@ internal sealed class TrackNetwork
         while (queue.Count > 0)
         {
             var line = queue.Dequeue();
-            foreach (var next in line.Ends.SelectMany(e => LinesEndingAt(e, line)))
+            foreach (var next in LinesJoinedTo(line))
             {
                 if (reached.Add(next)) queue.Enqueue(next);
             }

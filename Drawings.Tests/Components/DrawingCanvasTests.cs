@@ -163,4 +163,128 @@ public sealed class DrawingCanvasTests
         Assert.AreEqual((true, true, false, "pen"), (down.CtrlKey, down.MetaKey, down.ShiftKey, down.PointerType));
         Assert.IsTrue(down.IsAdditive);
     }
+
+    // Input arrives from the script in canvas pixels; a pan stays here, a press for the tools goes on in world coordinates.
+    [TestMethod]
+    public void MiddleButtonDragPansWithoutReachingTheTools()
+    {
+        using var context = Context();
+        var toolEvents = 0;
+        Viewport? reported = null;
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, View)
+            .Add(c => c.OnPointerDown, EventCallback.Factory.Create<CanvasPointerEventArgs>(this, _ => toolEvents++))
+            .Add(c => c.OnPointerMove, EventCallback.Factory.Create<CanvasPointerEventArgs>(this, _ => toolEvents++))
+            .Add(c => c.OnPointerUp, EventCallback.Factory.Create<CanvasPointerEventArgs>(this, _ => toolEvents++))
+            .Add(c => c.ViewportChanged, EventCallback.Factory.Create<Viewport>(this, v => reported = v)));
+
+        canvas.InvokeAsync(() => canvas.Instance.Input("down", 400, 300, 1, 4, 0, "mouse", 1)).Wait();
+        var move = canvas.InvokeAsync(() => canvas.Instance.Input("move", 450, 300, 1, 4, 0, "mouse", 1));
+        canvas.InvokeAsync(() => canvas.Instance.Input("up", 450, 300, 1, 0, 0, "mouse", 1)).Wait();
+        move.Wait();
+
+        Assert.AreEqual(0, toolEvents);
+        Assert.AreEqual(View.Center.X - 50 / View.Scale, reported!.Center.X, Precision, "Reported once the view settles.");
+    }
+
+    [TestMethod]
+    public void PrimaryButtonPressReachesTheToolsInWorldCoordinates()
+    {
+        using var context = Context();
+        CanvasPointerEventArgs? down = null;
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, View)
+            .Add(c => c.OnPointerDown, EventCallback.Factory.Create<CanvasPointerEventArgs>(this, e => down = e)));
+
+        canvas.InvokeAsync(() => canvas.Instance.Input("down", 400, 300, 0, 1, 1 | 16, "mouse", 1)).Wait();
+
+        Assert.IsNull(down, "With Space held down, the primary button pans.");
+        canvas.InvokeAsync(() => canvas.Instance.Input("up", 400, 300, 0, 0, 0, "mouse", 1)).Wait();
+        canvas.InvokeAsync(() => canvas.Instance.Input("down", 600, 300, 0, 1, 1, "mouse", 2)).Wait();
+        Assert.AreEqual(View.ScreenToWorld(new(600, 300)), down!.World);
+        Assert.IsTrue(down.ShiftKey);
+    }
+
+    [TestMethod]
+    public void WheelZoomsAndTellsTheParentWhenItSettles()
+    {
+        using var context = Context();
+        Viewport? reported = null;
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, View)
+            .Add(c => c.ViewportChanged, EventCallback.Factory.Create<Viewport>(this, v => reported = v)));
+
+        canvas.InvokeAsync(() => canvas.Instance.Wheel(400, 300, -100, 0)).Wait();
+
+        Assert.IsGreaterThan(View.Scale, reported!.Scale);
+        Assert.AreEqual(View.Center, reported.Center, "Zoomed at the canvas's centre, which stays in place.");
+    }
+
+    [TestMethod]
+    public void CtrlClickReachesTheToolsAndCtrlDragPans()
+    {
+        using var context = Context();
+        var downs = new List<CanvasPointerEventArgs>();
+        var ups = 0;
+        Viewport? reported = null;
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, View)
+            .Add(c => c.OnPointerDown, EventCallback.Factory.Create<CanvasPointerEventArgs>(this, e => downs.Add(e)))
+            .Add(c => c.OnPointerUp, EventCallback.Factory.Create<CanvasPointerEventArgs>(this, _ => ups++))
+            .Add(c => c.ViewportChanged, EventCallback.Factory.Create<Viewport>(this, v => reported = v)));
+
+        canvas.InvokeAsync(() => canvas.Instance.Input("down", 400, 300, 0, 1, 2, "mouse", 1)).Wait();
+        Assert.IsEmpty(downs, "Undecided until dragged or released.");
+        canvas.InvokeAsync(() => canvas.Instance.Input("up", 400, 300, 0, 0, 2, "mouse", 1)).Wait();
+        Assert.HasCount(1, downs);
+        Assert.AreEqual(1, ups);
+        Assert.IsTrue(downs[0].CtrlKey, "A Ctrl click, which adds to the selection.");
+
+        canvas.InvokeAsync(() => canvas.Instance.Input("down", 400, 300, 0, 1, 2, "mouse", 2)).Wait();
+        var move = canvas.InvokeAsync(() => canvas.Instance.Input("move", 460, 300, 0, 1, 2, "mouse", 2));
+        canvas.InvokeAsync(() => canvas.Instance.Input("up", 460, 300, 0, 0, 2, "mouse", 2)).Wait();
+        move.Wait();
+        Assert.HasCount(1, downs, "A drag pans; the tools get nothing.");
+        Assert.AreEqual(View.Center.X - 60 / View.Scale, reported!.Center.X, Precision);
+    }
+
+    // A view made for another size than the canvas has, e.g. fitted before the canvas was measured, gets the real size, so
+    // that the drawing shown and the view that zooming is worked out with agree: the point under the pointer stays put.
+    [TestMethod]
+    public void ViewForAnotherSizeGetsTheCanvasSizeAndZoomKeepsThePointUnderThePointer()
+    {
+        using var context = Context();
+        var view = View;
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, view)
+            .Add(c => c.ViewportChanged, EventCallback.Factory.Create<Viewport>(this, v => view = v)));
+        canvas.InvokeAsync(() => canvas.Instance.Resized(1000, 500)).Wait();
+
+        canvas.Render(p => p.Add(c => c.Viewport, View with { Center = new(3000, 0), Width = 800, Height = 400 }));
+
+        Assert.AreEqual((1000.0, 500.0), (view.Width, view.Height), "The canvas's own size.");
+        Assert.AreEqual(new Point(3000, 0), view.Center, "Centre and scale kept.");
+        var pointer = new Point(900, 100);
+        var under = view.ScreenToWorld(pointer);
+        canvas.InvokeAsync(() => canvas.Instance.Wheel(pointer.X, pointer.Y, -100, 0)).Wait();
+        Assert.IsTrue(view.ScreenToWorld(pointer).IsCloseTo(under), $"{view.ScreenToWorld(pointer)} should stay at {under}.");
+    }
+
+    // A grid of 10 mm from a corner at (-250, 300): its lines start there, and it is shown as long as it isn't too fine.
+    [TestMethod]
+    public void GridStartsAtItsOriginWithTheGivenSpacing()
+    {
+        using var context = Context();
+        var canvas = context.Render<DrawingCanvas>(p => p
+            .Add(c => c.Viewport, View with { Scale = 1 })
+            .Add(c => c.GridSpacing, 10.0)
+            .Add(c => c.GridOrigin, new Point(-250, 300)));
+
+        var pattern = canvas.Find("pattern.drawing-grid");
+        Assert.AreEqual("10", pattern.GetAttribute("width"));
+        Assert.AreEqual(("-250", "-300"), (pattern.GetAttribute("x"), pattern.GetAttribute("y")), "SVG Y points down.");
+
+        canvas.Render(p => p.Add(c => c.Viewport, View with { Scale = 0.1 }));
+        Assert.AreNotEqual("10", canvas.Find("pattern.drawing-grid").GetAttribute("width"), "1 px between lines is too fine to show.");
+    }
 }

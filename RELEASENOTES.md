@@ -1,8 +1,65 @@
 # Release notes
 
+## Release 1.1.4
+
+Released 2026-12-02.
+
+### Drawings
+
+- **The rail system is the module end's, not the end profile's** (`CrossAppReview.md` decision 22): `ModuleExit.RailSystems`
+  says whether an end is wired two-rail, three-rail or both; an exit in an older file states none and takes them from its
+  end profile's tracks (`EffectiveRailSystems`). `EndProfileTrack.RailSystem` and `IsTwoRailCompatible` are legacy, still
+  read for that, and end profiles are compared without them; `IsTwoAndThreeRail`, `CanJoinRailsWith`,
+  `EndProfileComparison.CompareTracksAtJoint` and `EndProfileTemplateParameters.RailSystem` are gone. Two ends can be
+  joined when they share a rail system (`LayoutRails.CanJoin`); `LayoutRails.Allows` takes an end's rail systems, a
+  two-rail layout taking ends wired for both only when `PermitsTwoRailCompatibleModules` is on.
+  `JointFitEvaluator.Evaluate` takes the two ends' rail systems, `RailSystemMismatch` has the exit's, and
+  `drawing.RailSystems` is the union of its exits'.
+- **Zoom at the pointer, pan with Ctrl**: in `DrawingCanvas`, the mouse wheel zooms in and out at the pointer, which
+  stays in place, as do a touchpad's pinch and scroll. Dragging with Ctrl held down pans, the pointer showing a hand; a
+  Ctrl click without dragging still reaches the tools, e.g. to add to the selection. The middle button and Space still
+  pan. Scrollbars along the right and bottom edges show where the view is and can be dragged, or clicked beside the
+  thumb; they appear when the drawing (`FitArea`, else `AutoFit`) reaches beyond the view, and only once interactive.
+  `ScrollbarLayout` works out the thumbs and what a drag does; the script only captures the pointer.
+- **The canvas keeps its own size**: a view set for another size, e.g. fitted before the canvas was measured, gets the
+  canvas's measured size, so pointer positions and zooming agree with what is shown.
+- **Pan and zoom are worked out in C#**: `CanvasNavigation` decides which input pans, pinches, scrolls or zooms, and how
+  far, from what the canvas's script passes on in pixels; `DrawingCanvas` applies it with `Viewport` and turns other input
+  into the tools' world coordinates. The script only forwards events, cancels the browser's own scrolling and sets the
+  viewBox it is given. `DrawingCanvas.ViewChanged`, `PointerDown`, `PointerMove` and `PointerUp` stay public, for tests,
+  but are no longer called from script.
+- **`ModuleView` keeps its view**: the same module given again, e.g. an editor's draft saved, is drawn with the view
+  it has; only another module is fitted. `InitialView` shows a module in a given view, e.g. the one an editor had when
+  it was closed, instead of fitting it, and keeps it when the canvas is measured or resized, until the user fits it.
+- **Track plan checks**: `TrackPlanCheck.Problems` reports where three tracks meet but not as a turnout (one in, two
+  out), where four or more meet, a track ending at an end plate off its end profile's track positions, and an end profile
+  track with no track joined to it (`TrackPlanProblem`, `TrackPlanProblemCode`).
+- **Parallel polylines and a grid from a corner**: `Polyline.Offset` gives the open polyline parallel to another at a
+  distance, the moved edges meeting where they cross, so the distance is the same at a bend too, e.g. a track parallel to
+  another at a centre distance. `DrawingCanvas.GridSpacing` and `GridOrigin` (also on `ModuleView`) show the grid an editor
+  snaps to, from the corner its coordinates are measured from; a spacing too fine for the zoom shows the zoom's own.
+- **Tracks joined anywhere on another track**: the track network treats a track end lying on another track, also between
+  its points, as joined to it, as a siding drawn as a polyline branching off the main track (spec MD-6). The stub mark,
+  reaching an exit and `ModuleGeometry.FreeTrackEnds` follow; two tracks crossing without an end there aren't joined.
+- **Straight track from the ends**: `AutoDrawParameters.EndTrackLength`, for a module drawn without through tracks, is how
+  long the straight track is that each end profile's track gets from its end plate into the module, e.g. the piece soldered
+  at the end plate; the tracks drawn inside are joined to its inner end. Written only when set; null leaves it to the drawer.
+  `WithGeneratedTrackList` leaves a module drawn without through tracks without a generated list of tracks: its generated
+  tracks are only those straight pieces.
+- **Where tracks are to be joined**: `ModuleGeometry.OpenTrackPositions` gives the end profiles' track positions that no
+  drawn track joins, and `ModuleView` marks each with a short dashed stub into the module, e.g. on a station drawn
+  without through tracks. `ModuleGeometry.FreeTrackEnds` gives the track ends that join no other track and aren't at an
+  exit, and `ModuleView` marks each with a ring: where tracks continue.
+- **Track designations and end profile names keep to sizes that fit**: in `ModuleView`, a track's designation is at most
+  40 mm high, since tracks can be as close as 46 mm, and an end profile's name is never wider than the end profile on its
+  plate, nor wider than 200 mm. On a long module they were drawn as large as 3 % of its length, e.g. 270 mm on 9 m.
+- **Several end profiles on one end plate in auto-draw**: `AutoDrawExit.OnPlateOf` is the label of the exit whose end plate
+  an exit is on, beside that exit's end profile, each at its own `PlateOffset`; null, as before, for an exit with a plate
+  of its own. It is written only when set, so earlier files are unchanged.
+
 ## Release 1.1.3
 
-Released 2026-12-01.
+Released 2026-12-02.
 
 ### Drawings
 

@@ -3,18 +3,18 @@
 @inject IJSRuntime JS
 
 <div class="drawing-canvas @Class" @ref="_host">
-    <svg @ref="_svg" class="drawing-canvas-svg" viewBox="@Viewport.ViewBox" preserveAspectRatio="xMidYMid meet"
+    <svg @ref="_svg" class="drawing-canvas-svg" viewBox="@CurrentView.ViewBox" preserveAspectRatio="xMidYMid meet"
          tabindex="0" role="img" aria-label="@Label" @onkeydown="OnKeyDown">
         @if (ShowGrid)
         {
-            var spacing = NiceSteps.GridSpacing(Viewport.Scale);
+            var spacing = GridSpacing is > 0 and var chosen && chosen * CurrentView.Scale >= MinimumGridPixels ? chosen : NiceSteps.GridSpacing(CurrentView.Scale);
             var major = spacing * MajorGridEvery;
-            var visible = Viewport.VisibleWorld.Inflated(Math.Max(Viewport.VisibleWorld.Width, Viewport.VisibleWorld.Height));
+            var visible = CurrentView.VisibleWorld.Inflated(Math.Max(CurrentView.VisibleWorld.Width, CurrentView.VisibleWorld.Height));
             <defs>
-                <pattern id="@($"{_id}-grid")" class="drawing-grid" width="@SvgPath.Number(spacing)" height="@SvgPath.Number(spacing)" patternUnits="userSpaceOnUse">
+                <pattern id="@($"{_id}-grid")" class="drawing-grid" x="@SvgPath.Number(GridOrigin.X)" y="@SvgPath.Number(-GridOrigin.Y)" width="@SvgPath.Number(spacing)" height="@SvgPath.Number(spacing)" patternUnits="userSpaceOnUse">
                     <path d="@($"M {SvgPath.Number(spacing)} 0 L 0 0 0 {SvgPath.Number(spacing)}")" class="drawing-grid-minor" />
                 </pattern>
-                <pattern id="@($"{_id}-grid-major")" width="@SvgPath.Number(major)" height="@SvgPath.Number(major)" patternUnits="userSpaceOnUse">
+                <pattern id="@($"{_id}-grid-major")" x="@SvgPath.Number(GridOrigin.X)" y="@SvgPath.Number(-GridOrigin.Y)" width="@SvgPath.Number(major)" height="@SvgPath.Number(major)" patternUnits="userSpaceOnUse">
                     <rect width="@SvgPath.Number(major)" height="@SvgPath.Number(major)" fill="@($"url(#{_id}-grid)")" />
                     <path d="@($"M {SvgPath.Number(major)} 0 L 0 0 0 {SvgPath.Number(major)}")" class="drawing-grid-major" />
                 </pattern>
@@ -39,11 +39,34 @@
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4" /></svg>
         </button>
     }
+    @if (_isInteractive && (FitArea ?? AutoFit) is { } extent)
+    {
+        @* Scrollbars when the drawing reaches beyond the view: where they are and what a drag does is worked out here
+           (ScrollbarLayout); the script only keeps the pointer on a dragged thumb. *@
+        @if (ScrollbarLayout.For(Viewport, extent, ScrollAxis.Horizontal) is { } horizontal)
+        {
+            var (start, length) = ThumbPixels(ScrollAxis.Horizontal, horizontal);
+            <div class="drawing-scrollbar horizontal" @onpointerdown="e => PageAsync(ScrollAxis.Horizontal, e.OffsetX < start)">
+                <div class="drawing-scrollbar-thumb" style="@($"left: {SvgPath.Number(start)}px; width: {SvgPath.Number(length)}px")" @ref="_horizontalThumb"
+                     @onpointerdown="e => BeginScrollDragAsync(ScrollAxis.Horizontal, _horizontalThumb, e)" @onpointerdown:stopPropagation="true"
+                     @onpointermove="e => ScrollDragAsync(ScrollAxis.Horizontal, horizontal, length, extent, e)" @onpointerup="EndScrollDrag" @onpointercancel="EndScrollDrag"></div>
+            </div>
+        }
+        @if (ScrollbarLayout.For(Viewport, extent, ScrollAxis.Vertical) is { } vertical)
+        {
+            var (start, length) = ThumbPixels(ScrollAxis.Vertical, vertical);
+            <div class="drawing-scrollbar vertical" @onpointerdown="e => PageAsync(ScrollAxis.Vertical, e.OffsetY < start)">
+                <div class="drawing-scrollbar-thumb" style="@($"top: {SvgPath.Number(start)}px; height: {SvgPath.Number(length)}px")" @ref="_verticalThumb"
+                     @onpointerdown="e => BeginScrollDragAsync(ScrollAxis.Vertical, _verticalThumb, e)" @onpointerdown:stopPropagation="true"
+                     @onpointermove="e => ScrollDragAsync(ScrollAxis.Vertical, vertical, length, extent, e)" @onpointerup="EndScrollDrag" @onpointercancel="EndScrollDrag"></div>
+            </div>
+        }
+    }
     @if (ShowScaleBar)
     {
-        var length = NiceSteps.ScaleBarLength(Viewport.Scale);
+        var length = NiceSteps.ScaleBarLength(CurrentView.Scale);
         <div class="drawing-scale-bar" aria-hidden="true">
-            <span class="drawing-scale-bar-line" style="@($"width: {SvgPath.Number(length * Viewport.Scale)}px")"></span>
+            <span class="drawing-scale-bar-line" style="@($"width: {SvgPath.Number(length * CurrentView.Scale)}px")"></span>
             <span class="drawing-scale-bar-text">@ScaleBarText(length)</span>
         </div>
     }
@@ -53,14 +76,87 @@
     /// <summary>Major grid lines are drawn every this many minor lines.</summary>
     public const int MajorGridEvery = 5;
 
+    /// <summary>The thickness of a scrollbar, px; also in DrawingCanvas.razor.css.</summary>
+    private const double ScrollbarSize = 10;
+
+    /// <summary>The shortest a scrollbar's thumb is, px, so that it can always be grabbed.</summary>
+    private const double MinimumThumbLength = 24;
+
+    private ElementReference _horizontalThumb;
+    private ElementReference _verticalThumb;
+
+    /// <summary>The scrollbar whose thumb is being dragged, and where the pointer was along it, px; null when none is.</summary>
+    private (ScrollAxis Axis, double At)? _scrollDrag;
+
+    /// <summary>The length of a scrollbar's track, px: the canvas's width or height, less the corner where they meet.</summary>
+    private double TrackLength(ScrollAxis axis) => (axis == ScrollAxis.Horizontal ? Viewport.Width : Viewport.Height) - ScrollbarSize;
+
+    /// <summary>Where a scrollbar's thumb starts on its track and how long it is, px.</summary>
+    private (double Start, double Length) ThumbPixels(ScrollAxis axis, ScrollbarLayout bar)
+    {
+        var track = TrackLength(axis);
+        var length = Math.Min(track, Math.Max(MinimumThumbLength, bar.Length * track));
+        var start = bar.Length < 1 ? bar.Start / (1 - bar.Length) * (track - length) : 0;
+        return (start, length);
+    }
+
+    private async Task BeginScrollDragAsync(ScrollAxis axis, ElementReference thumb, PointerEventArgs e)
+    {
+        _scrollDrag = (axis, axis == ScrollAxis.Horizontal ? e.ClientX : e.ClientY);
+        if (_module is null) return;
+        try
+        {
+            await _module.InvokeVoidAsync("capturePointer", thumb, e.PointerId);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+        }
+    }
+
+    /// <summary>Scrolls as far as the dragged thumb moved, so that it follows the pointer.</summary>
+    private async Task ScrollDragAsync(ScrollAxis axis, ScrollbarLayout bar, double thumbLength, BoundingBox extent, PointerEventArgs e)
+    {
+        if (_scrollDrag is not { } drag || drag.Axis != axis) return;
+        var at = axis == ScrollAxis.Horizontal ? e.ClientX : e.ClientY;
+        var free = TrackLength(axis) - thumbLength;
+        _scrollDrag = (axis, at);
+        if (free <= 0) return;
+        _userMovedView = true;
+        await SetViewAsync(ScrollbarLayout.Scrolled(Viewport, extent, axis, (at - drag.At) / free * (1 - bar.Length)));
+    }
+
+    private void EndScrollDrag() => _scrollDrag = null;
+
+    /// <summary>Scrolls most of a view's length, as when the track beside the thumb is clicked.</summary>
+    private Task PageAsync(ScrollAxis axis, bool towardsStart)
+    {
+        _userMovedView = true;
+        return SetViewAsync(ScrollbarLayout.Paged(Viewport, axis, towardsStart));
+    }
+
     private readonly string _id = $"canvas-{Guid.NewGuid():N}";
     private ElementReference _host;
     private ElementReference _svg;
     private IJSObjectReference? _module;
     private IJSObjectReference? _instance;
     private DotNetObjectReference<DrawingCanvas>? _self;
-    /// <summary>The view the script has: attached with, reported or pushed.</summary>
-    private Viewport? _jsView;
+    /// <summary>The view shown now, as panned and zoomed; it reaches the parent once the movement settles.</summary>
+    private Viewport? _shown;
+
+    /// <summary>The view last passed to <see cref="ViewportChanged"/> or set by the parent.</summary>
+    private Viewport? _reported;
+
+    /// <summary>The pan and zoom gestures, worked out here from the input the script passes on.</summary>
+    private CanvasNavigation? _navigation;
+
+    /// <summary>Cancels the pending report of a view that is still being panned or zoomed.</summary>
+    private CancellationTokenSource? _reportDelay;
+
+    /// <summary>How long the view must stay still before the parent is told, ms: pan and zoom don't re-render it on every move.</summary>
+    private const int ReportDelay = 150;
+
+    /// <summary>The view shown now: as panned and zoomed, or else as the parent set it.</summary>
+    private Viewport CurrentView => _shown ?? Viewport;
 
     /// <summary>The visible part of the drawing. Pan and zoom report the new view through <see cref="ViewportChanged"/>.</summary>
     [Parameter, EditorRequired] public Viewport Viewport { get; set; } = default!;
@@ -73,6 +169,18 @@
     [Parameter] public RenderFragment? Overlay { get; set; }
 
     [Parameter] public bool ShowGrid { get; set; } = true;
+
+    /// <summary>
+    /// The grid's spacing in world millimetres, e.g. the one points snap to; null follows the zoom. A spacing too fine to
+    /// see at the zoom shows the zoom's own instead.
+    /// </summary>
+    [Parameter] public double? GridSpacing { get; set; }
+
+    /// <summary>Where the grid's lines start, in world millimetres, e.g. the corner coordinates are measured from.</summary>
+    [Parameter] public Point GridOrigin { get; set; }
+
+    /// <summary>The finest grid shown, in pixels between its lines.</summary>
+    private const double MinimumGridPixels = 6;
     [Parameter] public bool ShowScaleBar { get; set; } = true;
 
     /// <summary>
@@ -116,21 +224,41 @@
     }
 
     /// <summary>Shows <paramref name="area"/> (zoom to fit, zoom to selection).</summary>
-    public Task ZoomToAsync(BoundingBox area) => SetViewAsync(Viewport.ZoomTo(area));
+    public Task ZoomToAsync(BoundingBox area) => SetViewAsync(CurrentView.ZoomTo(area));
 
     /// <summary>Changes the view from .NET, e.g. after zoom to fit.</summary>
     public async Task SetViewAsync(Viewport view)
     {
-        _jsView = view;
+        _reportDelay?.Cancel();
+        _shown = view;
+        _reported = view;
         await ViewportChanged.InvokeAsync(view);
         await PushViewAsync(view);
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        // A view set by the parent, rather than reported by JS, must reach the JS state too.
-        if (_instance is not null && Viewport != _jsView) await PushViewAsync(Viewport);
+        // A view set by the parent, rather than one reported from here, replaces what is shown. The canvas knows its own size
+        // in pixels, so a view made for another size, e.g. fitted before the canvas was measured, gets the real one: fitted
+        // again until the user pans or zooms, or else kept at its centre and scale. Without that, the drawing shown and the
+        // view that pointer positions and zooming are worked out with would differ.
+        if (Viewport == _reported) return;
+        _reportDelay?.Cancel();
+        var view = Viewport;
+        if (_canvasSize is { } size && (view.Width != size.Width || view.Height != size.Height))
+        {
+            view = AutoFit is { } area && !_userMovedView
+                ? Viewport.Fit(area, size.Width, size.Height)
+                : view with { Width = size.Width, Height = size.Height };
+        }
+        _reported = view;
+        _shown = view;
+        await PushViewAsync(view);
+        if (view != Viewport) await ViewportChanged.InvokeAsync(view);
     }
+
+    /// <summary>The canvas's size in pixels, as last measured by the script; null until it has been.</summary>
+    private (double Width, double Height)? _canvasSize;
 
     /// <summary>True after the first render in an interactive render mode; static rendering never gets there.</summary>
     private bool _isInteractive;
@@ -145,11 +273,9 @@
             _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Tellurian.Trains.Models.Drawings/Components/DrawingCanvas.razor.js");
             if (_module is null) return;
             _self = DotNetObjectReference.Create(this);
-            var view = Viewport;
-            _instance = await _module.InvokeAsync<IJSObjectReference>("attach", _host, _svg, _self, ViewState(view), PanWithPrimaryButton);
-            _jsView = view;
+            _instance = await _module.InvokeAsync<IJSObjectReference>("attach", _host, _svg, _self);
             // The parent may have set another view while the script was loading, e.g. a restored one.
-            if (Viewport != view) await PushViewAsync(Viewport);
+            await PushViewAsync(CurrentView);
         }
         catch (JSException)
         {
@@ -160,32 +286,145 @@
         }
     }
 
-    /// <summary>Called by the script, debounced, when pan, zoom or a resize changed the view.</summary>
-    [JSInvokable]
+    /// <summary>
+    /// The view changed to <paramref name="centerX"/>, <paramref name="centerY"/> at <paramref name="scale"/> on a canvas of
+    /// <paramref name="width"/> × <paramref name="height"/> px. A resize alone fits <see cref="AutoFit"/> again until the
+    /// user pans or zooms. Also the way to change the view in a test.
+    /// </summary>
     public async Task ViewChanged(double centerX, double centerY, double scale, double width, double height)
     {
-        var view = Viewport with { Center = new(centerX, centerY), Scale = scale, Width = width, Height = height };
-        var isResizeOnly = view.Center.IsCloseTo(Viewport.Center) && Math.Abs(view.Scale - Viewport.Scale) <= Tolerance.Length * Viewport.Scale;
+        var current = CurrentView;
+        var view = current with { Center = new(centerX, centerY), Scale = scale, Width = width, Height = height };
+        var isResizeOnly = view.Center.IsCloseTo(current.Center) && Math.Abs(view.Scale - current.Scale) <= Tolerance.Length * current.Scale;
         if (!isResizeOnly) _userMovedView = true;
-        if (AutoFit is { } area && isResizeOnly && !_userMovedView && (width != Viewport.Width || height != Viewport.Height))
+        if (AutoFit is { } area && isResizeOnly && !_userMovedView && (width != current.Width || height != current.Height))
         {
             await SetViewAsync(Viewport.Fit(area, width, height));
             return;
         }
-        _jsView = view;
+        _shown = view;
+        _reported = view;
+        await PushViewAsync(view);
         if (view != Viewport) await ViewportChanged.InvokeAsync(view);
     }
 
+    /// <summary>Called by the script when the canvas got its size or another one.</summary>
     [JSInvokable]
+    public Task Resized(double width, double height)
+    {
+        _canvasSize = (width, height);
+        var current = CurrentView;
+        return ViewChanged(current.Center.X, current.Center.Y, current.Scale, width, height);
+    }
+
+    /// <summary>
+    /// A pointer pressed (<paramref name="kind"/> "down"), moved ("move", at most once per frame and pointer) or released
+    /// ("up") at canvas pixel <paramref name="screenX"/>, <paramref name="screenY"/>, as the script passes it on. A pan or pinch
+    /// moves the view (<see cref="CanvasNavigation"/>); anything else goes to the tools, in world coordinates.
+    /// </summary>
+    [JSInvokable]
+    public async Task Input(string kind, double screenX, double screenY, int button, int buttons, int modifiers, string pointerType, long pointerId)
+    {
+        var navigation = _navigation ??= new(PanWithPrimaryButton);
+        navigation.PanWithPrimaryButton = PanWithPrimaryButton;
+        var screen = new Point(screenX, screenY);
+        var view = CurrentView;
+        var world = view.ScreenToWorld(screen);
+        var keys = modifiers & (int)(CanvasModifiers.Shift | CanvasModifiers.Ctrl | CanvasModifiers.Alt | CanvasModifiers.Meta);
+        switch (kind)
+        {
+            case "down":
+                switch (navigation.Down(pointerId, screen, button, pointerType, (CanvasModifiers)modifiers))
+                {
+                    case CanvasPress.Tool:
+                        await PointerDown(world.X, world.Y, screenX, screenY, button, buttons, keys, pointerType);
+                        break;
+                    case CanvasPress.Undecided:
+                        // A Ctrl press pans when dragged; released where it is, it is a click for the tools.
+                        _undecidedPress = (world, screen, button, buttons, keys, pointerType);
+                        break;
+                }
+                break;
+            case "move":
+                if (navigation.Move(pointerId, screen, view) is { } moved) await ShowAsync(moved);
+                else if (!navigation.IsGesture && _undecidedPress is null) await PointerMove(world.X, world.Y, screenX, screenY, button, buttons, keys, pointerType);
+                break;
+            case "up":
+                switch (navigation.Up(pointerId))
+                {
+                    case CanvasPress.Tool:
+                        await PointerUp(world.X, world.Y, screenX, screenY, button, buttons, keys, pointerType);
+                        break;
+                    case CanvasPress.Click when _undecidedPress is { } press:
+                        await PointerDown(press.World.X, press.World.Y, press.Screen.X, press.Screen.Y, press.Button, press.Buttons, press.Keys, press.PointerType);
+                        await PointerUp(press.World.X, press.World.Y, press.Screen.X, press.Screen.Y, press.Button, 0, press.Keys, press.PointerType);
+                        break;
+                }
+                _undecidedPress = null;
+                break;
+        }
+        await ShowCursorAsync((CanvasModifiers)modifiers);
+    }
+
+    /// <summary>A Ctrl press waiting to be dragged (a pan) or released (a click for the tools), as it was pressed.</summary>
+    private (Point World, Point Screen, int Button, int Buttons, int Keys, string PointerType)? _undecidedPress;
+
+    /// <summary>The cursor last set on the canvas, so the script is told only of a change.</summary>
+    private string? _cursor;
+
+    /// <summary>Called by the script when a modifier key or Space goes down or up, so the cursor can show what a drag does.</summary>
+    [JSInvokable]
+    public Task Keys(int modifiers) => ShowCursorAsync((CanvasModifiers)modifiers);
+
+    /// <summary>Shows the hand when a drag pans (<see cref="CanvasNavigation.Cursor"/>).</summary>
+    private async Task ShowCursorAsync(CanvasModifiers modifiers)
+    {
+        var cursor = (_navigation ??= new(PanWithPrimaryButton)).Cursor(modifiers);
+        if (cursor == _cursor || _instance is null) return;
+        _cursor = cursor;
+        try
+        {
+            await _instance.InvokeVoidAsync("setCursor", cursor);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+        }
+    }
+
+    /// <summary>The wheel turned at canvas pixel <paramref name="screenX"/>, <paramref name="screenY"/>: zooms in or out there (<see cref="CanvasNavigation.Wheel"/>).</summary>
+    [JSInvokable]
+    public Task Wheel(double screenX, double screenY, double deltaY, int deltaMode) =>
+        ShowAsync(CanvasNavigation.Wheel(CurrentView, new(screenX, screenY), deltaY, deltaMode));
+
+    /// <summary>Shows <paramref name="view"/> at once, and tells the parent when the view has stayed still for <see cref="ReportDelay"/>.</summary>
+    private async Task ShowAsync(Viewport view)
+    {
+        _shown = view;
+        _userMovedView = true;
+        await PushViewAsync(view);
+        _reportDelay?.Cancel();
+        var delay = _reportDelay = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(ReportDelay, delay.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+        _reported = view;
+        await ViewportChanged.InvokeAsync(view);
+    }
+
+    /// <summary>A press for the tools, in world coordinates; also the way to press in a test.</summary>
     public Task PointerDown(double x, double y, double screenX, double screenY, int button, int buttons, int modifiers, string pointerType) =>
         OnPointerDown.InvokeAsync(Pointer(x, y, screenX, screenY, button, buttons, modifiers, pointerType));
 
-    /// <summary>Called at most once per animation frame while the pointer moves.</summary>
-    [JSInvokable]
+    /// <summary>A move for the tools, in world coordinates, at most once per animation frame.</summary>
     public Task PointerMove(double x, double y, double screenX, double screenY, int button, int buttons, int modifiers, string pointerType) =>
         OnPointerMove.InvokeAsync(Pointer(x, y, screenX, screenY, button, buttons, modifiers, pointerType));
 
-    [JSInvokable]
+    /// <summary>A release for the tools, in world coordinates.</summary>
     public Task PointerUp(double x, double y, double screenX, double screenY, int button, int buttons, int modifiers, string pointerType) =>
         OnPointerUp.InvokeAsync(Pointer(x, y, screenX, screenY, button, buttons, modifiers, pointerType));
 
@@ -194,23 +433,21 @@
     private async Task PushViewAsync(Viewport view)
     {
         if (_instance is null) return;
-        _jsView = view;
         try
         {
-            await _instance.InvokeVoidAsync("setView", ViewState(view));
+            await _instance.InvokeVoidAsync("setViewBox", view.ViewBox.ToString());
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException)
         {
         }
     }
 
-    private static double[] ViewState(Viewport view) => [view.Center.X, view.Center.Y, view.Scale];
-
     private static string ScaleBarText(double millimetres) =>
         millimetres >= 1000 ? $"{SvgPath.Number(millimetres / 1000)} m" : $"{SvgPath.Number(millimetres)} mm";
 
     public async ValueTask DisposeAsync()
     {
+        _reportDelay?.Cancel();
         try
         {
             if (_instance is not null)

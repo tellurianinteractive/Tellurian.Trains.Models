@@ -84,6 +84,34 @@ public sealed class Polyline
         for (var i = 0; i < EdgeCount; i++) yield return Edge(i);
     }
 
+    /// <summary>
+    /// The open polyline parallel to this one at <paramref name="distance"/>, positive to the left of the direction from its
+    /// first point to its last: each edge moved sideways, and the moved edges meeting where they cross, so that the distance
+    /// is the same along every edge, at a bend too, e.g. a track parallel to another at a given centre distance. Where two
+    /// edges run on in the same direction, their common point is moved straight sideways. Repeated points are left out.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The polyline is closed, or has fewer than two distinct points.</exception>
+    public Polyline Offset(double distance)
+    {
+        if (IsClosed) throw new InvalidOperationException("Only an open polyline is offset.");
+        var points = Points.Where((p, i) => i == 0 || !p.IsCloseTo(Points[i - 1])).ToList();
+        if (points.Count < 2) throw new InvalidOperationException("A polyline needs two distinct points to be offset.");
+        Vector Side(int edge) => (points[edge + 1] - points[edge]).Normalized.LeftNormal * distance;
+        var result = new List<Point> { points[0] + Side(0) };
+        for (var i = 1; i < points.Count - 1; i++)
+        {
+            var (before, after) = (Side(i - 1), Side(i));
+            var a1 = points[i - 1] + before;
+            var b1 = points[i] + after;
+            var (da, db) = (points[i] - points[i - 1], points[i + 1] - points[i]);
+            var cross = da.Cross(db);
+            // Edges in line, or nearly so: the point straight sideways; otherwise where the moved edges' lines cross.
+            result.Add(Math.Abs(cross) <= Tolerance.Angle * da.Length * db.Length ? points[i] + before : a1 + da * ((b1 - a1).Cross(db) / cross));
+        }
+        result.Add(points[^1] + Side(points.Count - 2));
+        return new(result, isClosed: false);
+    }
+
     /// <summary>True if <paramref name="point"/> is inside or on the boundary of a closed polyline.</summary>
     public bool Contains(Point point)
     {

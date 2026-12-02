@@ -67,13 +67,25 @@ else
                             <path class="@(track.IsNarrowGauge ? "md-track narrow" : "md-track")" d="@SvgPath.From(route)" />
                         }
                     }
+                    @* An end profile's tracks that no drawn track joins yet: a short stub into the module, where tracks are to be joined. *@
+                    @foreach (var open in _openTrackPositions)
+                    {
+                        var inside = open.Position - open.Forward * OpenTrackStubLength;
+                        <line class="md-open-track" x1="@SvgPath.Number(open.Position.X)" y1="@SvgPath.Number(open.Position.Y)" x2="@SvgPath.Number(inside.X)" y2="@SvgPath.Number(inside.Y)" />
+                        <circle class="md-open-track-end" cx="@SvgPath.Number(open.Position.X)" cy="@SvgPath.Number(open.Position.Y)" r="@SvgPath.Number(OpenTrackDotRadius)" />
+                    }
+                    @* Track ends that join nothing yet, e.g. the inner end of the straight track from an end plate: where tracks continue. *@
+                    @foreach (var free in _freeTrackEnds)
+                    {
+                        <circle class="md-free-track-end" cx="@SvgPath.Number(free.X)" cy="@SvgPath.Number(free.Y)" r="@SvgPath.Number(OpenTrackDotRadius)" />
+                    }
                 </g>
             }
             @if (Show(ModuleLayers.TrackDesignations))
             {
                 @foreach (var label in _trackLabels)
                 {
-                    <WorldText At="label.Pose.Position" Text="@label.Designation" Rotation="label.Pose.Heading" Size="MarkerSize" FontWeight="bold" Class="md-label md-track-designation" />
+                    <WorldText At="label.Pose.Position" Text="@label.Designation" Rotation="label.Pose.Heading" Size="TrackLabelSize" FontWeight="bold" Class="md-label md-track-designation" />
                 }
             }
             @if (Show(ModuleLayers.Exits))
@@ -81,9 +93,9 @@ else
                 @* The end profile's short name along the plate, inside the module beyond the shading. Exit labels aren't drawn: they aren't marked on real modules. *@
                 @foreach (var exit in _drawing.Exits)
                 {
-                    var nameSize = MarkerSize * ProfileNameRelativeSize;
                     @if (_profileNames.TryGetValue(exit.Label, out var name))
                     {
+                        var nameSize = ProfileNameSize(name.Text, name.Width);
                         <WorldText At="exit.Pose.Position - exit.Pose.Forward * (name.Depth + nameSize)" Text="@name.Text" Size="nameSize" Rotation="exit.Pose.Heading + Angle.Quarter" FontWeight="bold" Class="md-label md-profile-name" />
                     }
                 }
@@ -117,7 +129,7 @@ else
                 }
             }
         </g>;
-    <DrawingCanvas @ref="_canvas" FitText="@FitText" Viewport="_view" ViewportChanged="OnViewChanged" AutoFit="_bounds" ShowGrid="ShowGrid" ShowScaleBar="ShowScaleBar"
+    <DrawingCanvas @ref="_canvas" FitText="@FitText" Viewport="_view" ViewportChanged="OnViewChanged" AutoFit="@(_keepsView ? null : _bounds)" FitArea="@(_keepsView ? _bounds : null)" ShowGrid="ShowGrid" GridSpacing="GridSpacing" GridOrigin="GridOrigin" ShowScaleBar="ShowScaleBar"
                    PanWithPrimaryButton="!IsEditable" Label="@(Label ?? _module?.Title)" Class="module-view"
                    OnPointerDown="OnPointerDown" OnPointerMove="OnPointerMove" OnPointerUp="OnPointerUp" OnKeyDownCallback="OnKeyDown" Overlay="Overlay">
         @content
@@ -143,14 +155,32 @@ else
     private const double MinimumMarkerSize = 20;
     private const double MarginPerExtent = 0.06;
     private const double ProfileNameRelativeSize = 1.4;
+
+    /// <summary>The largest text height of a track's designation, mm: tracks can be as close as 46 mm.</summary>
+    private const double TrackLabelMaximumSize = 40;
+
+    /// <summary>The widest an end profile's name is written, mm; it is also never wider than the end profile.</summary>
+    private const double ProfileNameMaximumWidth = 200;
     private const double PrintTitleRelativeSize = 2;
 
     private Module? _module;
     private ModuleDrawing? _drawing;
     private IReadOnlyList<EndPlate> _plates = [];
     private IReadOnlyList<StationTrackLabel> _trackLabels = [];
+
+    /// <summary>The end profiles' track positions that no drawn track joins (<see cref="ModuleGeometry.OpenTrackPositions"/>).</summary>
+    private IReadOnlyList<Pose> _openTrackPositions = [];
+
+    /// <summary>The track ends that join nothing yet (<see cref="ModuleGeometry.FreeTrackEnds"/>).</summary>
+    private IReadOnlyList<Point> _freeTrackEnds = [];
+
+    /// <summary>How far into the module an open track position is marked, mm.</summary>
+    private const double OpenTrackStubLength = 100;
+
+    /// <summary>The radius of the dot at an open track position, mm.</summary>
+    private const double OpenTrackDotRadius = 6;
     private IReadOnlyList<ProfileShade> _shades = [];
-    private IReadOnlyDictionary<string, (string Text, double Depth)> _profileNames = new Dictionary<string, (string, double)>();
+    private IReadOnlyDictionary<string, (string Text, double Depth, double Width)> _profileNames = new Dictionary<string, (string, double, double)>();
     private BoundingBox _bounds;
     private ModuleNameText? _name;
     private ModuleNamePlacement? _namePlacement;
@@ -185,6 +215,15 @@ else
     public Viewport View => _view;
 
     /// <summary>
+    /// The view to show the module in when it is first shown, e.g. the one an editor had when it was closed, instead of
+    /// fitting it; the view is then kept until the user fits it. Without it, the module is fitted to the view.
+    /// </summary>
+    [Parameter] public Viewport? InitialView { get; set; }
+
+    /// <summary>True when the view was given (<see cref="InitialView"/>), so it isn't fitted when the canvas is measured or resized.</summary>
+    private bool _keepsView;
+
+    /// <summary>
     /// Looks up end profiles for the end plates, shading and names; not needed with <see cref="Json"/>.
     /// With <see cref="Json"/>, profiles it doesn't find are taken from the file.
     /// </summary>
@@ -212,6 +251,12 @@ else
     /// </summary>
     [Parameter] public string? PrintTitle { get; set; }
     [Parameter] public bool ShowGrid { get; set; }
+
+    /// <summary>The grid's spacing, mm, e.g. the one an editor snaps to (<see cref="DrawingCanvas.GridSpacing"/>); null follows the zoom.</summary>
+    [Parameter] public double? GridSpacing { get; set; }
+
+    /// <summary>Where the grid's lines start (<see cref="DrawingCanvas.GridOrigin"/>).</summary>
+    [Parameter] public Point GridOrigin { get; set; }
     [Parameter] public bool ShowScaleBar { get; set; } = true;
     [Parameter] public string Error { get; set; } = "The module can't be shown.";
     [Parameter] public string? Label { get; set; }
@@ -228,6 +273,19 @@ else
 
     private double MarkerSize => Math.Max(Math.Max(_bounds.Width, _bounds.Height) * MarkerSizePerExtent, MinimumMarkerSize);
 
+    /// <summary>A track's designation: the marker size, but at most <see cref="TrackLabelMaximumSize"/>.</summary>
+    private double TrackLabelSize => Math.Min(MarkerSize, TrackLabelMaximumSize);
+
+    /// <summary>
+    /// The text height of an end profile's name: larger than markers, but so that the name is no wider than the end profile
+    /// on its plate, <paramref name="profileWidth"/>, and at most <see cref="ProfileNameMaximumWidth"/>.
+    /// </summary>
+    private double ProfileNameSize(string text, double profileWidth)
+    {
+        var width = profileWidth > 0 ? Math.Min(profileWidth, ProfileNameMaximumWidth) : ProfileNameMaximumWidth;
+        return Math.Min(MarkerSize * ProfileNameRelativeSize, width / (Math.Max(text.Length, 1) * EndProfileLabel.CharacterWidth));
+    }
+
     private DrawingCanvas? _canvas;
 
     /// <summary>Fits the view to the whole module, e.g. after an editor has drawn it again in another shape.</summary>
@@ -240,6 +298,9 @@ else
     }
 
     private Func<Guid, EndProfile?>? _lookup;
+
+    /// <summary>The id of the module shown, to tell the same module given again from another.</summary>
+    private Guid? _shownModuleId;
 
     protected override void OnParametersSet()
     {
@@ -274,7 +335,10 @@ else
             _drawing = null;
             return;
         }
-        Show(drawing, fit: true);
+        // The same module given again, e.g. an editor's draft saved, keeps the view; only another module is fitted.
+        var isSame = _drawing is not null && _module?.Id == _shownModuleId;
+        _shownModuleId = _module?.Id;
+        Show(drawing, fit: !isSame);
     }
 
     /// <summary>Works out what is drawn for <paramref name="drawing"/>; <paramref name="fit"/> fits the view to it.</summary>
@@ -287,8 +351,15 @@ else
         _bounds = Bounds(drawing, _plates);
         _dimensions = Show(ModuleLayers.Measures) ? ModuleDimensions.Create(drawing, Measures ?? Measured(drawing, _lookup), MarkerSize * 1.5) : null;
         if (_dimensions is { Lines.Count: > 0 } dimensions) _bounds = _bounds.Union(dimensions.Bounds.Inflated(MarkerSize * 2));
-        if (fit) _view = Viewport.Fit(_bounds, Width, Height);
+        if (fit && InitialView is { } initial && !_keepsView)
+        {
+            _view = initial;
+            _keepsView = true;
+        }
+        else if (fit) _view = Viewport.Fit(_bounds, Width, Height);
         _name = ModuleNameLabel.Text(_module!);
+        _openTrackPositions = _lookup is null ? [] : ModuleGeometry.OpenTrackPositions(drawing, _lookup);
+        _freeTrackEnds = _lookup is null ? [] : ModuleGeometry.FreeTrackEnds(drawing, _lookup);
         _trackLabels = StationTrackLabels.Of(Tracks ?? (IEnumerable<Tellurian.Trains.Models.Layouts.StationTrack>?)_module?.Tracks ?? [], drawing);
         _namePlacement = _name is null ? null : NamePlacement(drawing, _name, _lookup);
     }
@@ -339,14 +410,17 @@ else
 
     /// <summary>
     /// The end profile's short name per exit label, or its designation (ModuleDrawing §9), with how far its
-    /// shading reaches into the module, so the name goes just beyond it.
+    /// shading reaches into the module, so the name goes just beyond it, and how wide the end profile is on its plate.
     /// </summary>
-    private static Dictionary<string, (string Text, double Depth)> ProfileNames(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup) =>
+    private static Dictionary<string, (string Text, double Depth, double Width)> ProfileNames(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup) =>
         drawing.Exits.DistinctBy(e => e.Label).ToDictionary(
             e => e.Label,
-            e => lookup?.Invoke(e.EndProfile.Id) is { } profile
-                ? (profile.ShortNameOrDesignation, ProfileShading.Depth(profile.Oriented(e.Orientation).ClippedTo(ModuleGeometry.PlateSpan(drawing, e))))
-                : (e.EndProfile.Name, 0.0));
+            e =>
+            {
+                if (lookup?.Invoke(e.EndProfile.Id) is not { } profile) return (e.EndProfile.Name, 0.0, 0.0);
+                var shown = profile.Oriented(e.Orientation).ClippedTo(ModuleGeometry.PlateSpan(drawing, e));
+                return (profile.ShortNameOrDesignation, ProfileShading.Depth(shown), EndProfileAnalysis.PlateWidth(shown));
+            });
 
     private static BoundingBox Bounds(ModuleDrawing drawing, IReadOnlyList<EndPlate> plates)
     {

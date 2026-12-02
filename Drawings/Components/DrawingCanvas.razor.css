@@ -57,10 +57,53 @@
     border-top: none;
 }
 
+/* Scrollbars along the right and bottom edges, 10 px thick (ScrollbarSize in DrawingCanvas.razor), meeting in a corner. */
+.drawing-scrollbar {
+    position: absolute;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.04);
+    touch-action: none;
+}
+
+    .drawing-scrollbar.horizontal {
+        left: 0;
+        right: 10px;
+        bottom: 0;
+        height: 10px;
+    }
+
+    .drawing-scrollbar.vertical {
+        top: 0;
+        bottom: 10px;
+        right: 0;
+        width: 10px;
+    }
+
+.drawing-scrollbar-thumb {
+    position: absolute;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+    .drawing-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 0.45);
+    }
+
+    .horizontal > .drawing-scrollbar-thumb {
+        top: 2px;
+        bottom: 2px;
+    }
+
+    .vertical > .drawing-scrollbar-thumb {
+        left: 2px;
+        right: 2px;
+    }
+
+/* Clear of the vertical scrollbar. */
 .drawing-fit {
     position: absolute;
     top: 0.5rem;
-    right: 0.5rem;
+    right: calc(0.5rem + 10px);
     width: 2rem;
     height: 2rem;
     padding: 0.35rem;
@@ -89,7 +132,7 @@
     }
 
 @media print {
-    .drawing-fit {
+    .drawing-fit, .drawing-scrollbar {
         display: none;
     }
 }
