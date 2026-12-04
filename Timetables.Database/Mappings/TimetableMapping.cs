@@ -76,6 +76,7 @@ internal static class TimetableMapping
                     planning.OwnsMany(p => p.StaffPosts, posts => posts.Property(x => x.ExtensionData).HasJsonProperties());
                 });
                 entity.OwnsMany(e => e.StationTrackRoutes, b => b.ToJson());
+                entity.OwnsMany(e => e.StationTrackPlanning, b => b.ToJson());
 
                 entity.HasMany(e => e.Trains)
                       .WithOne(e => e.Timetable)

@@ -22,7 +22,8 @@ namespace Tellurian.Trains.Models.Timetables;
 /// while another stands nearer that end, which includes one that came in the other way. The two ends of a
 /// track are told apart by the location the train comes from or goes on to; a stub track has the one end
 /// only (<see cref="StationTrack.IsStub"/>). Where an end is not known — a train that begins or ends its
-/// run here — the order is not judged.
+/// run here — the order is not judged. Nor is it on a parking track (<see cref="StationTrackPlanning.IsParking"/>),
+/// where one standing in the way of another is shunted aside; what stands there still has to fit.
 /// </para>
 /// </remarks>
 internal static class TrackCapacityRules
@@ -32,13 +33,14 @@ internal static class TrackCapacityRules
 
     /// <summary>
     /// The capacity errors of a track: occupants that do not fit together, and occupants that cannot leave
-    /// in the order planned.
+    /// in the order planned. On a parking track (<paramref name="isParking"/>) the order is not judged.
     /// </summary>
-    public static IEnumerable<ValidationError> GetCapacityErrors(StationTrack track, IReadOnlyList<TrackStanding> standings, IEnumerable<Schedule> schedules)
+    public static IEnumerable<ValidationError> GetCapacityErrors(StationTrack track, IReadOnlyList<TrackStanding> standings, IEnumerable<Schedule> schedules, bool isParking = false)
     {
         var measured = standings.Where(s => s.IsMeasured).ToList();
         if (measured.Count == 0) return [];
-        return [.. TooShort(track, measured), .. Blocked(track, measured, schedules)];
+        var tooShort = TooShort(track, measured);
+        return isParking ? [.. tooShort] : [.. tooShort, .. Blocked(track, measured, schedules)];
     }
 
     private static IEnumerable<ValidationError> TooShort(StationTrack track, List<TrackStanding> measured)

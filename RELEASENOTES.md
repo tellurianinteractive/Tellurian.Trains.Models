@@ -1,5 +1,20 @@
 # Release notes
 
+## Release 1.1.5
+
+Released 2026-12-04.
+
+### Timetables
+
+- **Parking tracks**: `StationTrackPlanning.IsParking` marks a station track where wagonsets and trainsets are left
+  standing between trains. The new `Timetable.StationTrackPlanning` collection keeps what the planner decides for a
+  track, by the location's and the track's ids, so the shared layout holds only what the track is. Read it with
+  `timetable.PlanningOf(track)`, change it through `EnsurePlanningOf(track)`, and `ForgetPlanningOf(track)` removes it,
+  as does forgetting the planning of a location. On a parking track the order vehicles leave in is not judged (rule L5),
+  since one standing in the way of another is shunted aside; what stands there must still fit.
+  `StationTrack.GetValidationErrors` has a new optional `isParking` parameter. The database export stores the
+  collection as JSON on the timetable.
+
 ## Release 1.1.4
 
 Released 2026-12-02.

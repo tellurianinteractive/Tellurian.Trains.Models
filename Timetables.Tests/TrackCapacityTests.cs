@@ -247,6 +247,45 @@ public class TrackCapacityTests
     }
 
     [TestMethod]
+    public void OnAParkingTrackTheOrderTheWagonsetsAreFetchedInIsNotJudged()
+    {
+        var (plan, _, _) = StandingWagonsets(firstLeaves: At(11, 00), secondLeaves: At(12, 00));
+        var errors = Ytterby.GetValidationErrors(plan.Schedules, extendOccupancyByVehicleStay: true, isParking: true);
+
+        Assert.IsEmpty(OfType(errors, ValidationErrorType.StationTrackBlocked));
+    }
+
+    [TestMethod]
+    public void OnAParkingTrackTheOrderTrainsLeaveInIsNotJudged()
+    {
+        _ = Via(100, Gothenburg, Gothenburg, At(10, 00), At(10, 40), 4);
+        _ = Via(200, Gothenburg, Gothenburg, At(10, 10), At(11, 00), 4);
+        Assert.IsEmpty(OfType(Ytterby.GetValidationErrors([], isParking: true), ValidationErrorType.StationTrackBlocked));
+    }
+
+    [TestMethod]
+    public void ThePlansValidationTakesTheParkingTrackFromTheTimetable()
+    {
+        var (plan, _, _) = StandingWagonsets(firstLeaves: At(11, 00), secondLeaves: At(12, 00));
+        var settings = new ValidationSettings { ExtendTrackOccupancyByVehicleStay = true };
+        Assert.IsNotEmpty(OfType(plan.GetValidationErrors(settings), ValidationErrorType.StationTrackBlocked));
+
+        plan.Timetable.EnsurePlanningOf(Ytterby).IsParking = true;
+
+        Assert.IsEmpty(OfType(plan.GetValidationErrors(settings), ValidationErrorType.StationTrackBlocked));
+    }
+
+    [TestMethod]
+    public void OnAParkingTrackWhatStandsThereStillHasToFit()
+    {
+        var (plan, first, _) = StandingWagonsets(firstLeaves: At(12, 00), secondLeaves: At(11, 00));
+        first.Length = 7;
+        var errors = Ytterby.GetValidationErrors(plan.Schedules, extendOccupancyByVehicleStay: true, isParking: true);
+
+        Assert.IsNotEmpty(OfType(errors, ValidationErrorType.StationTrackTooShort));
+    }
+
+    [TestMethod]
     public void WagonsetsTooLongForTheTrackTogetherAreReported()
     {
         var (plan, first, _) = StandingWagonsets(firstLeaves: At(12, 00), secondLeaves: At(11, 00));

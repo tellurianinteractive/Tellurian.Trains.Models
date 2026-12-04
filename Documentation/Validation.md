@@ -197,6 +197,9 @@ still judged by plain double booking (L2), so a plan that records no lengths is 
   an end is unknown — a train beginning or ending its run on the track — the order is not judged. For
   standing vehicles put on, or fetched from, another track, the end is the one the arriving train came
   in by (`TrackHold.EntryEnd` / `ExitEnd`).
+- **Parking tracks**: on a parking track (`StationTrackPlanning.IsParking`, `timetable.PlanningOf(track)`) the order is not judged at all: a
+  wagonset or trainset standing in the way of another is moved aside by shunting. What stands there
+  still has to fit (too short is still reported).
 - **Together by design**: vehicles of one schedule, a locomotive fetching standing wagons, and calls
   sharing a vehicle do not stand in each other's way.
 

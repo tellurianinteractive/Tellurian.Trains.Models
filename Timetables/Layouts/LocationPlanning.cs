@@ -144,7 +144,45 @@ public sealed class StationTrackRoute
     }
 }
 
-/// <summary>Reads and writes what the planner decides for a location and a track (<see cref="LocationPlanning"/>, <see cref="StationTrackRoute"/>).</summary>
+/// <summary>
+/// What the planner decides for a station track in a timetable, other than its route: kept by the timetable
+/// (<see cref="Timetable.StationTrackPlanning"/>) keyed by the location's and the track's ids, so that the shared layout,
+/// and the drawings it is written to, have only what the track is. Read and written through
+/// <c>timetable.PlanningOf(track)</c>.
+/// </summary>
+public sealed class StationTrackPlanning
+{
+    /// <summary>The <see cref="OperationLocation.Id"/> of the location the track belongs to.</summary>
+    public int LocationId { get; set; }
+
+    /// <summary>The <see cref="StationTrack.Id"/> of the track.</summary>
+    public int TrackId { get; set; }
+
+    /// <summary>Whether this is the planning of <paramref name="track"/>.</summary>
+    public bool IsOf(StationTrack track) => track is not null && TrackId == track.Id && LocationId == StationTrackRoute.LocationIdOf(track);
+
+    /// <summary>
+    /// A parking track, where wagonsets and trainsets are left standing between trains. The order they come and go in
+    /// does not matter there: one standing in the way of another is moved aside by shunting, so that order is not
+    /// judged (rule L5). What stands there still has to fit the track.
+    /// </summary>
+    public bool IsParking { get; set; }
+
+    /// <summary>A copy for <paramref name="track"/>.</summary>
+    public StationTrackPlanning CopyFor(StationTrack track)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        var copy = (StationTrackPlanning)MemberwiseClone();
+        copy.TrackId = track.Id;
+        copy.LocationId = StationTrackRoute.LocationIdOf(track);
+        return copy;
+    }
+}
+
+/// <summary>
+/// Reads and writes what the planner decides for a location and a track (<see cref="LocationPlanning"/>,
+/// <see cref="StationTrackRoute"/>, <see cref="StationTrackPlanning"/>).
+/// </summary>
 public static class LocationPlanningExtensions
 {
     extension(Timetable timetable)
@@ -201,7 +239,38 @@ public static class LocationPlanningExtensions
         {
             ArgumentNullException.ThrowIfNull(location);
             foreach (var planning in timetable.LocationPlanning.Where(p => p.LocationId == location.Id).ToList()) timetable.LocationPlanning.Remove(planning);
-            foreach (var track in location.Tracks) timetable.ForgetRouteOf(track);
+            foreach (var track in location.Tracks)
+            {
+                timetable.ForgetRouteOf(track);
+                timetable.ForgetPlanningOf(track);
+            }
+        }
+
+        /// <summary>
+        /// What the planner has decided for <paramref name="track"/>. When nothing is decided, a record with the defaults
+        /// that is not kept; use <see cref="EnsurePlanningOf(StationTrack)"/> to change it.
+        /// </summary>
+        public StationTrackPlanning PlanningOf(StationTrack track)
+        {
+            ArgumentNullException.ThrowIfNull(track);
+            return timetable.StationTrackPlanning.FirstOrDefault(p => p.IsOf(track)) ?? new StationTrackPlanning { TrackId = track.Id, LocationId = StationTrackRoute.LocationIdOf(track) };
+        }
+
+        /// <summary>What the planner has decided for <paramref name="track"/>, kept by the timetable so that it can be changed.</summary>
+        public StationTrackPlanning EnsurePlanningOf(StationTrack track)
+        {
+            ArgumentNullException.ThrowIfNull(track);
+            if (timetable.StationTrackPlanning.FirstOrDefault(p => p.IsOf(track)) is { } existing) return existing;
+            var planning = new StationTrackPlanning { TrackId = track.Id, LocationId = StationTrackRoute.LocationIdOf(track) };
+            timetable.StationTrackPlanning.Add(planning);
+            return planning;
+        }
+
+        /// <summary>Forgets what was decided for <paramref name="track"/>, as when it is removed.</summary>
+        public void ForgetPlanningOf(StationTrack track)
+        {
+            ArgumentNullException.ThrowIfNull(track);
+            foreach (var planning in timetable.StationTrackPlanning.Where(p => p.IsOf(track)).ToList()) timetable.StationTrackPlanning.Remove(planning);
         }
 
         /// <summary>

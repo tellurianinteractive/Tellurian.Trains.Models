@@ -61,7 +61,7 @@ public static class ValidationExtensions
             if (options.ValidateRequiredStopTimes) result.AddRange(timetable.Trains.SelectMany(t => t.CheckRequiredStopTimes(plan)));
             if (options.ValidateScheduledTracks) result.AddRange(timetable.Trains.SelectMany(t => t.CheckScheduledTracks()));
             if (options.ValidateTrainNumbers) result.AddRange(timetable.ValidateTrainNumbers());
-            if (options.ValidateStationTracks) result.AddRange(timetable.Stations().Where(s => !(options.ExcludeShadowYardsFromStationTracks && s is Station { IsShadow: true })).SelectMany(s => s.Tracks).SelectMany(t => t.GetValidationErrors(plan.Schedules, options.ExtendTrackOccupancyByVehicleStay, options.MinMinutesBetweenTrackUsage)));
+            if (options.ValidateStationTracks) result.AddRange(timetable.Stations().Where(s => !(options.ExcludeShadowYardsFromStationTracks && s is Station { IsShadow: true })).SelectMany(s => s.Tracks).SelectMany(t => t.GetValidationErrors(plan.Schedules, options.ExtendTrackOccupancyByVehicleStay, options.MinMinutesBetweenTrackUsage, timetable.PlanningOf(t).IsParking)));
             if (options.ValidateStationCalls) result.AddRange(timetable.Stations().SelectMany(s => s.Calls()).SelectMany(c => c.GetValidationErrors()));
             if (options.ValidateStretches) result.AddRange(timetable.GetStretchConflicts(options.TreatDoubleTrackAsTwoSingleTracks));
             if (options.ValidateTrainSpeed) result.AddRange(timetable.CheckTrainSpeed(options.MinTrainSpeedMetersPerClockMinute, options.MaxTrainSpeedMetersPerClockMinute));
@@ -1439,8 +1439,10 @@ public static class ValidationExtensions
         /// <param name="minMinutesBetweenTrackUsage">The free time the track needs between two occupancies,
         /// in fast-clock minutes; see <see cref="ValidationSettings.MinMinutesBetweenTrackUsage"/>. At zero
         /// only overlapping occupancies conflict.</param>
+        /// <param name="isParking">Whether the track is a parking track, where the order vehicles leave in is not
+        /// judged; see <see cref="StationTrackPlanning.IsParking"/>.</param>
         /// <returns>The validation errors found.</returns>
-        public IEnumerable<ValidationError> GetValidationErrors(IEnumerable<Schedule> vehicleSchedules, bool extendOccupancyByVehicleStay = false, int minMinutesBetweenTrackUsage = 0)
+        public IEnumerable<ValidationError> GetValidationErrors(IEnumerable<Schedule> vehicleSchedules, bool extendOccupancyByVehicleStay = false, int minMinutesBetweenTrackUsage = 0, bool isParking = false)
         {
             if (stationTrack is null) return [];
             var schedules = vehicleSchedules as IReadOnlyCollection<Schedule> ?? [.. vehicleSchedules];
@@ -1453,7 +1455,7 @@ public static class ValidationExtensions
             var measured = new HashSet<object>(ReferenceEqualityComparer.Instance);
             foreach (var standing in standings.Where(s => s.IsMeasured))
                 measured.Add((object?)standing.Call ?? standing.Hold!);
-            var capacity = TrackCapacityRules.GetCapacityErrors(stationTrack, standings, schedules);
+            var capacity = TrackCapacityRules.GetCapacityErrors(stationTrack, standings, schedules, isParking);
 
             var errors = stationTrack.GetConflicts(schedules, minMinutesBetweenTrackUsage, measured).Select(c =>
             {

@@ -52,6 +52,9 @@ public sealed class Timetable : IEquatable<Timetable>, IJsonOnDeserialized
     /// <summary>Which way through its location each station track is for, by the location's and the track's ids (<c>timetable.RouteOf(track)</c>).</summary>
     public ICollection<StationTrackRoute> StationTrackRoutes { get; set; }
 
+    /// <summary>What the planner has decided for each station track, by the location's and the track's ids (<c>timetable.PlanningOf(track)</c>).</summary>
+    public ICollection<StationTrackPlanning> StationTrackPlanning { get; set; }
+
     /// <summary>
     /// Gets or sets the catalogue of train categories available in this timetable. A <see cref="Train"/>'s
     /// <see cref="Train.Category"/> references an entry here. Seeded with default Passenger and Freight
@@ -100,6 +103,7 @@ public sealed class Timetable : IEquatable<Timetable>, IJsonOnDeserialized
         TopologyPositions = [];
         LocationPlanning = [];
         StationTrackRoutes = [];
+        StationTrackPlanning = [];
     }
 
     /// <summary>
@@ -122,6 +126,7 @@ public sealed class Timetable : IEquatable<Timetable>, IJsonOnDeserialized
         TopologyPositions = [];
         LocationPlanning = [];
         StationTrackRoutes = [];
+        StationTrackPlanning = [];
     }
 
     /// <summary>
