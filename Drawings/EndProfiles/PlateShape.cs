@@ -42,13 +42,16 @@ public sealed record PlateShape : ExtensibleRecord
     }
 
     /// <summary>The left end of the upper edge, in end-view coordinates (rail top at Y = 0).</summary>
-    public Point Start { get; }
+    [JsonInclude]
+    public Point Start { get; private init; }
 
     /// <summary>The upper edge's segments from left to right, as entered.</summary>
-    public IReadOnlyList<PlateSegment> Segments { get; }
+    [JsonInclude]
+    public IReadOnlyList<PlateSegment> Segments { get; private init; }
 
     /// <summary>The Y of the plate's bottom edge; negative, below rail top.</summary>
-    public double Bottom { get; }
+    [JsonInclude]
+    public double Bottom { get; private init; }
 
     /// <summary>The upper edge as geometry, with fillets worked out.</summary>
     [JsonIgnore]

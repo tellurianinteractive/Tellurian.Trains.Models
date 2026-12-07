@@ -122,4 +122,20 @@ public class LayoutBlockTests
         var missing = Assert.ThrowsExactly<InvalidDataException>(() => LayoutDrawingFile.ReadLayout("""{ "format": "tellurian-drawing", "kind": "HallPlan", "schemaVersion": 2, "content": { "name": "Club" } }"""));
         StringAssert.Contains(missing.Message, "no layout block");
     }
+
+    // An end profile drawn in the Module Registry has its plate stored, with a straight and an arc segment.
+    [TestMethod]
+    public void AnEndProfileWithAStoredPlateIsReadBackWithItsPlate()
+    {
+        var plate = new PlateShape(new Point(-250, -62), [PlateSegment.Line(new Point(60, -13)), PlateSegment.Arc(new Point(327, -499), new Point(250, 43))], -108);
+        var drawn = LayoutDrawingLayout();
+        drawn.EndProfiles.Add(new EndProfile { Id = Guid.NewGuid(), Designation = "B96L", Scale = "H0", Plate = plate, Outline = plate.Outline(), GroundLine = plate.GroundLine() });
+
+        var read = LayoutDrawingContent.FromBlock(JsonNode.Parse(drawn.ToBlock().ToJsonString())!.AsObject());
+
+        var readPlate = read.EndProfiles.Single().Plate!;
+        Assert.AreEqual(plate.Start, readPlate.Start);
+        Assert.AreEqual(plate.Bottom, readPlate.Bottom);
+        Assert.AreSequenceEqual(plate.Segments, readPlate.Segments);
+    }
 }

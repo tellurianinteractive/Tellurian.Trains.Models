@@ -1,5 +1,16 @@
 # Release notes
 
+## Release 1.1.7
+
+Released 2026-12-07.
+
+### Drawings
+
+- **Fixed: a layout drawing with an end profile that has a stored plate couldn't be written.** The layout block left out the
+  plate's `start` and `bottom`, so reading it back, as `LayoutDrawingContent.Copy` does when the drawing is written, threw
+  "The bottom must be below the upper edge". Every end profile drawn in the Module Registry has a plate. `PlateShape` now
+  writes its start, segments and bottom in layout drawings as in end profile files; the file format is unchanged.
+
 ## Release 1.1.6
 
 Released 2026-12-07.
