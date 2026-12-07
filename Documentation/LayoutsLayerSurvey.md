@@ -128,6 +128,8 @@ Auto-draw (`D\Model\AutoDraw\`, about 1,300 lines): draws a module from the Regi
 | `DoubleSlip` | `Center`, `Length`, `Angle` (slip radius derived) | 4 |
 | `BufferStop` | `Pose` | 0 |
 
+`ModuleDrawing.CrossingSlips` (1.1.6) is not a track element: a list of its own, `At`, `Toward` (degrees, into a slip's obtuse angle) and `IsDouble`, marking crossings of tracks drawn as lines as single or double slips. The tracks stay as drawn, a flat crossing has none, and readers before 1.1.6 ignore the list.
+
 `TrackNetwork` (**internal**, `TrackNetwork.cs:14`): one `Line(Element, Path, TrackId)` per route; ends are joined when within 0.01 mm (`:17`); a route of a shared element belongs to the track that continues from it (`:88-100`). It answers `LinesOfTrack`, `LinesEndingAt`, `ReachableFrom` and `IsAtExit`. It stops at the module's edge: nothing joins the tracks of two modules.
 
 `StationTrackMeasurement` (`StationTrackMeasurement.cs`): the usable length of a track between fouling points, sampled every 5 mm and refined to 0.01 mm (`:28,31`), and whether it is a stub. It writes metres, rounded to the millimetre, into the contract's `StationTrack.Length` (`:74,86`). The fouling distance comes from the standard, else from the track distance of the standard's default double-track end profile (`:40-48`).

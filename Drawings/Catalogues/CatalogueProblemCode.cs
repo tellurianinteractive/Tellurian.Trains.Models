@@ -36,4 +36,7 @@ public enum CatalogueProblemCode
 
     /// <summary>A country isn't an ISO 3166 two-letter code, e.g. <c>SE</c>.</summary>
     CountryInvalid,
+
+    /// <summary>Another end profile of the same scale, plate width and number of tracks is already the default (<see cref="EndProfileDefaults"/>).</summary>
+    DefaultEndProfileInUse,
 }

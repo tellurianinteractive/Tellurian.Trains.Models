@@ -70,6 +70,22 @@ public sealed partial class ReadOnlyViewTests
     }
 
     [TestMethod]
+    public async Task ModuleViewDrawsATurntableAsACircle()
+    {
+        var module = Station();
+        var withTurntable = module.With(m => m.Drawing = m.Drawing.With(d => d.TrackElements = [.. d.TrackElements, new Turntable { Center = new(500, 300), Diameter = 260, TrackAngles = [0, 90, 180] }]));
+        var html = await StaticRendering.RenderAsync<ModuleView>(new Dictionary<string, object?>
+        {
+            [nameof(Views.ModuleView.Module)] = withTurntable,
+            [nameof(Views.ModuleView.EndProfiles)] = (Func<Guid, EndProfile?>)Catalogue.FindEndProfile,
+            [nameof(Views.ModuleView.Standard)] = Catalogue.FindStandard("FREMO/H0-RE"),
+        });
+        Assert.AreEqual(1, Count(html, "md-turntable"));
+        Assert.AreEqual(3, Count(html, "md-turntable-track-angle"), "A mark at each of its places for tracks.");
+        StringAssert.Contains(html, "r=\"130\"");
+    }
+
+    [TestMethod]
     public async Task ModuleView()
     {
         var module = Station();
@@ -233,6 +249,42 @@ public sealed partial class ReadOnlyViewTests
             [nameof(Views.ModuleView.EndProfiles)] = (Func<Guid, EndProfile?>)(id => Catalogue.FindEndProfile(id) is { } p ? p.With(edited => { edited.ShortName = "NEW"; }) : null),
         });
         StringAssert.Contains(html, ">NEW</text>");
+    }
+
+    [TestMethod]
+    public async Task ModuleViewDrawsTheEndProfilesBesideThePlatesOnlyWhenAsked()
+    {
+        var parameters = new Dictionary<string, object?>
+        {
+            [nameof(Views.ModuleView.Module)] = Station(),
+            [nameof(Views.ModuleView.EndProfiles)] = (Func<Guid, EndProfile?>)Catalogue.FindEndProfile,
+            [nameof(Views.ModuleView.PrintTitle)] = "Station",
+        };
+        var plain = await StaticRendering.RenderAsync<ModuleView>(parameters);
+        parameters[nameof(Views.ModuleView.ShowEndProfiles)] = true;
+        var shown = await StaticRendering.RenderAsync<ModuleView>(parameters);
+
+        Assert.AreEqual(0, Count(plain, "ep-outline"));
+        // On screen and on the print sheet.
+        Assert.AreEqual(2 * Station().Drawing.Exits.Count, Count(shown, "ep-outline"));
+        StringAssert.Contains(shown, "transform=\"matrix(");
+    }
+
+    [TestMethod]
+    public async Task ModuleViewMarksAPlateWithoutAnEndProfile()
+    {
+        var plate = new ModuleEndPlate { Id = 1, Pose = new(new Point(1000, 0), Angle.Zero), Width = 500 };
+        var module = Station().With(m => m.Drawing = m.Drawing.With(d => d.EndPlates = [plate]));
+        var html = await StaticRendering.RenderAsync<ModuleView>(new Dictionary<string, object?>
+        {
+            [nameof(Views.ModuleView.Module)] = module,
+            [nameof(Views.ModuleView.EndProfiles)] = (Func<Guid, EndProfile?>)Catalogue.FindEndProfile,
+            [nameof(Views.ModuleView.ShowEndProfiles)] = true,
+            [nameof(Views.ModuleView.MissingEndProfileText)] = "Ändprofil saknas",
+        });
+
+        Assert.AreEqual(1, Count(html, "md-missing-profile"));
+        StringAssert.Contains(html, ">Ändprofil saknas</text>");
     }
 
     [TestMethod]

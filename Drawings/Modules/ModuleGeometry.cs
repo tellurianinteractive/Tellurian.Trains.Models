@@ -59,7 +59,8 @@ public static class ModuleGeometry
     /// <summary>
     /// The ends of the drawing's tracks that join no other track and aren't at an exit: where tracks are to be continued,
     /// e.g. the inner end of the straight track from an end plate on a station drawn without through tracks. An end at
-    /// another track's end, or lying on another track between its ends (a branch), or at a buffer stop isn't free.
+    /// another track's end, or lying on another track between its ends (a branch), at a buffer stop or on a turntable's
+    /// rim isn't free.
     /// </summary>
     public static IReadOnlyList<Point> FreeTrackEnds(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
@@ -67,11 +68,13 @@ public static class ModuleGeometry
         ArgumentNullException.ThrowIfNull(endProfiles);
         var network = new TrackNetwork(drawing);
         var stops = drawing.TrackElements.OfType<BufferStop>().Select(b => b.Pose.Position).ToList();
+        var turntables = drawing.TrackElements.OfType<Turntable>().ToList();
         return [.. network.Lines
             .SelectMany(line => line.Ends.Select(end => (Line: line, End: end)))
             .Where(x => !network.LinesJoinedAt(x.End, x.Line).Any())
             .Select(x => x.End)
             .Where(end => !stops.Any(stop => stop.IsCloseTo(end, TrackNetwork.JoinTolerance)))
+            .Where(end => !turntables.Exists(turntable => turntable.IsOnRim(end, TrackNetwork.JoinTolerance)))
             .Where(end => !TrackNetwork.IsAtExit(end, drawing, endProfiles))];
     }
 

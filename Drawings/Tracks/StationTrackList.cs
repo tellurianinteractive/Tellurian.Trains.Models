@@ -24,7 +24,7 @@ public static class StationTrackList
     {
         ArgumentNullException.ThrowIfNull(module);
         var drawing = module.Drawing;
-        var elements = drawing.TrackElements.Where(e => e is not BufferStop).ToList();
+        var elements = drawing.TrackElements.Where(e => e is not (BufferStop or Turntable)).ToList();
         if (module.OperationLocation is null || module.Tracks.Count > 0 || elements.Count == 0 || drawing.AutoDraw?.Parameters.NumberOfThroughTracks == 0
             || drawing.TrackElements.Any(e => !e.IsGenerated || e.StationTrackId is not null)) return module;
         var tracks = elements.Select((element, index) => (element, Track: GeneratedTrack(index + 1))).ToDictionary(t => t.element, t => t.Track); // by reference: ids may not be given yet

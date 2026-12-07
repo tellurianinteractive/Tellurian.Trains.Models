@@ -36,6 +36,12 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
     /// </summary>
     public List<TrackElement> TrackElements { get; set; } = [];
 
+    /// <summary>
+    /// The slips of the crossings where tracks drawn as lines cross (spec MD-6); a crossing without is a flat crossing.
+    /// A list of its own, not track elements, so that readers before it ignore it.
+    /// </summary>
+    public List<CrossingSlips> CrossingSlips { get; set; } = [];
+
     /// <summary>The areas next to the module where operators stand (MD-17).</summary>
     public List<OperatorSpace> OperatorSpaces { get; set; } = [];
     /// <summary>The sides, or parts of sides, meant to face the public (MD-18).</summary>
@@ -69,6 +75,12 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
 
     /// <summary>The exits on the drawn end plate with <paramref name="plateId"/>, in the order of the drawing.</summary>
     public IReadOnlyList<ModuleExit> ExitsOn(int plateId) => [.. Exits.Where(e => e.PlateId == plateId)];
+
+    /// <summary>
+    /// The drawn end plates that have no end profile yet, in the order of the drawing: the module isn't complete until
+    /// each has one, so apps show them as a problem.
+    /// </summary>
+    public IReadOnlyList<ModuleEndPlate> PlatesWithoutEndProfile() => [.. EndPlates.Where(p => !Exits.Any(e => e.PlateId == p.Id))];
 
     /// <summary>The lowest positive number that no drawn end plate has as its id.</summary>
     public int FreeEndPlateId()
@@ -146,7 +158,7 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
     [JsonIgnore]
     public bool IsEmpty =>
         Exits.Count == 0 && EndPlates.Count == 0 && MainPath is null && Sides.Count == 0 && Sections.Count == 0 && InternalJoints.Count == 0
-        && TrackElements.Count == 0
+        && TrackElements.Count == 0 && CrossingSlips.Count == 0
         && OperatorSpaces.Count == 0 && PublicSides.Count == 0 && DuckUnderAreas.Count == 0 && Labels.Count == 0
         && RegistryMeasures is null && AutoDraw is null && ExtensionData is null;
 
@@ -160,6 +172,7 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
         copy.Sections = [.. Sections.Select(s => s.Copy())];
         copy.InternalJoints = [.. InternalJoints.Select(j => j.Copy())];
         copy.TrackElements = [.. TrackElements.Select(t => t.Copy())];
+        copy.CrossingSlips = [.. CrossingSlips];
         copy.OperatorSpaces = [.. OperatorSpaces];
         copy.PublicSides = [.. PublicSides];
         copy.DuckUnderAreas = [.. DuckUnderAreas];

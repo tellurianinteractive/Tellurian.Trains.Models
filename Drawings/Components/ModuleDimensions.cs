@@ -37,9 +37,13 @@ public static class ModuleDimensions
         foreach (var path in drawing.Sections.Select(s => s.Outline).Concat(drawing.Sides.Select(s => s.Path)))
             box = box.Union(path.ToPath().Bounds);
         if (box.IsEmpty)
-            foreach (var track in drawing.TrackElements) box = track.Routes().Aggregate(box, (b, r) => b.Union(r.Bounds));
+            foreach (var track in drawing.TrackElements) box = Bounds(track).Union(box);
         return box;
     }
+
+    /// <summary>The extent of a track element: its routes, or a turntable's rim.</summary>
+    internal static BoundingBox Bounds(TrackElement track) =>
+        track is Turntable turntable ? turntable.Bounds : track.Routes().Aggregate(BoundingBox.Empty, (b, r) => b.Union(r.Bounds));
 }
 
 /// <summary>What <see cref="ModuleDimensions"/> draws: dimension lines, and a note of the curve where it goes.</summary>

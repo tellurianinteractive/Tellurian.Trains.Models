@@ -39,6 +39,14 @@ public sealed class EndProfile : LayoutPart, IJsonOnDeserialized
     /// <summary>The standards the profile belongs to, by id and short name.</summary>
     public List<CatalogueReference> Standards { get; set; } = [];
 
+    /// <summary>
+    /// Whether this is the end profile to choose when several of its scale, plate width and number of tracks fit, such as
+    /// when a drawing is converted (Registry <c>ModuleEndProfile.IsDefault</c>). At most one end profile is the default for
+    /// each scale, plate width and number of tracks (<see cref="EndProfileDefaults"/>). Written only when true.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsDefault { get; set; }
+
     /// <summary>The end-plate outline: a closed path. Shown for information; it isn't a fit criterion.</summary>
     public PathDrawing? Outline { get; set; }
 

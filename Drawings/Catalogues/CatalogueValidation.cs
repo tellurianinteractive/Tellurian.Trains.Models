@@ -57,6 +57,19 @@ public static class CatalogueValidation
         return problems;
     }
 
+    /// <summary>
+    /// Validates an end profile against the catalogue: when it is a default (<see cref="EndProfile.IsDefault"/>), no other
+    /// end profile of the same scale, plate width and number of tracks may be one.
+    /// </summary>
+    public static IReadOnlyList<CatalogueProblem> Validate(EndProfile profile, Catalogue catalogue)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        ArgumentNullException.ThrowIfNull(catalogue);
+        return profile.IsDefault && catalogue.EndProfiles.Any(p => p.Id != profile.Id && p.IsDefault && EndProfileDefaults.AreAlike(p, profile))
+            ? [new(CatalogueProblemCode.DefaultEndProfileInUse, nameof(profile.IsDefault))]
+            : [];
+    }
+
     /// <summary>Validates an override; <paramref name="replacing"/> is the override it replaces when edited, if any.</summary>
     public static IReadOnlyList<CatalogueProblem> Validate(EndProfileCompatibilityOverride entry, Catalogue catalogue, EndProfileCompatibilityOverride? replacing = null)
     {

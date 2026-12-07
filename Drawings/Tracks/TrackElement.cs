@@ -16,6 +16,7 @@ namespace Tellurian.Trains.Models.Drawings;
 [JsonDerivedType(typeof(Crossing), "crossing")]
 [JsonDerivedType(typeof(DoubleSlip), "doubleSlip")]
 [JsonDerivedType(typeof(BufferStop), "bufferStop")]
+[JsonDerivedType(typeof(Turntable), "turntable")]
 public abstract class TrackElement : LayoutPart
 {
     /// <summary>

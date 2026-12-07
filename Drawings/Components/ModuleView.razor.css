@@ -27,7 +27,29 @@
         stroke-opacity: 0.55;
     }
 
+/* A turntable's pit: a circle in the track colour, faintly filled, that the tracks end on. */
+.md-turntable {
+    fill: var(--track-color, #1f5fbf);
+    fill-opacity: 0.08;
+    stroke: var(--track-color, #1f5fbf);
+    stroke-width: 2.5;
+}
+
+/* A turntable's fixed place for a track: a short mark outward from the rim. */
+.md-turntable-track-angle {
+    stroke: var(--track-color, #1f5fbf);
+    stroke-width: 2.5;
+    stroke-linecap: butt;
+}
+
 /* Where the tracks drawn inside the module are to be joined to an end profile's tracks. */
+/* A crossing's slip: a short, thick bar beside the track in the obtuse angle where trains can turn. */
+.md-slip {
+    stroke: var(--track-color, #1f5fbf);
+    stroke-width: 5;
+    stroke-linecap: butt;
+}
+
 .md-open-track {
     stroke: var(--track-color, #1f5fbf);
     stroke-width: 2.5;
@@ -80,6 +102,13 @@
     stroke-opacity: 0.6;
 }
 
+
+.md-missing-profile {
+    fill: rgba(179, 33, 33, 0.06);
+    stroke: var(--drawing-error, #b32121);
+    stroke-width: 2;
+    stroke-dasharray: 8 4;
+}
 
 .drawing-view-error {
     color: var(--drawing-error, #b32121);

@@ -57,6 +57,23 @@ else
                     <line class="md-end-plate" x1="@SvgPath.Number(plate.LeftCorner.X)" y1="@SvgPath.Number(plate.LeftCorner.Y)" x2="@SvgPath.Number(plate.RightCorner.X)" y2="@SvgPath.Number(plate.RightCorner.Y)" />
                 }
             }
+            @if (ShowEndProfiles)
+            {
+                @* The end profiles beside their end plates, with their tops towards the plates, and a rectangle beside each plate without one. *@
+                <g class="md-end-profiles">
+                    @foreach (var placed in _placedProfiles)
+                    {
+                        <g transform="@placed.Transform">
+                            <EndProfileContent Profile="placed.Profile" TrackColor="@TrackColor" Layers="EndProfileLayers.All & ~EndProfileLayers.Labels" />
+                        </g>
+                    }
+                    @foreach (var missing in _missingProfiles)
+                    {
+                        <path class="md-missing-profile" d="@SvgPath.Polyline(missing.Corners, isClosed: true)" />
+                        <WorldText At="missing.Centre" Text="@MissingEndProfileText" Size="MissingTextSize(missing.Plate.Width)" Rotation="missing.TextRotation" FontWeight="bold" Class="md-label md-missing-profile-text" />
+                    }
+                </g>
+            }
             @if (Show(ModuleLayers.Tracks))
             {
                 <g class="md-tracks" style="@($"--track-color: {TrackColor}")">
@@ -66,6 +83,23 @@ else
                         {
                             <path class="@(track.IsNarrowGauge ? "md-track narrow" : "md-track")" d="@SvgPath.From(route)" />
                         }
+                    }
+                    @* A turntable: its pit as a circle, which the tracks end on. *@
+                    @foreach (var turntable in _drawing.TrackElements.OfType<Turntable>())
+                    {
+                        <circle class="md-turntable" cx="@SvgPath.Number(turntable.Center.X)" cy="@SvgPath.Number(turntable.Center.Y)" r="@SvgPath.Number(turntable.Diameter / 2)" />
+                        @* Its fixed places for tracks: a short mark outward from the rim at each. *@
+                        @foreach (var angle in turntable.TrackAngles ?? [])
+                        {
+                            var inner = turntable.RimPoint(angle);
+                            var outer = inner + Vector.FromAngle(new Angle(angle), turntable.Diameter * TurntableMarkPart);
+                            <line class="md-turntable-track-angle" x1="@SvgPath.Number(inner.X)" y1="@SvgPath.Number(inner.Y)" x2="@SvgPath.Number(outer.X)" y2="@SvgPath.Number(outer.Y)" />
+                        }
+                    }
+                    @* A crossing's slips: a bar in each obtuse angle where a train can turn from one track to the other. *@
+                    @foreach (var (start, end) in _slipBars)
+                    {
+                        <line class="md-slip" x1="@SvgPath.Number(start.X)" y1="@SvgPath.Number(start.Y)" x2="@SvgPath.Number(end.X)" y2="@SvgPath.Number(end.Y)" />
                     }
                     @* An end profile's tracks that no drawn track joins yet: a short stub into the module, where tracks are to be joined. *@
                     @foreach (var open in _openTrackPositions)
@@ -174,12 +208,27 @@ else
     /// <summary>The track ends that join nothing yet (<see cref="ModuleGeometry.FreeTrackEnds"/>).</summary>
     private IReadOnlyList<Point> _freeTrackEnds = [];
 
+    /// <summary>The bars that show the slips of crossings (<see cref="CrossingSlips.Bars"/>).</summary>
+    private IReadOnlyList<(Point Start, Point End)> _slipBars = [];
+
     /// <summary>How far into the module an open track position is marked, mm.</summary>
     private const double OpenTrackStubLength = 100;
 
     /// <summary>The radius of the dot at an open track position, mm.</summary>
     private const double OpenTrackDotRadius = 6;
+
+    /// <summary>How long the mark of a turntable's place for a track is, as a part of its diameter.</summary>
+    private const double TurntableMarkPart = 0.06;
     private IReadOnlyList<ProfileShade> _shades = [];
+
+    /// <summary>The end profiles drawn beside their end plates (<see cref="ShowEndProfiles"/>).</summary>
+    private IReadOnlyList<PlacedEndProfile> _placedProfiles = [];
+
+    /// <summary>The end plates without end profiles, marked beside them (<see cref="ShowEndProfiles"/>).</summary>
+    private IReadOnlyList<MissingEndProfile> _missingProfiles = [];
+
+    /// <summary>Whether the end profiles were drawn beside their plates when the drawing was last worked out.</summary>
+    private bool _showsEndProfiles;
     private IReadOnlyDictionary<string, (string Text, double Depth, double Width)> _profileNames = new Dictionary<string, (string, double, double)>();
     private BoundingBox _bounds;
     private ModuleNameText? _name;
@@ -239,6 +288,16 @@ else
     [Parameter] public ModuleStandard? Standard { get; set; }
 
     [Parameter] public ModuleLayers Layers { get; set; } = ModuleLayers.All;
+
+    /// <summary>
+    /// Draws each end profile beside its end plate, as seen from outside the module with its top towards the plate, and a
+    /// rectangle with <see cref="MissingEndProfileText"/> beside each drawn end plate without one (<see cref="EndProfilePlacement"/>);
+    /// also when printed. For checking a drawing with its end profiles, such as by the module's owner.
+    /// </summary>
+    [Parameter] public bool ShowEndProfiles { get; set; }
+
+    /// <summary>The text in the rectangle beside an end plate without an end profile; the host passes its translation.</summary>
+    [Parameter] public string MissingEndProfileText { get; set; } = "End profile missing";
 
     /// <summary>
     /// The station tracks whose designations are written, e.g. an editor's current list; null for those of the module.
@@ -309,6 +368,7 @@ else
         {
             // An editor's changed drawing is drawn again with the same view.
             if (Drawing is { } edited && !ReferenceEquals(edited, _drawing)) Show(edited, fit: false);
+            else if (ShowEndProfiles != _showsEndProfiles) Show(_drawing, fit: false);
             return;
         }
         _source = source;
@@ -349,7 +409,14 @@ else
         _shades = Shades(drawing, _lookup);
         _profileNames = ProfileNames(drawing, _lookup);
         _bounds = Bounds(drawing, _plates);
-        _dimensions = Show(ModuleLayers.Measures) ? ModuleDimensions.Create(drawing, Measures ?? Measured(drawing, _lookup), MarkerSize * 1.5) : null;
+        _showsEndProfiles = ShowEndProfiles;
+        _placedProfiles = ShowEndProfiles && _lookup is not null ? EndProfilePlacement.Placed(drawing, _lookup) : [];
+        _missingProfiles = ShowEndProfiles ? EndProfilePlacement.Missing(drawing) : [];
+        // The measures go outside the end profiles beside the plates.
+        var beside = _placedProfiles.Select(p => p.Bounds).Concat(_missingProfiles.Select(m => m.Bounds)).Aggregate(BoundingBox.Empty, (box, b) => box.Union(b));
+        var measureGap = MarkerSize * 1.5 + (beside.IsEmpty ? 0 : Depth(beside, ModuleDimensions.Baseboard(drawing)));
+        if (!beside.IsEmpty) _bounds = _bounds.Union(beside.Inflated(MarkerSize));
+        _dimensions = Show(ModuleLayers.Measures) ? ModuleDimensions.Create(drawing, Measures ?? Measured(drawing, _lookup), measureGap) : null;
         if (_dimensions is { Lines.Count: > 0 } dimensions) _bounds = _bounds.Union(dimensions.Bounds.Inflated(MarkerSize * 2));
         if (fit && InitialView is { } initial && !_keepsView)
         {
@@ -360,11 +427,20 @@ else
         _name = ModuleNameLabel.Text(_module!);
         _openTrackPositions = _lookup is null ? [] : ModuleGeometry.OpenTrackPositions(drawing, _lookup);
         _freeTrackEnds = _lookup is null ? [] : ModuleGeometry.FreeTrackEnds(drawing, _lookup);
+        _slipBars = [.. drawing.CrossingSlips.SelectMany(s => s.Bars(drawing))];
         _trackLabels = StationTrackLabels.Of(Tracks ?? (IEnumerable<Tellurian.Trains.Models.Layouts.StationTrack>?)_module?.Tracks ?? [], drawing);
         _namePlacement = _name is null ? null : NamePlacement(drawing, _name, _lookup);
     }
 
     private bool Show(ModuleLayers layer) => Layers.HasFlag(layer);
+
+    /// <summary>How far <paramref name="beside"/> reaches beyond <paramref name="module"/> on any side, mm.</summary>
+    private static double Depth(BoundingBox beside, BoundingBox module) =>
+        Math.Max(0, new[] { module.Min.X - beside.Min.X, module.Min.Y - beside.Min.Y, beside.Max.X - module.Max.X, beside.Max.Y - module.Max.Y }.Max());
+
+    /// <summary>The text height in the rectangle of a missing end profile: the marker size, but no wider than the plate.</summary>
+    private double MissingTextSize(double plateWidth) =>
+        Math.Min(MarkerSize, plateWidth * 0.9 / (Math.Max(MissingEndProfileText.Length, 1) * EndProfileLabel.CharacterWidth));
 
     // The measures of the drawing as the shared model works them out; none when an end profile can't be found.
     private static ModuleMeasures? Measured(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup)
@@ -427,7 +503,7 @@ else
         var box = BoundingBox.Empty;
         foreach (var path in drawing.Sections.Select(s => s.Outline).Concat(drawing.Sides.Select(s => s.Path)).Concat(drawing.OperatorSpaces.Select(o => o.Area)))
             box = box.Union(path.ToPath().Bounds);
-        foreach (var track in drawing.TrackElements) box = track.Routes().Aggregate(box, (b, r) => b.Union(r.Bounds));
+        foreach (var track in drawing.TrackElements) box = ModuleDimensions.Bounds(track).Union(box);
         foreach (var exit in drawing.Exits) box = box.Including(exit.Pose.Position);
         foreach (var plate in plates) box = box.Including(plate.LeftCorner).Including(plate.RightCorner);
         if (box.IsEmpty) box = new(Point.Origin, Point.Origin);

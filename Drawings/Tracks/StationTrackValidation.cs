@@ -63,7 +63,7 @@ public static class StationTrackValidation
             {
                 if (!ids.Contains(id)) problems.Add(new(StationTrackProblemCode.UnknownTrack, id, element.Id));
             }
-            else if (tracks.Count > 0 && element is not BufferStop)
+            else if (tracks.Count > 0 && element is not (BufferStop or Turntable))
             {
                 problems.Add(new(StationTrackProblemCode.ElementWithoutTrack, ElementId: element.Id));
             }

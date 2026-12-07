@@ -1,5 +1,33 @@
 # Release notes
 
+## Release 1.1.6
+
+Released 2026-12-07.
+
+### Drawings
+
+- **Turntables**: `Turntable`, a new kind of track element (`"type": "turntable"` in module and hall plan files): a round
+  pit with `Center`, `Diameter` and, for one with fixed places for tracks, `TrackAngles` (degrees counter-clockwise from
+  the module's x axis). Tracks end on its rim at right angles; it has no routes of its own and belongs to no station
+  track. `ModuleView` draws it as a circle with a short mark at each fixed place, and a track end on its rim isn't free.
+  Readers before 1.1.6 can't read a file with a turntable; files without one are unchanged.
+- **Slips at crossings of tracks drawn as lines**: `ModuleDrawing.CrossingSlips` (`crossingSlips` in files) marks
+  crossings where two tracks drawn as polylines cross, both going on, as single slips (one slip, in the obtuse angle that
+  `CrossingSlips.Toward` points into) or double slips (`IsDouble`, a slip in each obtuse angle). The tracks stay as drawn,
+  and a crossing without slips is a flat crossing. `CrossingSlips.Bars(drawing)` gives the bars that show the slips,
+  beside the track nearer to horizontal in each obtuse angle with a slip, and `ModuleView` draws them in the track colour;
+  `CrossingSlips.ObtuseAngles` gives the two obtuse angles of a crossing. It is a list of its own, not track elements, so
+  readers before 1.1.6 ignore it, and track lengths and the track plan checks are unchanged.
+- **Default end profiles**: `EndProfile.IsDefault` (`isDefault` in end profile files and catalogues, written only when
+  true) marks the end profile to choose when several of the same scale, plate width and number of tracks fit, such as
+  when a drawing is converted. `EndProfileDefaults` gives what a profile is the default for (`Key`), the defaults that
+  clash (`Conflicts`) and the one to choose (`Choose`); `CatalogueValidation.Validate(EndProfile, Catalogue)` reports
+  `DefaultEndProfileInUse` when another end profile is already the default.
+- **End profiles beside the end plates**: `ModuleView.ShowEndProfiles` draws each end profile beside its end plate, as
+  seen from outside the module with its top towards the plate, and a rectangle with `MissingEndProfileText` beside each
+  drawn end plate without one, also on the print sheet, so that a drawing can be checked with its end profiles.
+  `EndProfilePlacement` works out where; `ModuleDrawing.PlatesWithoutEndProfile()` gives the plates that still need one.
+
 ## Release 1.1.5
 
 Released 2026-12-04.
