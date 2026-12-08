@@ -135,6 +135,17 @@ public sealed class EndProfileImportTests
     }
 
     [TestMethod]
+    public void AProfileWrittenToAFileAndReadBackIsUnchanged()
+    {
+        // The example has arcs and numbers with all their decimals, which a file now has rounded.
+        var drawn = new EndProfileImporter().Import(File.ReadAllText(Path.Combine("Examples", "fremo-h0-b96.endprofile.json"))).Item;
+
+        var read = new EndProfileImporter().Import(new EndProfileExporter().Write(drawn, ExportOptions.Default)).Item;
+
+        Assert.AreEqual(EndProfileChanges.None, EndProfileImport.Changes(drawn, read));
+    }
+
+    [TestMethod]
     public void UnknownProfileIsNew()
     {
         var item = CompareOne(TestProfiles.FremoSingle().With(edited => { edited.Designation = "NEW-1"; }));

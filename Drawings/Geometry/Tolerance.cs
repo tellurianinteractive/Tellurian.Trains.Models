@@ -8,6 +8,13 @@ public static class Tolerance
     /// <summary>Two lengths or coordinates closer than this are equal.</summary>
     public const double Length = 1e-6;
 
+    /// <summary>
+    /// Two lengths or coordinates are the same within this when one of them may have been written to a file and read back:
+    /// files have numbers rounded to four decimals, and what is computed from them, e.g. where an arc ends, moves a little
+    /// more. Far below what can be built or seen.
+    /// </summary>
+    public const double Written = 0.01;
+
     /// <summary>Two angles (degrees) closer than this are equal.</summary>
     public const double Angle = 1e-9;
 
