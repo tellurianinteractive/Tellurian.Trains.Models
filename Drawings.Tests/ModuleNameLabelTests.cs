@@ -49,6 +49,31 @@ public sealed class ModuleNameLabelTests
     }
 
     [TestMethod]
+    public void ANoteGoesUnderTheTrackCentredAndClearOfIt()
+    {
+        const double size = 20;
+        var note = ModuleNameLabel.PlaceUnder(TestModules.Straight().Drawing, Angle.Zero, TrackHalfWidth, size, 200);
+        Assert.AreEqual(600, note.At.X, TestTolerance.Precision);
+        Assert.IsTrue(note.At.Y + size / 2 < -TrackHalfWidth, "Under the track and clear of it.");
+        Assert.AreEqual(0, note.Rotation.Signed.Degrees, TestTolerance.Precision);
+    }
+
+    [TestMethod]
+    [DataRow("curve", 0.0)]
+    [DataRow("curve", 180.0)]
+    [DataRow("station", 0.0)]
+    [DataRow("station", 75.0)]
+    public void ANoteReadsLikeTheNameOnTheOtherSideOfTheTrack(string kind, double screenDegrees)
+    {
+        var module = kind == "curve" ? TestModules.Curve() : TestModules.Station();
+        var name = Place(module, screenDegrees);
+        var note = ModuleNameLabel.PlaceUnder(module.Drawing, new(screenDegrees), TrackHalfWidth, 20, 200);
+        Assert.AreEqual(name.Rotation.Degrees, note.Rotation.Degrees, TestTolerance.Precision, "Reads in the same direction as the name.");
+        var up = Vector.FromAngle(name.Rotation).LeftNormal;
+        Assert.IsTrue((name.Subtitle!.Value - note.At).Dot(up) > 0, "The name is above the note as the text is read.");
+    }
+
+    [TestMethod]
     public void TurnedHalfAroundOnScreenItGoesToTheOtherSideAndStillReadsUpright()
     {
         var placement = Place(TestModules.Straight(), 180);

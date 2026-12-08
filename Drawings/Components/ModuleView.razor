@@ -151,7 +151,7 @@ else
                     }
                     @if (measures.CurveText is { } curve && measures.CurveTextAt is { } curveAt)
                     {
-                        <WorldText At="curveAt" Text="@curve" Size="MarkerSize" Class="md-label md-curve-measure" />
+                        <WorldText At="curveAt" Text="@curve" Size="MarkerSize" Rotation="measures.CurveTextRotation" Class="md-label md-curve-measure" />
                     }
                 </g>
             }
@@ -416,7 +416,7 @@ else
         var beside = _placedProfiles.Select(p => p.Bounds).Concat(_missingProfiles.Select(m => m.Bounds)).Aggregate(BoundingBox.Empty, (box, b) => box.Union(b));
         var measureGap = MarkerSize * 1.5 + (beside.IsEmpty ? 0 : Depth(beside, ModuleDimensions.Baseboard(drawing)));
         if (!beside.IsEmpty) _bounds = _bounds.Union(beside.Inflated(MarkerSize));
-        _dimensions = Show(ModuleLayers.Measures) ? ModuleDimensions.Create(drawing, Measures ?? Measured(drawing, _lookup), measureGap) : null;
+        _dimensions = Show(ModuleLayers.Measures) ? ModuleDimensions.Create(drawing, Measures ?? Measured(drawing, _lookup), measureGap, MarkerSize, TrackHalfWidth(drawing, _lookup)) : null;
         if (_dimensions is { Lines.Count: > 0 } dimensions) _bounds = _bounds.Union(dimensions.Bounds.Inflated(MarkerSize * 2));
         if (fit && InitialView is { } initial && !_keepsView)
         {
@@ -467,11 +467,14 @@ else
     }
 
     /// <summary>The name along the track, as the module is shown here: not turned (a layout drawing passes its placement's rotation).</summary>
-    private ModuleNamePlacement NamePlacement(ModuleDrawing drawing, ModuleNameText name, Func<Guid, EndProfile?>? lookup)
+    private ModuleNamePlacement NamePlacement(ModuleDrawing drawing, ModuleNameText name, Func<Guid, EndProfile?>? lookup) =>
+        ModuleNameLabel.Place(drawing, name, Angle.Zero, TrackHalfWidth(drawing, lookup));
+
+    /// <summary>Half the sleeper length of the module's track, from the gauge of its end profiles; else half a marker.</summary>
+    private double TrackHalfWidth(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup)
     {
         var gauge = drawing.Exits.Select(e => lookup?.Invoke(e.EndProfile.Id)?.Tracks.FirstOrDefault()?.WidestGauge).FirstOrDefault(g => g is not null);
-        var trackHalfWidth = gauge is { } g ? TrackCrossSection.SleeperLength(g) / 2 : MarkerSize / 2;
-        return ModuleNameLabel.Place(drawing, name, Angle.Zero, trackHalfWidth);
+        return gauge is { } g ? TrackCrossSection.SleeperLength(g) / 2 : MarkerSize / 2;
     }
 
     /// <summary>The drawn end plates, also those without end profiles, and the plates of the exits whose end profiles are known.</summary>
