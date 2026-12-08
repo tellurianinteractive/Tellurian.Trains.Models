@@ -4,7 +4,7 @@ using Tellurian.Trains.Models.Drawings.Geometry;
 
 namespace Tellurian.Trains.Models.Drawings;
 
-/// <summary>Writes a <see cref="Point"/> as <c>{ "x": 0, "y": 0 }</c>, leaving out its computed properties.</summary>
+/// <summary>Writes a <see cref="Point"/> as <c>{ "x": 0, "y": 0 }</c>, leaving out its computed properties; the coordinates rounded as <see cref="RoundedNumberJsonConverter"/> rounds.</summary>
 public sealed class PointJsonConverter : JsonConverter<Point>
 {
     /// <inheritdoc/>
@@ -32,8 +32,8 @@ public sealed class PointJsonConverter : JsonConverter<Point>
     public override void Write(Utf8JsonWriter writer, Point value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
-        writer.WriteNumber(PoseJsonConverter.X, value.X);
-        writer.WriteNumber(PoseJsonConverter.Y, value.Y);
+        writer.WriteNumber(PoseJsonConverter.X, RoundedNumberJsonConverter.Round(value.X));
+        writer.WriteNumber(PoseJsonConverter.Y, RoundedNumberJsonConverter.Round(value.Y));
         writer.WriteEndObject();
     }
 }

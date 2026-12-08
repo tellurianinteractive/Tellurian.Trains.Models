@@ -84,6 +84,28 @@ public static class ModuleNameLabel
         return new(title, subtitle, rotation, size, hasOwner ? ownerSize : null);
     }
 
+    /// <summary>
+    /// Where to write a note of one line, e.g. a curved module's radius and angle, so that it doesn't cover the name: on the
+    /// other side of the track, in the same direction as the name, centred along the track in the first gap between the
+    /// tracks that holds it.
+    /// </summary>
+    /// <param name="drawing">The module's drawing.</param>
+    /// <param name="screenRotation">How much the module is turned on screen, counter-clockwise; zero in a module view.</param>
+    /// <param name="trackHalfWidth">Half the width of a track, e.g. half the sleeper length, mm.</param>
+    /// <param name="size">The text height, mm.</param>
+    /// <param name="length">The text width, mm.</param>
+    public static ModuleNotePlacement PlaceUnder(ModuleDrawing drawing, Angle screenRotation, double trackHalfWidth, double size, double length)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        var (middle, _) = Middle(drawing);
+        var rotation = UprightOnScreen(middle.Heading + screenRotation) - screenRotation;
+        var up = Vector.FromAngle(rotation).LeftNormal;
+        var side = up.Dot(middle.Left) >= 0 ? -1.0 : 1.0;
+        var margin = size * MarginPerTitleSize;
+        var edge = FreeDistance(drawing, middle, side, length / 2, trackHalfWidth, size + 2 * margin);
+        return new(middle.Position - up * (edge + margin + size / 2), rotation);
+    }
+
     /// <summary>The middle of the main path, or of the longest track when there is none, and the length of that path.</summary>
     private static (Pose Middle, double Length) Middle(ModuleDrawing drawing)
     {
@@ -164,3 +186,6 @@ public sealed record ModuleNameText(string Title, string? Owner);
 /// names under it, the direction the text reads in, and the text heights in mm.
 /// </summary>
 public readonly record struct ModuleNamePlacement(Point Title, Point? Subtitle, Angle Rotation, double TitleSize, double? SubtitleSize);
+
+/// <summary>Where a note under a module's track goes (<see cref="ModuleNameLabel.PlaceUnder"/>): its centre and the direction it reads in, in module coordinates.</summary>
+public readonly record struct ModuleNotePlacement(Point At, Angle Rotation);
