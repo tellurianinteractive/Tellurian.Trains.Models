@@ -239,7 +239,7 @@ public static class EndProfileImport
         if (!Same(existing.Designation, imported.Designation) || !Same(existing.ShortNameOrDesignation, imported.ShortNameOrDesignation)) changes |= EndProfileChanges.Designation;
         if (!Same(existing.Scale, imported.Scale)) changes |= EndProfileChanges.Scale;
         if (!existing.Standards.Select(s => s.Id).ToHashSet().SetEquals(imported.Standards.Select(s => s.Id))) changes |= EndProfileChanges.Standards;
-        if (EndProfileComparison.CompareTracks(existing.Tracks, imported.Tracks, Tolerance.Length) != FitDifferences.None || TrackHeightsDiffer(existing, imported)) changes |= EndProfileChanges.Tracks;
+        if (EndProfileComparison.CompareTracks(existing.Tracks, imported.Tracks, Tolerance.Written) != FitDifferences.None || TrackHeightsDiffer(existing, imported)) changes |= EndProfileChanges.Tracks;
         if (HolesDiffer(existing.ScrewHoles, imported.ScrewHoles) || existing.ScrewHolePattern != imported.ScrewHolePattern) changes |= EndProfileChanges.ScrewHoles;
         if (PathsDiffer(existing.Outline, imported.Outline)) changes |= EndProfileChanges.Outline;
         if (PathsDiffer(existing.GroundLine, imported.GroundLine)) changes |= EndProfileChanges.GroundLine;
@@ -250,19 +250,18 @@ public static class EndProfileImport
     /// <summary>Whether the profiles' tracks, in order, are of different heights.</summary>
     private static bool TrackHeightsDiffer(EndProfile existing, EndProfile imported) =>
         existing.Tracks.Count == imported.Tracks.Count &&
-        existing.Tracks.Zip(imported.Tracks).Any(t => Math.Abs(existing.TrackHeightOf(t.First) - imported.TrackHeightOf(t.Second)) > Tolerance.Length);
+        existing.Tracks.Zip(imported.Tracks).Any(t => Math.Abs(existing.TrackHeightOf(t.First) - imported.TrackHeightOf(t.Second)) > Tolerance.Written);
 
     private static bool HolesDiffer(IReadOnlyList<ScrewHole> a, IReadOnlyList<ScrewHole> b) =>
         a.Count != b.Count
-        || a.Zip(b).Any(p => Math.Abs(p.First.Diameter - p.Second.Diameter) > Tolerance.Length || p.First.Kind != p.Second.Kind || p.First.IsOptional != p.Second.IsOptional)
-        || !EndProfileComparison.MatchScrewHoles(a, b, Tolerance.Length).IsComplete;
+        || a.Zip(b).Any(p => Math.Abs(p.First.Diameter - p.Second.Diameter) > Tolerance.Written || p.First.Kind != p.Second.Kind || p.First.IsOptional != p.Second.IsOptional)
+        || !EndProfileComparison.MatchScrewHoles(a, b, Tolerance.Written).IsComplete;
 
     private static bool PathsDiffer(PathDrawing? a, PathDrawing? b)
     {
         if (a is null || b is null) return a is not null || b is not null;
-        var pa = a.Tessellate().Points;
-        var pb = b.Tessellate().Points;
-        return pa.Count != pb.Count || pa.Zip(pb).Any(p => !p.First.IsCloseTo(p.Second));
+        // By shape, since a path read from a file may be tessellated into a different number of points.
+        return a.IsClosed != b.IsClosed || !ShapeComparison.IsWithin(a.Tessellate(), b.Tessellate(), Tolerance.Written);
     }
 
     private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);

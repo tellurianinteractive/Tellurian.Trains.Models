@@ -9,7 +9,9 @@ Released 2026-12-08.
 - **Numbers in drawing files are written rounded** to four decimals (`RoundedNumberJsonConverter`, also in the point,
   pose and angle converters): a ten-thousandth of a millimetre or a degree. So `250.00000000000006` is written as `250`
   and `3719.695686662355` as `3719.6957`. The rounding is far below the tolerances drawings are compared with; numbers
-  are read as before, and the file format and JSON Schemas are unchanged.
+  are read as before, and the file format and JSON Schemas are unchanged. An end profile read from a file is the same as
+  the one in the catalogue when they differ by less than `Tolerance.Written` (0.01 mm), so an imported file written by
+  this version isn't taken for an update.
 - **The radius and angle of a curved module no longer cover its name.** `ModuleView` writes the note under the track,
   on the other side from the name and in the same direction, in the first gap between the tracks that holds it
   (`ModuleNameLabel.PlaceUnder`; `ModuleDimensionSet.CurveTextRotation`).
