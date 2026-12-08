@@ -4,7 +4,7 @@ using Tellurian.Trains.Models.Drawings.Geometry;
 
 namespace Tellurian.Trains.Models.Drawings;
 
-/// <summary>Writes a <see cref="Pose"/> flat, as <c>{ "x": 0, "y": 0, "heading": 180 }</c> with the heading in degrees.</summary>
+/// <summary>Writes a <see cref="Pose"/> flat, as <c>{ "x": 0, "y": 0, "heading": 180 }</c> with the heading in degrees, rounded as <see cref="RoundedNumberJsonConverter"/> rounds.</summary>
 public sealed class PoseJsonConverter : JsonConverter<Pose>
 {
     /// <summary>The JSON property name of the X coordinate.</summary>
@@ -40,9 +40,9 @@ public sealed class PoseJsonConverter : JsonConverter<Pose>
     public override void Write(Utf8JsonWriter writer, Pose value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
-        writer.WriteNumber(X, value.Position.X);
-        writer.WriteNumber(Y, value.Position.Y);
-        writer.WriteNumber(Heading, value.Heading.Degrees);
+        writer.WriteNumber(X, RoundedNumberJsonConverter.Round(value.Position.X));
+        writer.WriteNumber(Y, RoundedNumberJsonConverter.Round(value.Position.Y));
+        writer.WriteNumber(Heading, RoundedNumberJsonConverter.Round(value.Heading.Degrees));
         writer.WriteEndObject();
     }
 }

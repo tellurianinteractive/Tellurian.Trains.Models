@@ -26,6 +26,7 @@ namespace Tellurian.Trains.Models.Drawings.Json;
         typeof(PointJsonConverter),
         typeof(AngleJsonConverter),
         typeof(PoseJsonConverter),
+        typeof(RoundedNumberJsonConverter),
     ])]
 [JsonSerializable(typeof(EndProfile))]
 [JsonSerializable(typeof(Tellurian.Trains.Models.Drawings.Catalogue))]

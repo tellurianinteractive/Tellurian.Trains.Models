@@ -103,6 +103,10 @@ public static class DrawingFileSchema
     private static JsonNode Transform(JsonSchemaExporterContext context, JsonNode schema)
     {
         var type = context.TypeInfo.Type;
+        // Numbers are written rounded (RoundedNumberJsonConverter), which leaves the exporter without their type.
+        if (type == typeof(double)) return new JsonObject { ["type"] = Number };
+        if (type == typeof(double?)) return new JsonObject { ["type"] = new JsonArray(Number, Null) };
+        if (context.TypeInfo.ElementType == typeof(double) && schema is JsonObject list && !list.ContainsKey("items")) list["items"] = new JsonObject { ["type"] = Number };
         if (type == typeof(Angle)) return new JsonObject { ["type"] = Number, ["description"] = "Degrees, counter-clockwise from the positive X axis." };
         if (type == typeof(Point)) return Coordinates(PoseJsonConverter.X, PoseJsonConverter.Y);
         if (type == typeof(Pose)) return Coordinates(PoseJsonConverter.X, PoseJsonConverter.Y, PoseJsonConverter.Heading);

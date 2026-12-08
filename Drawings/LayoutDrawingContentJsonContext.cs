@@ -20,6 +20,7 @@ namespace Tellurian.Trains.Models.Drawings;
         typeof(PointJsonConverter),
         typeof(AngleJsonConverter),
         typeof(PoseJsonConverter),
+        typeof(RoundedNumberJsonConverter),
     ])]
 [JsonSerializable(typeof(ICollection<PlacedModule>))]
 [JsonSerializable(typeof(ICollection<Line>))]
