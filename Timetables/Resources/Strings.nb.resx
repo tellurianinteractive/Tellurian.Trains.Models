@@ -414,4 +414,7 @@
   <data name="TrainStopsShorterThanRequired" xml:space="preserve">
     <value>Tog {0} stopper ved {1} {2} i {3} hurtigklokke-min, men trenger minst {4} hurtigklokke-min der til togklarering eller lokomotivomløp.</value>
   </data>
+  <data name="LocationSignatureNotUnique" xml:space="preserve">
+    <value>Driftsstedene {0} og {1} har begge signaturen {2}.</value>
+  </data>
 </root>

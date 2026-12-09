@@ -23,6 +23,7 @@ public static class ValidationExtensions
             result.AddRange(plan.GetTimetableValidationErrors(options));
             result.AddRange(plan.ValidateLockKeys());
             result.AddRange(plan.ValidateTrackDesignations());
+            result.AddRange(plan.ValidateLocationSignatures());
             result.AddRange(plan.ValidateCompanyPeriods());
             result.AddRange(plan.ValidateTrackStretchSpeeds());
             if (options.ValidateSchedules) result.AddRange(plan.Schedules.SelectMany(l => l.ValidateOverlappingParts()));
@@ -150,6 +151,31 @@ public static class ValidationExtensions
                         .Skip(1).First();
                     yield return ValidationError.TrackDesignationNotUnique(track, Message.Warning(Strings.TrackDesignationNotUnique, location, designation));
                 }
+            }
+        }
+
+        /// <summary>
+        /// Validates that each operation location of the layout has a signature of its own. Locations are told
+        /// apart by their signatures (<see cref="OperationLocation.Equals(OperationLocation?)"/>), so two that share
+        /// one are taken for the same location wherever the plan compares them. One error for each location that
+        /// repeats a signature, naming the first location that has it.
+        /// </summary>
+        /// <remarks>
+        /// Always run, like <see cref="ValidateTrackDesignations"/>: a shared signature is a fault in the layout
+        /// however the plan is being validated. Blank signatures are left out; a location must have one, and a
+        /// missing one is not a repeated one.
+        /// </remarks>
+        internal IEnumerable<ValidationError> ValidateLocationSignatures()
+        {
+            var repeated = plan.Layout.OperationLocations
+                .Where(l => !string.IsNullOrWhiteSpace(l.Signature))
+                .GroupBy(l => l.Signature.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Skip(1).Any());
+            foreach (var group in repeated)
+            {
+                var first = group.First();
+                foreach (var location in group.Skip(1))
+                    yield return ValidationError.LocationSignatureNotUnique(Message.Error(Strings.LocationSignatureNotUnique, location.Name, first.Name, first.Signature.Trim()));
             }
         }
 

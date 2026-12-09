@@ -414,4 +414,7 @@
   <data name="TrainStopsShorterThanRequired" xml:space="preserve">
     <value>Zug {0} hält in {1} {2} {3} Schnelluhr-Min, braucht dort aber mindestens {4} Schnelluhr-Min für die Zugfreigabe oder das Umsetzen der Lok.</value>
   </data>
+  <data name="LocationSignatureNotUnique" xml:space="preserve">
+    <value>Die Betriebsstellen {0} und {1} haben beide die Signatur {2}.</value>
+  </data>
 </root>

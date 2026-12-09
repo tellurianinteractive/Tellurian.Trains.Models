@@ -277,4 +277,10 @@
   <data name="WagonsetRemark" xml:space="preserve">
     <value>I tåget: {0}.</value>
   </data>
+  <data name="RestoreSwitchesAfterArrival" xml:space="preserve">
+    <value>Efter ankomst, återställ växlar till huvudspår.</value>
+  </data>
+  <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
+    <value>Efter avgång, återställ växlar till huvudspår.</value>
+  </data>
 </root>

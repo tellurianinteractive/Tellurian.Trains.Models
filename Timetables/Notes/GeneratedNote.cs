@@ -169,6 +169,8 @@ public static class GeneratedNoteExtensions
             LeaveLockKeyNote(var location, var name) => name.HasValue
                 ? new(NoteResources.LeaveKeyFrom, name, location)
                 : new(NoteResources.LeaveUnnamedKeyFrom, location),
+            RestoreSwitchesAfterArrivalNote => new(NoteResources.RestoreSwitchesAfterArrival),
+            RestoreSwitchesAfterDepartureNote => new(NoteResources.RestoreSwitchesAfterDeparture),
             NoStopNote => new(NoteResources.NoStop),
             ExchangeTransferringPassengersNote => new(NoteResources.ExchangeTransferringPassengers),
             NoExchangeNote => new(NoteResources.NoExchange),

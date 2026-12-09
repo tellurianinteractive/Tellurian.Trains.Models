@@ -298,4 +298,10 @@
     <value>In the train: {0}.</value>
     <comment>{0}=wagonset with its remark</comment>
   </data>
+  <data name="RestoreSwitchesAfterArrival" xml:space="preserve">
+    <value>After arrival, set the switches back to the main track.</value>
+  </data>
+  <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
+    <value>After departure, set the switches back to the main track.</value>
+  </data>
 </root>
