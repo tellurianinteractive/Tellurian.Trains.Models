@@ -33,6 +33,7 @@ public static class DriverCallNoteExtensions
                     .Concat(call.StopNotes)
                     .Concat(call.PassengerInterchangeNotes)
                     .Concat(call.LockKeyNotes)
+                    .Concat(call.RestoreSwitchesNotes)
                     .Concat(call.MeetNotes(readerSessions, settings))
                     .Concat(call.VehicleNotes(plan))
                     .Concat(call.CargoFlowNotes)

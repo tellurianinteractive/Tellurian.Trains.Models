@@ -529,6 +529,24 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to After arrival, set the switches back to the main track..
+        /// </summary>
+        internal static string RestoreSwitchesAfterArrival {
+            get {
+                return ResourceManager.GetString("RestoreSwitchesAfterArrival", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After departure, set the switches back to the main track..
+        /// </summary>
+        internal static string RestoreSwitchesAfterDeparture {
+            get {
+                return ResourceManager.GetString("RestoreSwitchesAfterDeparture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pick up key {0} for unlocking {1}..
         /// </summary>
         internal static string PickUpKeyForUnlocking {

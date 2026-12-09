@@ -277,4 +277,10 @@
   <data name="WagonsetRemark" xml:space="preserve">
     <value>Im Zug: {0}.</value>
   </data>
+  <data name="RestoreSwitchesAfterArrival" xml:space="preserve">
+    <value>Nach der Ankunft Weichen auf das Hauptgleis zurückstellen.</value>
+  </data>
+  <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
+    <value>Nach der Abfahrt Weichen auf das Hauptgleis zurückstellen.</value>
+  </data>
 </root>
