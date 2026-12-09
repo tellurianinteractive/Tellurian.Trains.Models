@@ -1,5 +1,26 @@
 # Release notes
 
+## Release 1.1.9
+
+Released 2026-12-09.
+
+### Layouts
+
+- **Is a signature taken?** `layout.IsSignatureInUse(signature, except)` says whether an operation location other than
+  `except` already has the signature, ignoring case and surrounding spaces. A blank signature is never in use.
+
+### Timetables
+
+- **Two operation locations with the same signature are an error** (`ValidationErrorType.LocationSignatureNotUnique`,
+  layout scope). Locations are told apart by their signatures, so two sharing one are taken for the same location. One
+  error is given for each location that repeats a signature, naming the first location that has it.
+- **Set the switches back after a lockable siding.** At a location that is not a manned station and has at least one
+  main track, a train stopping on a lockable track (`StationTrack.IsLockable`) gets the arrival note *After arrival, set
+  the switches back to the main track.* and the departure note *After departure, set the switches back to the main
+  track.* (`StationCall.RestoreSwitchesNotes`: `RestoreSwitchesAfterArrivalNote`, `RestoreSwitchesAfterDepartureNote`).
+  They are for the loco driver only, so they are in `DriverNotes` and not on a station's list. A train that starts on
+  the siding gets no arrival note, and one that ends there no departure note.
+
 ## Release 1.1.8
 
 Released 2026-12-08.
