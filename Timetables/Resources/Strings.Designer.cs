@@ -277,6 +277,15 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Operation locations {0} and {1} both have the signature {2}..
+        /// </summary>
+        internal static string LocationSignatureNotUnique {
+            get {
+                return ResourceManager.GetString("LocationSignatureNotUnique", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Operation location {0} has more than one track {1}..
         /// </summary>
         internal static string TrackDesignationNotUnique {

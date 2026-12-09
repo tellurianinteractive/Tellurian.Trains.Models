@@ -414,4 +414,7 @@
   <data name="TrainStopsShorterThanRequired" xml:space="preserve">
     <value>Train {0} stops at {1} {2} for {3} fast-clock min, but needs at least {4} fast-clock min there for train clearance or loco runaround.</value>
   </data>
+  <data name="LocationSignatureNotUnique" xml:space="preserve">
+    <value>Operation locations {0} and {1} both have the signature {2}.</value>
+  </data>
 </root>

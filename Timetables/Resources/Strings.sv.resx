@@ -414,4 +414,7 @@
   <data name="TrainStopsShorterThanRequired" xml:space="preserve">
     <value>Tåg {0} gör uppehåll vid {1} {2} i {3} snabbklocksmin, men behöver minst {4} snabbklocksmin där för tågklarering eller lokrundgång.</value>
   </data>
+  <data name="LocationSignatureNotUnique" xml:space="preserve">
+    <value>Driftplatserna {0} och {1} har båda signaturen {2}.</value>
+  </data>
 </root>

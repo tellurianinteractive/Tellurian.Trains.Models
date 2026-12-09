@@ -414,4 +414,7 @@
   <data name="TrainStopsShorterThanRequired" xml:space="preserve">
     <value>Tog {0} standser ved {1} {2} i {3} hurtigur-min, men skal have mindst {4} hurtigur-min dér til togklarering eller lokomotivomløb.</value>
   </data>
+  <data name="LocationSignatureNotUnique" xml:space="preserve">
+    <value>Driftsstederne {0} og {1} har begge signaturen {2}.</value>
+  </data>
 </root>

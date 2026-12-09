@@ -1619,6 +1619,32 @@ public class ValidationTests
     }
 
     [TestMethod]
+    public void TwoLocationsWithTheSameSignatureAreAConflict()
+    {
+        var timetable = NewTimetable();
+        var locations = timetable.Layout.OperationLocations.ToList();
+        locations[1].Signature = $" {locations[0].Signature.ToLowerInvariant()} ";
+        var plan = Plan.Create("Test", timetable);
+
+        var errors = plan.GetValidationErrors(Settings).Where(e => e.ErrorType == ValidationErrorType.LocationSignatureNotUnique).ToList();
+
+        Assert.HasCount(1, errors);
+        Assert.AreEqual(Severity.Error, errors[0].Message.Severity);
+        Assert.Contains(locations[1].Name, errors[0].Message.Text);
+        Assert.Contains(locations[0].Name, errors[0].Message.Text);
+        Assert.AreEqual(ValidationScope.Layout, errors[0].Scope);
+        Assert.IsFalse(errors[0].IsShownOnTrains);
+    }
+
+    [TestMethod]
+    public void LocationsWithSignaturesOfTheirOwnAreNoConflict()
+    {
+        var plan = Plan.Create("Test", NewTimetable());
+
+        Assert.IsFalse(plan.GetValidationErrors(Settings).Any(e => e.ErrorType == ValidationErrorType.LocationSignatureNotUnique));
+    }
+
+    [TestMethod]
     public void ATrackStretchWithoutASpeedIsAWarning()
     {
         var timetable = NewTimetable();

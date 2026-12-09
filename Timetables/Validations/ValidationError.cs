@@ -116,7 +116,8 @@ public sealed record ValidationError
         ValidationErrorType.LockKeyIgnored or
         ValidationErrorType.TrackDesignationNotUnique or
         ValidationErrorType.TrackStretchSpeedMissing or
-        ValidationErrorType.CompanyPeriodsOverlap => ValidationScope.Layout,
+        ValidationErrorType.CompanyPeriodsOverlap or
+        ValidationErrorType.LocationSignatureNotUnique => ValidationScope.Layout,
 
         ValidationErrorType.VehicleDoubleBooked or
         ValidationErrorType.VehicleNotClosed or
@@ -1066,6 +1067,22 @@ public sealed record ValidationError
             Message = message
         };
 
+    /// <summary>
+    /// Creates an error for an operation location whose signature another location of the layout already has.
+    /// The signature is a property of the layout, so the error carries no track, no time and no train.
+    /// </summary>
+    public static ValidationError LocationSignatureNotUnique(
+        Message message) => new()
+        {
+            ErrorType = ValidationErrorType.LocationSignatureNotUnique,
+            FromTrack = null,
+            ToTrack = null,
+            FromTime = null,
+            ToTime = null,
+            Trains = [],
+            Message = message
+        };
+
     /// <summary>Creates a warning for a track stretch without a speed. It carries no track, no time and no train.</summary>
     public static ValidationError TrackStretchSpeedMissing(
         Message message) => new()
@@ -1243,6 +1260,9 @@ public enum ValidationErrorType
 
     /// <summary>Two companies share a signature and operate in overlapping periods.</summary>
     CompanyPeriodsOverlap,
+
+    /// <summary>Two operation locations of the layout have the same signature.</summary>
+    LocationSignatureNotUnique,
 }
 
 /// <summary>
