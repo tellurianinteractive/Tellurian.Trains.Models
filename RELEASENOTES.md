@@ -1,5 +1,21 @@
 # Release notes
 
+## Release 1.2.2
+
+Released 2026-12-10.
+
+### Timetables
+
+- **Running times count the station tracks.** `train.ScheduledLegMinutes(stretch, settings, standsAtStart, standsAtEnd,
+  fromTrack, toTrack)` adds the time a train takes along the station tracks at both ends of a leg: the track's length
+  run at the lower of the train's speed on the stretch and the track's own `SpeedLimit`, converted with the speed
+  mapping and the fast clock. That time is split at the station's midpoint (`StationTrackTiming.DefaultMidpoint`,
+  halfway): the part before it belongs to the leg arriving at the track, the part after it to the leg departing from
+  it (`track.ArrivingShare`, `track.DepartingShare`). A track without a length adds nothing, and one without a limit of
+  its own is run at the stretch speed. Each leg is rounded once, halves up, like `TrackStretchTiming.RunningMinutes`.
+  The overload without tracks gives the same times as before.
+- **`train.SetCategory(category)`** sets a train's category and category id together, or clears both.
+
 ## Release 1.2.1
 
 Released 2026-12-10.
