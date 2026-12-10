@@ -10,7 +10,10 @@ public enum ClearanceKind
     Departure,
 
     /// <summary>
-    /// A train running past without standing: one moment, and so one clearance rather than two.
+    /// A train running past without standing (<see cref="StationCall.IsStop"/> not set and its arrival equal to its
+    /// departure): what the loco driver phones a train controller about in one call
+    /// (<see cref="TrainControllerClearance"/>). A dispatch-list row is never one: the list sets such a train out as
+    /// any other that arrives and departs (<see cref="DispatchListLayout"/>).
     /// </summary>
     PassThrough,
 
@@ -19,18 +22,27 @@ public enum ClearanceKind
     /// one clearance at the time the work starts.
     /// </summary>
     ShuntingTask,
+
+    /// <summary>
+    /// A train that arrives and departs, cleared in and onward from one row
+    /// (<see cref="DispatchListLayout.Compact"/>): given at the departure time.
+    /// </summary>
+    ArrivalAndDeparture,
 }
 
 /// <summary>
 /// A single clearance a dispatcher gives a train at one of its calls.
 /// </summary>
 /// <remarks>
-/// A standing train has two clearances, because clearing a train <em>in</em> and clearing it <em>onward</em> are
-/// separate actions taken minutes apart — and between them other trains may pass.
+/// A train that arrives and departs has two clearances, because clearing a train <em>in</em> and clearing it
+/// <em>onward</em> are separate actions, often taken minutes apart — and between them other trains may pass. The
+/// compact layout (<see cref="DispatchListLayout.Compact"/>) gives it one instead
+/// (<see cref="ClearanceKind.ArrivalAndDeparture"/>).
 /// </remarks>
 /// <param name="Call">The call this is a clearance of.</param>
 /// <param name="Kind">Which clearance it is.</param>
-/// <param name="Time">The time the clearance is given: the arrival for an arrival, otherwise the departure.</param>
+/// <param name="Time">The time the clearance is given: the arrival for an arrival or a shunting task, otherwise the
+/// departure.</param>
 /// <param name="Sessions">
 /// The sessions or days the clearance is given on. A clearance after midnight belongs to the session or day after
 /// the one the train started on, so these are the train's own moved on by the days its time has passed.

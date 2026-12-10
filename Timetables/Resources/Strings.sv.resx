@@ -417,4 +417,10 @@
   <data name="LocationSignatureNotUnique" xml:space="preserve">
     <value>Driftplatserna {0} och {1} har båda signaturen {2}.</value>
   </data>
+  <data name="TrainControllerIgnoredAtLocation" xml:space="preserve">
+    <value>Driftplatsen {0} kan inte betjänas av en fjärrtågklarerare, så {1} ignoreras där.</value>
+  </data>
+  <data name="TrainControllerSeatIgnored" xml:space="preserve">
+    <value>Fjärrtågklareraren {0} sitter på {1}, som inte är en bemannad station, och arbetar därför från en egen arbetsplats.</value>
+  </data>
 </root>

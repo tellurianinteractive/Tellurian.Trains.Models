@@ -177,7 +177,7 @@ public sealed class XplnDataImporter : IImportService, IDisposable
         var stations = AddStations(result, messages);
         if (stations.IsFailure) return stations;
         var routes = AddRoutes(result, messages);
-        _currentTimetable.DispatchStretches = result.CreateDispatchStretches();
+        _currentTimetable.DispatchStretches = _currentTimetable.CreateDispatchStretches();
         if (routes.IsFailure) return routes;
         return ImportResult<Layout>.Success(result, messages);
     }

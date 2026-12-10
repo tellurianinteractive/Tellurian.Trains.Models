@@ -1,5 +1,68 @@
 # Release notes
 
+## Release 1.2.0
+
+Released 2026-12-10.
+
+### Timetables
+
+- **Train controllers (Zugleitbetrieb).** A branch line can be worked by a train controller, who sits at a manned
+  station or at a desk of its own. The timetable keeps a catalogue of them (`Timetable.TrainControllers`,
+  `timetable.CreateTrainController(name)`, `FindTrainController(id)`): each `TrainController` has a name, a phone number
+  and optionally the manned station it sits at (`timetable.SetStation(controller, station)`, `StationOf(controller)`).
+  `PhoneNumberOf(controller)` is its own number, else its station's.
+- **A location worked by a train controller.** Per meeting, `LocationPlanning.TrainControllerId` says which controller
+  works a location (`timetable.SetTrainController(location, controller)`, `TrainControllerOf(location)`,
+  `IsWorkedByTrainController(location)`). It is allowed where a location can be controlled from a station
+  (`location.CanBeWorkedByTrainController`) and then takes precedence over the layout's `ControlledBy` at the meeting.
+  `LocationsWorkedBy(controller)` and `TrainControllersAt(station)` read it the other way.
+- **Who dispatches a location.** Such a location is a dispatch endpoint, so `timetable.CreateDispatchStretches()` ends
+  stretches there and the dispatch stretch checks (rule L3) apply on the branch; it replaces
+  `layout.CreateDispatchStretches()`, which knows nothing of train controllers. `timetable.DispatcherOf(location)` gives a
+  `LocationDispatcher`, a station or a train controller, and `DispatchingStationOf(location)`, `IsDispatchEndpoint` and
+  `LocationsDispatchedBy(station)` take train controllers into account.
+- **The loco driver phones the train controller.** At every location a train controller works, and at the station where
+  the branch begins unless the controller works from there, the loco driver's notes (`call.TrainControllerNotes`, part
+  of `DriverNotes`) say *Report arrival to the train controller (☎ 12).* and *Ask the train controller (☎ 12) for
+  permission to run to Y.* where the train stands (an announced stop, or waiting between different arrival and
+  departure times), and *Report passing and ask the train controller (☎ 12) for permission to run to Y.* where it runs
+  straight through. Y is the next location of the same controller, or the next dispatch endpoint. Halts, block posts and
+  shunting tasks involve the controller in nothing. The notes are in all five languages.
+- **The train controller's dispatch list.** The calls the notes are about are the controller's clearances
+  (`train.TrainControllerClearances`, `TrainControllerClearance`), so notes and list cannot disagree.
+  `timetable.Clearances(controller, ...)` gives a desk controller's list; a controller sitting at a manned station has
+  its rows on that station's list (`station.Clearances`). `HasDispatchListOfItsOwn(controller)` and
+  `TrainControllersWithDispatchListOfTheirOwn` say which controllers need a list of their own.
+  `TrainControllerNeighboursOf(station)` gives the desk controllers whose branch ends at a station, for the heading of its
+  list.
+- **Dispatch list layout.** `GeneralSettings.DispatchListLayout` chooses `TwoRows` (the default: an arrival row and a
+  departure row for every train that arrives and departs) or `Compact` (one row, `ClearanceKind.ArrivalAndDeparture`,
+  without the arrival time). Station and train controller lists follow it.
+- **A train controller that cannot apply is a warning** (rule L6, `ValidationErrorType.TrainControllerIgnored`): a
+  location that cannot be worked by a train controller, or a controller sitting at a station that is not manned, which
+  then works from a desk.
+- **Deleting.** A train controller can be deleted only while it works no location (`plan.MayDelete(controller)`,
+  `plan.TryDelete(controller)`, which clears references that are not in force). Deleting the station a controller sits
+  at leaves it at a desk (`LocationDeletionPreview.TrainControllersUnseated`); deleting a location regenerates the
+  dispatch stretches with the train controllers.
+- **The traction on a start label.** `StartLabel.Traction` lists the locomotives and trainsets the schedules assign to
+  the train's first part on a session the train runs, front units first.
+
+### Changed behaviour
+
+- **Dispatch rows no longer depend on the times.** `train.ClearancesAt` and `station.Clearances` no longer give a single
+  `ClearanceKind.PassThrough` row for a call with equal arrival and departure times: a call with both an arrival and a
+  departure gives two rows, or one `ArrivalAndDeparture` row with `Compact`. `PassThrough` is now used only for a train
+  controller's clearance of a train running straight through.
+- **`DispatchNeighboursOf(station)` reads the timetable**, so locations worked by train controllers end the stretches
+  it follows.
+
+### Files
+
+- Plan files stay schema version 7: the train controllers, `trainControllerId` on a location's planning and
+  `dispatchListLayout` are new optional properties, and files without them read as before. The database keeps the train
+  controllers as JSON on the timetable.
+
 ## Release 1.1.9
 
 Released 2026-12-09.

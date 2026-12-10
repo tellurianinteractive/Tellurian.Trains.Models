@@ -547,6 +547,78 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Report arrival to the train controller (☎ {0})..
+        /// </summary>
+        internal static string ReportArrivalToTrainController {
+            get {
+                return ResourceManager.GetString("ReportArrivalToTrainController", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report arrival to the train controller..
+        /// </summary>
+        internal static string ReportArrivalToTrainControllerWithoutPhone {
+            get {
+                return ResourceManager.GetString("ReportArrivalToTrainControllerWithoutPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the train controller (☎ {0}) for permission to run to {1}..
+        /// </summary>
+        internal static string AskTrainControllerForPermission {
+            get {
+                return ResourceManager.GetString("AskTrainControllerForPermission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the train controller for permission to run to {0}..
+        /// </summary>
+        internal static string AskTrainControllerForPermissionWithoutPhone {
+            get {
+                return ResourceManager.GetString("AskTrainControllerForPermissionWithoutPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report passing and ask the train controller (☎ {0}) for permission to run to {1}..
+        /// </summary>
+        internal static string ReportPassingAndAskTrainController {
+            get {
+                return ResourceManager.GetString("ReportPassingAndAskTrainController", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report passing and ask the train controller for permission to run to {0}..
+        /// </summary>
+        internal static string ReportPassingAndAskTrainControllerWithoutPhone {
+            get {
+                return ResourceManager.GetString("ReportPassingAndAskTrainControllerWithoutPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report passing to the train controller (☎ {0})..
+        /// </summary>
+        internal static string ReportPassingToTrainController {
+            get {
+                return ResourceManager.GetString("ReportPassingToTrainController", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report passing to the train controller..
+        /// </summary>
+        internal static string ReportPassingToTrainControllerWithoutPhone {
+            get {
+                return ResourceManager.GetString("ReportPassingToTrainControllerWithoutPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pick up key {0} for unlocking {1}..
         /// </summary>
         internal static string PickUpKeyForUnlocking {

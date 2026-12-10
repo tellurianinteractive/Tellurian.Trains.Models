@@ -117,7 +117,8 @@ public sealed record ValidationError
         ValidationErrorType.TrackDesignationNotUnique or
         ValidationErrorType.TrackStretchSpeedMissing or
         ValidationErrorType.CompanyPeriodsOverlap or
-        ValidationErrorType.LocationSignatureNotUnique => ValidationScope.Layout,
+        ValidationErrorType.LocationSignatureNotUnique or
+        ValidationErrorType.TrainControllerIgnored => ValidationScope.Layout,
 
         ValidationErrorType.VehicleDoubleBooked or
         ValidationErrorType.VehicleNotClosed or
@@ -1083,6 +1084,22 @@ public sealed record ValidationError
             Message = message
         };
 
+    /// <summary>
+    /// Creates a warning for what is decided for a train controller but not in force (rule L6). It concerns the
+    /// meeting's organisation, not anything running, so it carries no track, no time and no train.
+    /// </summary>
+    public static ValidationError TrainControllerIgnored(
+        Message message) => new()
+        {
+            ErrorType = ValidationErrorType.TrainControllerIgnored,
+            FromTrack = null,
+            ToTrack = null,
+            FromTime = null,
+            ToTime = null,
+            Trains = [],
+            Message = message
+        };
+
     /// <summary>Creates a warning for a track stretch without a speed. It carries no track, no time and no train.</summary>
     public static ValidationError TrackStretchSpeedMissing(
         Message message) => new()
@@ -1263,6 +1280,12 @@ public enum ValidationErrorType
 
     /// <summary>Two operation locations of the layout have the same signature.</summary>
     LocationSignatureNotUnique,
+
+    /// <summary>
+    /// What is decided for a train controller is not in force: a location it is to work can't be worked so, or the
+    /// station it is to sit at is not manned.
+    /// </summary>
+    TrainControllerIgnored,
 }
 
 /// <summary>

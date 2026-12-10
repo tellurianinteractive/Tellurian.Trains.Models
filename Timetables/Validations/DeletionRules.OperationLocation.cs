@@ -54,6 +54,7 @@ public static partial class DeletionRules
             foreach (var controlled in preview.NoLongerControlled) controlled.ControlledBy = null;
             foreach (var served in preview.NoLongerCargoServed) served.CargoServedFrom = null;
             foreach (var keyed in preview.LockKeysRemoved) keyed.LockKey = null;
+            foreach (var controller in preview.TrainControllersUnseated) controller.StationId = null;
             foreach (var category in preview.StopPatternsChanged) category.StopLocationIds.Remove(location.Id);
             foreach (var options in preview.CargoFlowOptionsChanged)
             {
@@ -66,7 +67,7 @@ public static partial class DeletionRules
             plan.Timetable.ForgetPlanningOf(location);
             layout.RemoveFromStretchLines(location);
             layout.OperationLocations.Remove(location);
-            if (preview.RegeneratesDispatchStretches) plan.Timetable.DispatchStretches = layout.CreateDispatchStretches();
+            if (preview.RegeneratesDispatchStretches) plan.Timetable.DispatchStretches = plan.Timetable.CreateDispatchStretches();
             return new DeletionResult.Success(location);
         }
     }
@@ -127,6 +128,7 @@ public static partial class DeletionRules
                 o.Origins.Any(origin => origin.Location.Equals(location)) ||
                 o.Destinations.Any(destination => destination.Location.Equals(location)))],
             ShuntersRemoved = plan.ShuntersAt(location),
+            TrainControllersUnseated = [.. plan.Timetable.TrainControllers.Where(controller => controller.StationId == location.Id)],
         };
     }
 
@@ -343,6 +345,12 @@ public sealed record LocationDeletionPreview
     /// The shunters stationed at the location, which are deleted with it, together with who was to bring them.
     /// </summary>
     public IReadOnlyList<ScheduledObject> ShuntersRemoved { get; init; } = [];
+
+    /// <summary>
+    /// The train controllers sitting at the location, which are left at a desk of their own. A location worked by a
+    /// train controller needs nothing of its own: what is decided for it goes with it.
+    /// </summary>
+    public IReadOnlyList<TrainController> TrainControllersUnseated { get; init; } = [];
 }
 
 /// <summary>

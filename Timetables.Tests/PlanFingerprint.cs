@@ -25,8 +25,9 @@ internal static class PlanFingerprint
                 $"{t.Id}:{t.Station.Id}:{t.Number}:{t.DisplayOrder}:{t.IsScheduled}:{t.IsMain}:{t.IsStub}:{t.Length}:{t.PlatformLength}:{t.IsLockable}:{t.Usage}:{t.Calls.Count}"),
             ["location planning"] = Join(timetable.LocationPlanning.OrderBy(p => p.LocationId), p =>
                 $"{p.LocationId}:{p.HideMeets}:{p.HidePassings}:{p.Instructions.Length}:{p.PhoneNumber}:{p.Timings.MinimumStopMinutes}/{p.Timings.LocoRunaroundRealMinutes}/{p.Timings.TrainClearanceRealMinutes}:" +
-                $"{p.StartLabels}:{p.ShiftCount}:{string.Join('+', p.StaffPosts.Select(post => post.Roles))}:{p.SplitDispatchByDirection}:{p.IsPassengerInterchange}"),
+                $"{p.StartLabels}:{p.ShiftCount}:{string.Join('+', p.StaffPosts.Select(post => post.Roles))}:{p.SplitDispatchByDirection}:{p.IsPassengerInterchange}:{p.TrainControllerId}"),
             ["track routes"] = Join(timetable.StationTrackRoutes.OrderBy(r => r.TrackId), r => $"{r.TrackId}:{r.PreviousLocationId}:{r.NextLocationId}:{r.AppliesInBothDirections}"),
+            ["train controllers"] = Join(timetable.TrainControllers.OrderBy(c => c.Id), c => $"{c.Id}:{c.Name}:{c.PhoneNumber}:{c.StationId}"),
             ["track planning"] = Join(timetable.StationTrackPlanning.OrderBy(p => p.TrackId), p => $"{p.LocationId}:{p.TrackId}:{p.IsParking}"),
             ["stretches"] = Join(layout.TrackStretches.OrderBy(s => s.Id), s => $"{s.Id}:{s.Start.Id}-{s.End.Id}:{s.Distance}:{s.TracksCount}:{s.Speed}:{s.Time}:{s.IsElectrified}"),
             ["timetable stretches"] = Join(timetable.TimetableStretches.OrderBy(s => s.Id), s => $"{s.Id}:{s.Number}:{s.Description}:{s.Color}:{string.Join('+', s.Stretches.Select(t => t.Id))}"),

@@ -672,35 +672,175 @@ public static class LayoutDispatchStretchExtensions
     {
         /// <summary>
         /// The dispatchers <paramref name="station"/>'s dispatcher talks to: for every dispatch stretch
-        /// from a location it dispatches (see <c>LocationsDispatchedBy</c>), the <c>Dispatcher</c> of the
-        /// far end — the station to ring, and so the ones whose phone numbers belong on its dispatch list.
+        /// from a location it dispatches (see <c>LocationsDispatchedBy</c>), the station whose dispatcher
+        /// works the far end (<c>DispatchingStationOf</c>) — the station to ring, and so the ones whose
+        /// phone numbers belong on its dispatch list.
         /// </summary>
         /// <remarks>
         /// Read from <see cref="Timetable.DispatchStretches"/> and from nowhere else — never derived on the
         /// fly. Those stretches are the planner's own answer to who talks to whom, and a station handed a
         /// list naming neighbours it has no dispatch stretch to would be told to ring the wrong people.
         /// A layout with none recorded yields none here; the planner generates them on the Stretches tab.
+        /// A far end worked by a train controller with a desk of its own has no station to ring; that
+        /// controller is among <c>TrainControllerNeighboursOf(Station)</c>, and its own neighbours are
+        /// <c>DispatchNeighboursOf(TrainController)</c>.
         /// </remarks>
         /// <param name="station">The station whose dispatch neighbours are wanted.</param>
         public IReadOnlyList<Station> DispatchNeighboursOf(Station station)
         {
             if (station is null) return [];
-            var dispatched = timetable.Layout.LocationsDispatchedBy(station);
+            var dispatched = timetable.LocationsDispatchedBy(station);
+            return timetable.FarEndStations(dispatched, station);
+        }
 
+        /// <summary>
+        /// The train controllers with a desk of their own (<c>HasDispatchListOfItsOwn</c>) that
+        /// <paramref name="station"/>'s dispatcher talks to: those working the far end of a dispatch stretch
+        /// from a location the station dispatches (see <c>LocationsDispatchedBy</c>), usually where the branch
+        /// they work leaves the junction. Rung on <c>PhoneNumberOf(TrainController)</c>, so their numbers belong
+        /// on the station's dispatch list beside those of <c>DispatchNeighboursOf(Station)</c>. In name order.
+        /// </summary>
+        /// <remarks>
+        /// A train controller sitting at a manned station is reached through that station, which is among
+        /// <c>DispatchNeighboursOf(Station)</c> where it is a neighbour, so it is not one here. Read from
+        /// <see cref="Timetable.DispatchStretches"/>, like <c>DispatchNeighboursOf(Station)</c>.
+        /// </remarks>
+        /// <param name="station">The station whose train controller neighbours are wanted.</param>
+        public IReadOnlyList<TrainController> TrainControllerNeighboursOf(Station station)
+        {
+            if (station is null) return [];
             return
             [
-                .. timetable.DispatchStretches
-                    .SelectMany(stretch =>
-                        dispatched.Contains(stretch.From) ? [stretch.To] :
-                        dispatched.Contains(stretch.To) ? [stretch.From] :
-                        Array.Empty<OperationLocation>())
-                    .Select(farEnd => farEnd.Dispatcher)
+                .. timetable.FarEnds(timetable.LocationsDispatchedBy(station))
+                    .Select(timetable.TrainControllerOf)
+                    .OfType<TrainController>()
+                    .Where(timetable.HasDispatchListOfItsOwn)
+                    .Distinct()
+                    .OrderBy(controller => controller.Name, StringComparer.CurrentCulture),
+            ];
+        }
+
+        /// <summary>
+        /// The stations with a dispatcher that a train controller talks to: the far ends of the dispatch
+        /// stretches from the locations it works (<c>LocationsWorkedBy</c>), where its line ends — usually
+        /// the manned station at the junction. The station the controller sits at is left out, since that is
+        /// where the controller is. Read from <see cref="Timetable.DispatchStretches"/>, like
+        /// <c>DispatchNeighboursOf(Station)</c>.
+        /// </summary>
+        /// <param name="controller">The train controller whose neighbours are wanted.</param>
+        public IReadOnlyList<Station> DispatchNeighboursOf(TrainController controller)
+        {
+            if (controller is null) return [];
+            var worked = timetable.LocationsWorkedBy(controller);
+            return timetable.FarEndStations(worked, timetable.StationOf(controller));
+        }
+
+        /// <summary>
+        /// The dispatch endpoints whose trains <paramref name="station"/>'s dispatcher clears in this
+        /// timetable: the station itself first, then the locations it dispatches remotely
+        /// (<see cref="OperationLocation.ControlledBy"/>) that no train controller works, then the locations
+        /// worked by the train controllers sitting at the station (<c>TrainControllersAt</c>), each in
+        /// layout order.
+        /// </summary>
+        /// <remarks>
+        /// The timetable's answer to <c>layout.LocationsDispatchedBy(station)</c>, which knows only the
+        /// layout: a location worked by a train controller in this meeting is worked by that controller,
+        /// whatever the layout says controls it.
+        /// </remarks>
+        /// <param name="station">The station whose dispatcher is meant.</param>
+        public IReadOnlyList<OperationLocation> LocationsDispatchedBy(Station station)
+        {
+            if (station is null) return [];
+            var layout = timetable.Layout;
+            var seated = timetable.TrainControllersAt(station);
+            return
+            [
+                station,
+                .. layout.OperationLocations.Where(location =>
+                    !location.Equals(station) && location.IsRemotelyDispatched && station.Equals(location.ControlledBy) &&
+                    !timetable.IsWorkedByTrainController(location)),
+                .. layout.OperationLocations.Where(location =>
+                    !location.Equals(station) && timetable.TrainControllerOf(location) is { } controller && seated.Contains(controller)),
+            ];
+        }
+
+        /// <summary>
+        /// Whether <paramref name="location"/> is a dispatch endpoint in this timetable: one in the layout
+        /// (<c>IsDispatchEndpoint</c>), or one worked by a train controller (<c>IsWorkedByTrainController</c>),
+        /// where the driver reports to the controller.
+        /// </summary>
+        /// <param name="location">The location in question.</param>
+        public bool IsDispatchEndpoint(OperationLocation location) =>
+            location is not null && (location.IsDispatchEndpoint || timetable.IsWorkedByTrainController(location));
+
+        /// <summary>
+        /// The timetable's dispatch endpoints in layout order — the locations a <see cref="DispatchStretch"/>
+        /// can begin or end at. See <c>IsDispatchEndpoint(OperationLocation)</c>.
+        /// </summary>
+        public IEnumerable<OperationLocation> DispatchEndpoints =>
+            timetable.Layout.OperationLocations.Where(timetable.IsDispatchEndpoint);
+
+        /// <summary>
+        /// Who clears trains at <paramref name="location"/> in this timetable: the train controller working
+        /// it (<c>TrainControllerOf</c>), whether or not the controller sits at a station; otherwise the
+        /// station whose dispatcher works it (<c>Dispatcher</c>): the location itself where it has a
+        /// dispatcher, its controlling station where it is remotely dispatched. Holds nothing (<c>is null</c>)
+        /// where nobody does.
+        /// </summary>
+        /// <param name="location">The location in question.</param>
+        public LocationDispatcher DispatcherOf(OperationLocation location)
+        {
+            if (location is null) return default;
+            if (location.HasDispatcher) return (Station)location;
+            if (timetable.TrainControllerOf(location) is { } controller) return controller;
+            if (location.Dispatcher is { } station) return station;
+            return default;
+        }
+
+        /// <summary>
+        /// The station whose dispatch list carries the trains at <paramref name="location"/>: the location
+        /// itself where it has a dispatcher, the station a train controller working it sits at, or its
+        /// controlling station where it is remotely dispatched. <c>null</c> where nobody works it, and where a
+        /// train controller with a desk of its own does.
+        /// </summary>
+        /// <param name="location">The location in question.</param>
+        public Station? DispatchingStationOf(OperationLocation location) =>
+            timetable.DispatcherOf(location) switch
+            {
+                Station station => station,
+                TrainController controller => timetable.StationOf(controller),
+                null => null,
+            };
+
+        /// <summary>
+        /// Creates the dispatch stretches of this timetable: between its dispatch endpoints
+        /// (<c>IsDispatchEndpoint(OperationLocation)</c>), so a line worked by a train controller is divided at
+        /// every location the controller works. Otherwise as <c>layout.CreateDispatchStretches()</c>, which
+        /// knows only the layout's endpoints. This is the one to use whenever a timetable is at hand.
+        /// </summary>
+        /// <returns>The dispatch stretches, to be set as <see cref="Timetable.DispatchStretches"/>.</returns>
+        public ICollection<DispatchStretch> CreateDispatchStretches() =>
+            timetable.Layout.CreateDispatchStretchesBetween(timetable.IsDispatchEndpoint);
+
+        // For every dispatch stretch with one end among the locations given, the station working the far
+        // end, other than the one left out, by name.
+        private List<Station> FarEndStations(IReadOnlyList<OperationLocation> locations, Station? leftOut) =>
+            [
+                .. timetable.FarEnds(locations)
+                    .Select(timetable.DispatchingStationOf)
                     .OfType<Station>()
-                    .Where(neighbour => !neighbour.Equals(station))
+                    .Where(neighbour => !neighbour.Equals(leftOut))
                     .DistinctBy(neighbour => neighbour.Signature, StringComparer.OrdinalIgnoreCase)
                     .OrderBy(neighbour => neighbour.Name, StringComparer.CurrentCulture)
             ];
-        }
+
+        // For every dispatch stretch with one end among the locations given, the other end.
+        private IEnumerable<OperationLocation> FarEnds(IReadOnlyList<OperationLocation> locations) =>
+            timetable.DispatchStretches
+                .SelectMany(stretch =>
+                    locations.Contains(stretch.From) && !locations.Contains(stretch.To) ? [stretch.To] :
+                    locations.Contains(stretch.To) && !locations.Contains(stretch.From) ? [stretch.From] :
+                    Array.Empty<OperationLocation>());
     }
 
     extension(Layout layout)
@@ -711,11 +851,18 @@ public static class LayoutDispatchStretchExtensions
         /// dispatch stretch may span several contiguous track stretches. Each dispatch stretch records the
         /// ordered track stretches it comprises, and its Id is the Id of the first of those.
         /// </summary>
+        /// <remarks>
+        /// Knows only the layout. Where a timetable is at hand, use <c>timetable.CreateDispatchStretches()</c>,
+        /// which also ends a dispatch stretch where a train controller works a location.
+        /// </remarks>
         /// <returns>The collection of dispatch stretches added to the layout.</returns>
-        public ICollection<DispatchStretch> CreateDispatchStretches()
+        public ICollection<DispatchStretch> CreateDispatchStretches() =>
+            layout.CreateDispatchStretchesBetween(location => location.IsDispatchEndpoint);
+
+        private List<DispatchStretch> CreateDispatchStretchesBetween(Func<OperationLocation, bool> isEndpoint)
         {
             var result = new List<DispatchStretch>(layout.OperationLocations.Count);
-            var endpoints = layout.DispatchEndpoints.ToList();
+            var endpoints = layout.OperationLocations.Where(isEndpoint).ToList();
 
             foreach (var fromStation in endpoints)
             {
@@ -744,7 +891,7 @@ public static class LayoutDispatchStretchExtensions
                     if (visited.Contains(current)) continue;
                     visited.Add(current);
 
-                    if (current.IsDispatchEndpoint)
+                    if (isEndpoint(current))
                     {
                         reachable.Add(path);
                     }

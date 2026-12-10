@@ -417,4 +417,10 @@
   <data name="LocationSignatureNotUnique" xml:space="preserve">
     <value>Die Betriebsstellen {0} und {1} haben beide die Signatur {2}.</value>
   </data>
+  <data name="TrainControllerIgnoredAtLocation" xml:space="preserve">
+    <value>Die Betriebsstelle {0} kann nicht von einem Zugleiter bedient werden, daher wird {1} dort nicht beachtet.</value>
+  </data>
+  <data name="TrainControllerSeatIgnored" xml:space="preserve">
+    <value>Der Zugleiter {0} sitzt in {1}, das kein besetzter Bahnhof ist, und arbeitet daher von einem eigenen Arbeitsplatz aus.</value>
+  </data>
 </root>

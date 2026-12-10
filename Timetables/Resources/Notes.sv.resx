@@ -283,4 +283,28 @@
   <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
     <value>Efter avgång, återställ växlar till huvudspår.</value>
   </data>
+  <data name="ReportArrivalToTrainController" xml:space="preserve">
+    <value>Anmäl ankomst till fjärrtågklareraren (☎ {0}).</value>
+  </data>
+  <data name="ReportArrivalToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Anmäl ankomst till fjärrtågklareraren.</value>
+  </data>
+  <data name="AskTrainControllerForPermission" xml:space="preserve">
+    <value>Begär tillstånd av fjärrtågklareraren (☎ {0}) att köra till {1}.</value>
+  </data>
+  <data name="AskTrainControllerForPermissionWithoutPhone" xml:space="preserve">
+    <value>Begär tillstånd av fjärrtågklareraren att köra till {0}.</value>
+  </data>
+  <data name="ReportPassingAndAskTrainController" xml:space="preserve">
+    <value>Anmäl passage och begär tillstånd av fjärrtågklareraren (☎ {0}) att köra till {1}.</value>
+  </data>
+  <data name="ReportPassingAndAskTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Anmäl passage och begär tillstånd av fjärrtågklareraren att köra till {0}.</value>
+  </data>
+  <data name="ReportPassingToTrainController" xml:space="preserve">
+    <value>Anmäl passage till fjärrtågklareraren (☎ {0}).</value>
+  </data>
+  <data name="ReportPassingToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Anmäl passage till fjärrtågklareraren.</value>
+  </data>
 </root>

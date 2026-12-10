@@ -138,4 +138,15 @@ public sealed class GeneralSettings
     /// </remarks>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public bool ShowWagonsetCouplingToLocoDrivers { get; set; } = true;
+
+    /// <summary>
+    /// How the dispatch lists set out a train that both arrives and departs: an arrival row and a departure row, or
+    /// one row at the departure time. Default is <see cref="DispatchListLayout.TwoRows"/>.
+    /// </summary>
+    /// <remarks>
+    /// Rows never depend on whether the train stops or on whether its arrival equals its departure: a station clears
+    /// a train running through as it clears one standing at the platform. A plan saved before the setting existed
+    /// reads as the default.
+    /// </remarks>
+    public DispatchListLayout DispatchListLayout { get; set; }
 }

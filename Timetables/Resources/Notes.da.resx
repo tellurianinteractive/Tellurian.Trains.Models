@@ -283,4 +283,28 @@
   <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
     <value>Efter afgang, omstil sporskifterne til hovedsporet.</value>
   </data>
+  <data name="ReportArrivalToTrainController" xml:space="preserve">
+    <value>Meld ankomst til toglederen (☎ {0}).</value>
+  </data>
+  <data name="ReportArrivalToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Meld ankomst til toglederen.</value>
+  </data>
+  <data name="AskTrainControllerForPermission" xml:space="preserve">
+    <value>Bed toglederen (☎ {0}) om tilladelse til at køre til {1}.</value>
+  </data>
+  <data name="AskTrainControllerForPermissionWithoutPhone" xml:space="preserve">
+    <value>Bed toglederen om tilladelse til at køre til {0}.</value>
+  </data>
+  <data name="ReportPassingAndAskTrainController" xml:space="preserve">
+    <value>Meld gennemkørsel og bed toglederen (☎ {0}) om tilladelse til at køre til {1}.</value>
+  </data>
+  <data name="ReportPassingAndAskTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Meld gennemkørsel og bed toglederen om tilladelse til at køre til {0}.</value>
+  </data>
+  <data name="ReportPassingToTrainController" xml:space="preserve">
+    <value>Meld gennemkørsel til toglederen (☎ {0}).</value>
+  </data>
+  <data name="ReportPassingToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Meld gennemkørsel til toglederen.</value>
+  </data>
 </root>
