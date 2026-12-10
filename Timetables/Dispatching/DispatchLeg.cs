@@ -22,6 +22,13 @@ public enum DispatchLegKind
     /// driver's end, and clears a train going there.
     /// </summary>
     DriverCalls,
+
+    /// <summary>
+    /// A train controller works a place the leg starts or ends at (<c>timetable.TrainControllerOf(location)</c>), and
+    /// the same person clears both ends: the controller, or the station dispatcher the controller sits at. The loco
+    /// driver phones: asks for permission to run, which is the go, and reports arriving (or passing) at the end.
+    /// </summary>
+    TrainController,
 }
 
 /// <summary>
@@ -29,7 +36,7 @@ public enum DispatchLegKind
 /// </summary>
 /// <remarks>
 /// The places a train is cleared at are its first and last call, its calls at dispatch endpoints (see
-/// <c>IsDispatchEndpoint</c>), and where it joins or leaves a dispatch stretch at a place along it. See
+/// <c>timetable.IsDispatchEndpoint(location)</c>, which counts the locations train controllers work), and where it joins or leaves a dispatch stretch at a place along it. See
 /// <see cref="DispatchLegExtensions"/>.
 /// </remarks>
 /// <param name="From">The call the leg starts at.</param>
@@ -41,16 +48,31 @@ public sealed record DispatchLeg(StationCall From, StationCall To, DispatchLegKi
     public DispatchStretch? Stretch { get; init; }
 
     /// <summary>
-    /// The dispatcher at the end the train comes from: of the dispatch stretch in the direction of travel, also when
-    /// the train starts at a place along it; where the leg runs on no stretch, of the place the leg starts at.
-    /// <c>null</c> where that end has none.
+    /// The station whose dispatcher clears the end the train comes from: of the dispatch stretch in the direction of
+    /// travel, also when the train starts at a place along it; where the leg runs on no stretch, of the place the leg
+    /// starts at (<c>timetable.DispatchingStationOf(location)</c>). Where a train controller works that end, the
+    /// station the controller sits at (<see cref="FromController"/>). <c>null</c> where no station dispatcher does,
+    /// as where nobody clears the end, or a train controller at a desk of its own.
     /// </summary>
     public Station? FromDispatcher { get; init; }
 
     /// <summary>
-    /// The dispatcher at the end the train goes to: of the dispatch stretch in the direction of travel, also when
-    /// the train ends at a place along it; where the leg runs on no stretch, of the place the leg ends at.
-    /// <c>null</c> where that end has none.
+    /// The station whose dispatcher clears the end the train goes to: of the dispatch stretch in the direction of
+    /// travel, also when the train ends at a place along it; where the leg runs on no stretch, of the place the leg
+    /// ends at. As <see cref="FromDispatcher"/>, the station a train controller working that end sits at
+    /// (<see cref="ToController"/>), and <c>null</c> where no station dispatcher clears it.
     /// </summary>
     public Station? ToDispatcher { get; init; }
+
+    /// <summary>
+    /// The train controller who works the end the train comes from (<c>timetable.TrainControllerOf(location)</c>),
+    /// or <c>null</c> where none does.
+    /// </summary>
+    public TrainController? FromController { get; init; }
+
+    /// <summary>
+    /// The train controller who works the end the train goes to (<c>timetable.TrainControllerOf(location)</c>), or
+    /// <c>null</c> where none does.
+    /// </summary>
+    public TrainController? ToController { get; init; }
 }

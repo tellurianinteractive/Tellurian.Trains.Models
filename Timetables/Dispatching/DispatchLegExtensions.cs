@@ -18,6 +18,11 @@ namespace Tellurian.Trains.Models.Timetables;
 /// between the dispatchers at the ends of the stretch.</item>
 /// <item>A train whose first or last place is on no dispatch stretch, such as a branch to an industrial area, is
 /// cleared by the dispatcher at the place next to it: the driver calls (<see cref="DispatchLegKind.DriverCalls"/>).</item>
+/// <item>Every location a train controller works is a dispatch endpoint (<c>timetable.IsDispatchEndpoint(location)</c>),
+/// where the driver phones the controller. Between two places the same person clears, the controller or the station
+/// dispatcher the controller sits at, the driver asks for permission to run and reports arriving
+/// (<see cref="DispatchLegKind.TrainController"/>). Between a controller and another dispatcher, such as at the junction
+/// where the controller's line begins, they agree between them (<see cref="DispatchLegKind.BetweenDispatchers"/>).</item>
 /// </list>
 /// A part of the run with no dispatcher at either end is not cleared by anybody and has no leg.
 /// </remarks>
@@ -34,11 +39,12 @@ public static class DispatchLegExtensions
             {
                 var calls = train.CallsInRunOrder;
                 if (calls.Count < 2) return [];
-                var stretches = train.Timetable?.DispatchStretches.ToList() ?? [];
+                var timetable = train.Timetable;
+                var stretches = timetable?.DispatchStretches.ToList() ?? [];
 
                 var points = new SortedSet<int> { 0, calls.Count - 1 };
                 for (var i = 1; i < calls.Count - 1; i++)
-                    if (calls[i].OperationLocation.IsDispatchEndpoint) points.Add(i);
+                    if (IsDispatchEndpoint(timetable, calls[i].OperationLocation)) points.Add(i);
 
                 // Where the run between two clearance places is on no single dispatch stretch, it joins or leaves one
                 // at a place along it: that place is cleared too.
@@ -49,7 +55,7 @@ public static class DispatchLegExtensions
                     if (EndOfRunAlong(stretches, calls, b, a, step: -1) is { } entry) points.Add(entry);
                 }
 
-                return [.. Pairs([.. points]).Select(pair => Leg(stretches, calls[pair.Item1], calls[pair.Item2])).OfType<DispatchLeg>()];
+                return [.. Pairs([.. points]).Select(pair => Leg(timetable, stretches, calls[pair.Item1], calls[pair.Item2])).OfType<DispatchLeg>()];
             }
         }
     }
@@ -57,34 +63,57 @@ public static class DispatchLegExtensions
     private static IEnumerable<(int, int)> Pairs(IReadOnlyList<int> points) =>
         points.Zip(points.Skip(1));
 
-    private static DispatchLeg? Leg(IReadOnlyList<DispatchStretch> stretches, StationCall from, StationCall to)
+    private static DispatchLeg? Leg(Timetable? timetable, IReadOnlyList<DispatchStretch> stretches, StationCall from, StationCall to)
     {
         var stretch = StretchWith(stretches, from.OperationLocation, to.OperationLocation);
-        Station? fromDispatcher, toDispatcher;
+        OperationLocation fromEnd, toEnd;
         if (stretch is null)
         {
-            fromDispatcher = from.OperationLocation.Dispatcher;
-            toDispatcher = to.OperationLocation.Dispatcher;
+            fromEnd = from.OperationLocation;
+            toEnd = to.OperationLocation;
         }
         else
         {
             var places = PlacesAlong(stretch);
             var isForward = places.IndexOf(from.OperationLocation) < places.IndexOf(to.OperationLocation);
-            fromDispatcher = (isForward ? stretch.From : stretch.To).Dispatcher;
-            toDispatcher = (isForward ? stretch.To : stretch.From).Dispatcher;
+            fromEnd = isForward ? stretch.From : stretch.To;
+            toEnd = isForward ? stretch.To : stretch.From;
         }
 
-        DispatchLegKind? kind = (fromDispatcher, toDispatcher) switch
+        var (fromDispatcher, fromController) = WorkerOf(timetable, fromEnd);
+        var (toDispatcher, toController) = WorkerOf(timetable, toEnd);
+        var fromPerson = (object?)fromDispatcher ?? fromController;
+        var toPerson = (object?)toDispatcher ?? toController;
+        DispatchLegKind? kind = (fromPerson, toPerson) switch
         {
             (null, null) => null,
             (null, _) or (_, null) => DispatchLegKind.DriverCalls,
-            _ when fromDispatcher!.Equals(toDispatcher) => DispatchLegKind.OneDispatcher,
-            _ => DispatchLegKind.BetweenDispatchers,
+            _ when !fromPerson!.Equals(toPerson) => DispatchLegKind.BetweenDispatchers,
+            _ when fromController is not null || toController is not null => DispatchLegKind.TrainController,
+            _ => DispatchLegKind.OneDispatcher,
         };
         return kind is { } k
-            ? new DispatchLeg(from, to, k) { Stretch = stretch, FromDispatcher = fromDispatcher, ToDispatcher = toDispatcher }
+            ? new DispatchLeg(from, to, k)
+            {
+                Stretch = stretch,
+                FromDispatcher = fromDispatcher,
+                ToDispatcher = toDispatcher,
+                FromController = fromController,
+                ToController = toController,
+            }
             : null;
     }
+
+    // Who clears trains at a place: the station whose dispatcher does, and the train controller working it, if any.
+    // A controller sitting at a station is that station's dispatcher; one at a desk of its own has no station.
+    // Without a timetable, only the layout is known.
+    private static (Station? Dispatcher, TrainController? Controller) WorkerOf(Timetable? timetable, OperationLocation location) =>
+        timetable is null
+            ? (location.Dispatcher, null)
+            : (timetable.DispatchingStationOf(location), timetable.TrainControllerOf(location));
+
+    private static bool IsDispatchEndpoint(Timetable? timetable, OperationLocation location) =>
+        timetable?.IsDispatchEndpoint(location) ?? location.IsDispatchEndpoint;
 
     // From the clearance place at index from, follows the run towards index until (exclusive) while the places are
     // along a dispatch stretch that has the place at from as one end, and gives the furthest such index, if any.

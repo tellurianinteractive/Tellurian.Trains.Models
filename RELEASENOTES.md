@@ -1,5 +1,20 @@
 # Release notes
 
+## Release 1.2.1
+
+Released 2026-12-10.
+
+### Timetables
+
+- **Dispatch legs know the train controllers.** `train.DispatchLegs` ends a leg at every location a train controller
+  works (`timetable.IsDispatchEndpoint(location)`). A leg between two places the same person clears, the controller or
+  the station dispatcher the controller sits at, is `DispatchLegKind.TrainController`: the loco driver asks for permission
+  to run and reports arriving. Between a controller and another dispatcher, such as at the junction where the
+  controller's line begins, the leg is `BetweenDispatchers`. `DispatchLeg.FromController` and `ToController` give the
+  controller working an end, and `FromDispatcher` and `ToDispatcher` the station whose dispatcher clears it
+  (`timetable.DispatchingStationOf`): for a controller, the station it sits at, or none for a desk of its own.
+  Timetables without train controllers give the same legs as before.
+
 ## Release 1.2.0
 
 Released 2026-12-10.
