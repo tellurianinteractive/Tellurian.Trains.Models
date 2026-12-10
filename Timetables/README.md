@@ -20,7 +20,7 @@ using Tellurian.Trains.Models.Timetables.Json;  // plan files and seed data
 | Type | What it is |
 |---|---|
 | `Plan` | The whole plan: the timetable, the scheduled objects (vehicles), their schedules, driver duties, participants and vehicle contributions |
-| `Timetable` | The trains on a layout, with the planner's settings (`PlanSettings`), companies, train categories, sessions, timetable and dispatch stretches, and what is decided for each location (`LocationPlanning`) and track (`StationTrackRoute`) |
+| `Timetable` | The trains on a layout, with the planner's settings (`PlanSettings`), companies, train categories, sessions, timetable and dispatch stretches, what is decided for each location (`LocationPlanning`) and track (`StationTrackRoute`), and the train controllers |
 | `Train`, `TrainCategory` | A train with its calls, category, sessions and cargo flows |
 | `StationCall` | A call at a station track with arrival and departure times. `IsStop` alone decides whether the train stops; a train never stops at a `SignalControlledLocation` |
 | `Sessions` | Which sessions or days something runs; `Sessions.FromBitPattern(n)` and `sessions.BitPattern` convert to the number a plan file writes |
@@ -29,6 +29,8 @@ using Tellurian.Trains.Models.Timetables.Json;  // plan files and seed data
 | `DriverDuty` | A loco driver's duty of train parts |
 | `CallNote` and its kinds | The notes for loco drivers and stations at a call: couple, uncouple, meet, shunting, free text and more, localised |
 | `DispatchStretch`, `TimetableStretch` | The stretches dispatched between two stations, and those shown in a timetable |
+| `TrainController` | A train controller (*Zugleiter*) of the meeting, who works the trains on a line of unstaffed locations by telephone (`Timetable.TrainControllers`, `LocationPlanning.TrainControllerId`) |
+| `TrainControllerClearance` | A call of a train a train controller handles, and how (`train.TrainControllerClearances`): the one rule behind the loco driver's notes to phone the controller and the controller's dispatch rows |
 | `ValidationSettings`, `ValidationError` | What to validate (`PlanSettings.Validation`), and a conflict found, with its location, time and trains |
 
 `PlanFactory.CreatePlan(name, language)` makes a new plan with default settings, countries, regions, train categories

@@ -304,4 +304,34 @@
   <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
     <value>After departure, set the switches back to the main track.</value>
   </data>
+  <data name="ReportArrivalToTrainController" xml:space="preserve">
+    <value>Report arrival to the train controller (☎ {0}).</value>
+    <comment>{0}=phone number</comment>
+  </data>
+  <data name="ReportArrivalToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Report arrival to the train controller.</value>
+  </data>
+  <data name="AskTrainControllerForPermission" xml:space="preserve">
+    <value>Ask the train controller (☎ {0}) for permission to run to {1}.</value>
+    <comment>{0}=phone number, {1}=location</comment>
+  </data>
+  <data name="AskTrainControllerForPermissionWithoutPhone" xml:space="preserve">
+    <value>Ask the train controller for permission to run to {0}.</value>
+    <comment>{0}=location</comment>
+  </data>
+  <data name="ReportPassingAndAskTrainController" xml:space="preserve">
+    <value>Report passing and ask the train controller (☎ {0}) for permission to run to {1}.</value>
+    <comment>{0}=phone number, {1}=location</comment>
+  </data>
+  <data name="ReportPassingAndAskTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Report passing and ask the train controller for permission to run to {0}.</value>
+    <comment>{0}=location</comment>
+  </data>
+  <data name="ReportPassingToTrainController" xml:space="preserve">
+    <value>Report passing to the train controller (☎ {0}).</value>
+    <comment>{0}=phone number</comment>
+  </data>
+  <data name="ReportPassingToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Report passing to the train controller.</value>
+  </data>
 </root>

@@ -8,8 +8,8 @@ internal static class TimetableMapping
     {
         /// <summary>
         /// The timetable: its trains, its catalogues of categories, cargo flows and sessions, and what the planner decides
-        /// for the layout: settings, companies, timetable and dispatch stretches, topology positions, and each location's
-        /// and track's planning.
+        /// for the layout: settings, companies, timetable and dispatch stretches, topology positions, each location's
+        /// and track's planning, and the train controllers.
         /// </summary>
         internal void MapTimetable() =>
             builder.Entity<Timetable>(entity =>
@@ -77,6 +77,9 @@ internal static class TimetableMapping
                 });
                 entity.OwnsMany(e => e.StationTrackRoutes, b => b.ToJson());
                 entity.OwnsMany(e => e.StationTrackPlanning, b => b.ToJson());
+                // The meeting's train controllers: planner data referred to by id from each location's planning, read
+                // and written with the timetable and never queried, so kept as JSON like the planning itself.
+                entity.OwnsMany(e => e.TrainControllers, b => b.ToJson());
 
                 entity.HasMany(e => e.Trains)
                       .WithOne(e => e.Timetable)

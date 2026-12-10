@@ -283,4 +283,28 @@
   <data name="RestoreSwitchesAfterDeparture" xml:space="preserve">
     <value>Nach der Abfahrt Weichen auf das Hauptgleis zurückstellen.</value>
   </data>
+  <data name="ReportArrivalToTrainController" xml:space="preserve">
+    <value>Ankunft beim Zugleiter (☎ {0}) melden.</value>
+  </data>
+  <data name="ReportArrivalToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Ankunft beim Zugleiter melden.</value>
+  </data>
+  <data name="AskTrainControllerForPermission" xml:space="preserve">
+    <value>Fahrerlaubnis bis {1} beim Zugleiter (☎ {0}) einholen.</value>
+  </data>
+  <data name="AskTrainControllerForPermissionWithoutPhone" xml:space="preserve">
+    <value>Fahrerlaubnis bis {0} beim Zugleiter einholen.</value>
+  </data>
+  <data name="ReportPassingAndAskTrainController" xml:space="preserve">
+    <value>Durchfahrt beim Zugleiter (☎ {0}) melden und Fahrerlaubnis bis {1} einholen.</value>
+  </data>
+  <data name="ReportPassingAndAskTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Durchfahrt beim Zugleiter melden und Fahrerlaubnis bis {0} einholen.</value>
+  </data>
+  <data name="ReportPassingToTrainController" xml:space="preserve">
+    <value>Durchfahrt beim Zugleiter (☎ {0}) melden.</value>
+  </data>
+  <data name="ReportPassingToTrainControllerWithoutPhone" xml:space="preserve">
+    <value>Durchfahrt beim Zugleiter melden.</value>
+  </data>
 </root>

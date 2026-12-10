@@ -12,6 +12,13 @@ namespace Tellurian.Trains.Models.Timetables;
 /// the start location from an earlier train in its schedule. Empty for a unit that starts its day here.</param>
 public sealed record StartLabel(Train Train, StationCall Departure, IReadOnlyList<string> Duties, IReadOnlyList<Train> ArrivedAs)
 {
+    /// <summary>
+    /// The traction units (locomotives and trainsets) the schedules assign to the train's first part, on
+    /// any session the train runs: front units first, then back and reinforcement, each group by
+    /// designation. Empty where no traction unit is planned for it.
+    /// </summary>
+    public IReadOnlyList<ScheduledObject> Traction { get; init; } = [];
+
     /// <summary>The location the train starts at.</summary>
     public OperationLocation Location => Departure.OperationLocation;
 
@@ -131,7 +138,19 @@ public static class StartLabelExtensions
             .Distinct()
             .OrderBy(train => train.Number)
             .ToList();
-        return new StartLabel(call.Train, call, duties, arrivedAs);
+        var traction = plan.ScheduledObjects
+            .Where(vehicle => vehicle.IsTraction)
+            .SelectMany(vehicle => vehicle.ScheduleAssignments
+                .Where(assignment => assignment.Sessions.Overlaps(call.Train.Sessions)
+                    && parts.Any(part => part.Schedule is { } schedule && schedule.Equals(assignment.Schedule)))
+                .Select(assignment => (Vehicle: vehicle, assignment.Role)))
+            .GroupBy(worked => worked.Vehicle)
+            .Select(group => (Vehicle: group.Key, Role: group.Min(worked => worked.Role)))
+            .OrderBy(worked => worked.Role)
+            .ThenBy(worked => worked.Vehicle.Designation, StringComparer.CurrentCulture)
+            .Select(worked => worked.Vehicle)
+            .ToList();
+        return new StartLabel(call.Train, call, duties, arrivedAs) { Traction = traction };
     }
 
     // The train the schedule of the part has the traction unit arrive as at the part's start location:

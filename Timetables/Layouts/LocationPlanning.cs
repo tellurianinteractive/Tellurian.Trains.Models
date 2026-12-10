@@ -50,6 +50,14 @@ public sealed class LocationPlanning
     /// <summary>Passengers change trains at a station; in force only while the layout is worked with passenger tickets.</summary>
     public bool IsPassengerInterchange { get; set; }
 
+    /// <summary>
+    /// The <see cref="TrainController.Id"/> of the train controller who works the location in this meeting, or
+    /// <c>null</c>. For the meeting it takes precedence over the layout's <see cref="OperationLocation.ControlledBy"/>.
+    /// In force only where the location can be worked so (<c>timetable.TrainControllerOf(location)</c>); kept either
+    /// way, like <see cref="StaffPosts"/>.
+    /// </summary>
+    public int? TrainControllerId { get; set; }
+
     /// <summary>A copy for the location <paramref name="locationId"/>, with copies of the timings and staff posts.</summary>
     public LocationPlanning CopyFor(int locationId)
     {

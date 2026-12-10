@@ -262,6 +262,36 @@ public static partial class DeletionRules
         }
 
         /// <summary>
+        /// Determines whether a <see cref="TrainController"/> may be removed from the timetable's catalogue, i.e.
+        /// no location is worked by it (<c>timetable.LocationsWorkedBy(controller)</c>). Refused rather than clearing
+        /// those locations, as for every catalogue entry: which locations a controller works is the planner's decision
+        /// to undo. A choice not in force (<see cref="LocationPlanning.TrainControllerId"/> at a location that cannot
+        /// be worked by a train controller) does not count: the planner cannot change it there, and
+        /// <c>TryDelete</c> clears it.
+        /// </summary>
+        public DeletionResult MayDelete(TrainController controller)
+        {
+            var references = ReferencesTo(plan, controller);
+            return references.Count == 0
+                ? new DeletionResult.Success(controller)
+                : new DeletionResult.Failure(controller, references);
+        }
+
+        /// <summary>
+        /// Removes a <see cref="TrainController"/> from the timetable's catalogue when no location is worked by it,
+        /// and clears the choices of it that are not in force, so none is left naming a controller that is gone.
+        /// Returns the <see cref="DeletionResult.Failure"/> from <c>MayDelete</c> unchanged when a location still is
+        /// worked by it, leaving the model untouched.
+        /// </summary>
+        public DeletionResult TryDelete(TrainController controller)
+        {
+            if (plan.MayDelete(controller) is DeletionResult.Failure failure) return failure;
+            foreach (var planning in plan.Timetable.LocationPlanning.Where(p => p.TrainControllerId == controller.Id)) planning.TrainControllerId = null;
+            plan.Timetable.TrainControllers.Remove(controller);
+            return new DeletionResult.Success(controller);
+        }
+
+        /// <summary>
         /// A <see cref="CargoFlowTrainPart"/> may always be deleted: nothing else references it.
         /// </summary>
         public DeletionResult MayDelete(CargoFlowTrainPart cargoFlow) => new DeletionResult.Success(cargoFlow);
@@ -465,6 +495,10 @@ public static partial class DeletionRules
             references.Add(Reference.For(train));
         return references;
     }
+
+    // A train controller is referenced by every location it works; a choice of it not in force is no reference.
+    private static List<Reference> ReferencesTo(Plan plan, TrainController controller) =>
+        [.. plan.Timetable.LocationsWorkedBy(controller).Select(Reference.For)];
 
     // A participant is referenced by every rolling stock item they bring, as its primary contributor or with a
     // spare. The vehicle is named by its designation, which is how the Vehicle Owners tab lists it.

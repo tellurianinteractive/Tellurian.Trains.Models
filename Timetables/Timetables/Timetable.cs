@@ -56,6 +56,12 @@ public sealed class Timetable : IEquatable<Timetable>, IJsonOnDeserialized
     public ICollection<StationTrackPlanning> StationTrackPlanning { get; set; }
 
     /// <summary>
+    /// The train controllers of the meeting: each works the trains on a line of unstaffed locations by telephone. A
+    /// location is worked by one through <see cref="LocationPlanning.TrainControllerId"/>.
+    /// </summary>
+    public ICollection<TrainController> TrainControllers { get; set; }
+
+    /// <summary>
     /// Gets or sets the catalogue of train categories available in this timetable. A <see cref="Train"/>'s
     /// <see cref="Train.Category"/> references an entry here. Seeded with default Passenger and Freight
     /// categories for a new timetable (see <c>TrainCategory.DefaultsFor</c>), and reconciled with the
@@ -104,6 +110,7 @@ public sealed class Timetable : IEquatable<Timetable>, IJsonOnDeserialized
         LocationPlanning = [];
         StationTrackRoutes = [];
         StationTrackPlanning = [];
+        TrainControllers = [];
     }
 
     /// <summary>
@@ -127,6 +134,7 @@ public sealed class Timetable : IEquatable<Timetable>, IJsonOnDeserialized
         LocationPlanning = [];
         StationTrackRoutes = [];
         StationTrackPlanning = [];
+        TrainControllers = [];
     }
 
     /// <summary>

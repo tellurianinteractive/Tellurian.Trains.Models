@@ -171,6 +171,16 @@ public static class GeneratedNoteExtensions
                 : new(NoteResources.LeaveUnnamedKeyFrom, location),
             RestoreSwitchesAfterArrivalNote => new(NoteResources.RestoreSwitchesAfterArrival),
             RestoreSwitchesAfterDepartureNote => new(NoteResources.RestoreSwitchesAfterDeparture),
+            // The number is plain inside its brackets: the location the train may run to is what the driver must
+            // not miss.
+            ReportArrivalToTrainControllerNote(null) => new(NoteResources.ReportArrivalToTrainControllerWithoutPhone),
+            ReportArrivalToTrainControllerNote(var phone) => new(NoteResources.ReportArrivalToTrainController, NoteArg.Plain(phone)),
+            AskTrainControllerForPermissionNote(null, var to) => new(NoteResources.AskTrainControllerForPermissionWithoutPhone, to),
+            AskTrainControllerForPermissionNote(var phone, var to) => new(NoteResources.AskTrainControllerForPermission, NoteArg.Plain(phone), to),
+            ReportPassingAndAskTrainControllerNote(null, var to) => new(NoteResources.ReportPassingAndAskTrainControllerWithoutPhone, to),
+            ReportPassingAndAskTrainControllerNote(var phone, var to) => new(NoteResources.ReportPassingAndAskTrainController, NoteArg.Plain(phone), to),
+            ReportPassingToTrainControllerNote(null) => new(NoteResources.ReportPassingToTrainControllerWithoutPhone),
+            ReportPassingToTrainControllerNote(var phone) => new(NoteResources.ReportPassingToTrainController, NoteArg.Plain(phone)),
             NoStopNote => new(NoteResources.NoStop),
             ExchangeTransferringPassengersNote => new(NoteResources.ExchangeTransferringPassengers),
             NoExchangeNote => new(NoteResources.NoExchange),

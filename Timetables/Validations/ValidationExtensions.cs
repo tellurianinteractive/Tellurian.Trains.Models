@@ -22,6 +22,7 @@ public static class ValidationExtensions
             var result = new List<ValidationError>();
             result.AddRange(plan.GetTimetableValidationErrors(options));
             result.AddRange(plan.ValidateLockKeys());
+            result.AddRange(plan.ValidateTrainControllers());
             result.AddRange(plan.ValidateTrackDesignations());
             result.AddRange(plan.ValidateLocationSignatures());
             result.AddRange(plan.ValidateCompanyPeriods());
@@ -94,6 +95,31 @@ public static class ValidationExtensions
                 };
                 if (message is null) continue;
                 yield return ValidationError.LockKeyIgnored(Message.Warning(message, location, holder));
+            }
+        }
+
+        /// <summary>
+        /// Warns of what is decided for a train controller but not in force (rule L6): a location it is to work that
+        /// can't be worked by a train controller (<c>CanBeWorkedByTrainController</c>), and a station it is to sit at
+        /// that is no longer a manned station of the layout, so that it works from a desk of its own. Both are kept,
+        /// like an ignored lock key, since the change that caused them may well be undone.
+        /// </summary>
+        /// <remarks>Always run, like <see cref="ValidateLockKeys"/>.</remarks>
+        internal IEnumerable<ValidationError> ValidateTrainControllers()
+        {
+            var timetable = plan.Timetable;
+            foreach (var location in plan.Layout.OperationLocations)
+            {
+                if (location.CanBeWorkedByTrainController) continue;
+                if (timetable.FindPlanningOf(location.Id) is not { TrainControllerId: { } id } || timetable.FindTrainController(id) is not { } controller) continue;
+                yield return ValidationError.TrainControllerIgnored(Message.Warning(Strings.TrainControllerIgnoredAtLocation, location.Name, controller.Name));
+            }
+            foreach (var controller in timetable.TrainControllers)
+            {
+                if (controller.StationId is not int stationId || timetable.StationOf(controller) is not null) continue;
+                var seat = plan.Layout.OperationLocations.FirstOrDefault(l => l.Id == stationId);
+                if (seat is null) continue;
+                yield return ValidationError.TrainControllerIgnored(Message.Warning(Strings.TrainControllerSeatIgnored, controller.Name, seat.Name));
             }
         }
 

@@ -64,6 +64,7 @@ public sealed record ValidationError
 | `StopShorterThanRequired` | A train stands at a stop for a shorter time than train clearance or the loco runaround requires |
 | `StopAtUnscheduledTrack` | A train arrives at or departs from a track that is not scheduled |
 | `LockKeyIgnored` | An operation location carries a lock key the manning on one side or the other has left meaningless |
+| `TrainControllerIgnored` | A location a train controller is to work can't be worked so, or the station it is to sit at is not manned (L6) |
 
 ## ValidationSettings
 
@@ -219,7 +220,11 @@ two ends are the ones who agree what may be on it.
   section holds as many trains at once as it has tracks (the fewest of its track stretches), **both
   directions counted together**. An unmanned location nobody controls divides nothing. A controlled
   junction, crossing place, unmanned station or industrial area is not inside a dispatch stretch but at its end
-  (`IsRemotelyDispatched`), so the line on either side of it is judged apart.
+  (`IsRemotelyDispatched`), so the line on either side of it is judged apart. So is a location a **train
+  controller** works in the meeting (`timetable.TrainControllerOf(location)`, see L6): the timetable's
+  dispatch endpoints (`timetable.IsDispatchEndpoint(location)`) add those to the layout's, and
+  `timetable.CreateDispatchStretches()` ends a dispatch stretch at each of them, so trains can meet there
+  and the branch is judged stretch by stretch.
 - **Meet-free zones**: a run of single-track sections between two places where trains can meet
   (`AllowsMeets`: a dispatch endpoint, or a signal-controlled location marked
   `TrainsCanCross` — never judged from its tracks, since a junction has two whether or not trains
@@ -264,6 +269,43 @@ fault in the layout whatever else is being validated, not a planning preference 
 - `"Operation location {0} is manned, so the lock key held at {1} is ignored."`
 - `"Operation location {0} exchanges no cargo, so the lock key held at {1} is ignored."`
 - `"Station {1} is not manned, so the lock key it holds for {0} cannot be fetched and is ignored."`
+
+#### L6 — Train controller consistency ✅
+**Method**: `ValidateTrainControllers(this Plan plan)`
+
+**Validates**: A train controller (*Zugleiter*, `Timetable.TrainControllers`) works a location only where it
+could be worked from afar (`CanBeWorkedByTrainController`: a signal controlled location, an industrial area
+or an unmanned station, but not a block post), and sits only at a manned station (`timetable.StationOf`).
+For the meeting, a location worked by a train controller is worked by it whatever the layout's
+`ControlledBy` says.
+
+**Kept, not deleted**: like an ignored lock key, what is not in force stays decided
+(`LocationPlanning.TrainControllerId`, `TrainController.StationId`), since the change that caused it may be
+undone. A controller whose station is no longer manned works from a desk of its own, with a dispatch list
+of its own. `timetable.SetTrainController` and `timetable.SetStation` refuse what is not allowed; the rule
+catches what later changes leave behind. A choice not in force does not stop the controller being deleted
+(`plan.MayDelete(controller)` counts only the locations it works), since the planner cannot change it where
+it is not in force; `plan.TryDelete(controller)` clears it.
+
+**Always run**, like L4.
+
+**Warnings** (`ValidationErrorType.TrainControllerIgnored`, `ValidationScope.Layout`, placeless and timeless):
+- `"Operation location {0} can't be worked by a train controller, so {1} is ignored there."`
+- `"Train controller {0} sits at {1}, which is not a manned station, so it works from a desk of its own."`
+
+**Notes**: the loco driver's notes at the locations a train controller works (`call.TrainControllerNotes`,
+part of `DriverNotes`) — report arrival, ask for permission to run to the next location the same controller
+works or else the next dispatch endpoint where the train stands (a stop, `IsStop`, or a non-stop whose arrival
+and departure differ), or both in one note when it runs straight through (no stop and equal times) — and at the
+junction: the nearest dispatch endpoint in the run beside the controller's line, skipping halts and block
+posts between, unless the station dispatching it (`timetable.DispatchingStationOf`: the junction itself, or the
+station working it from afar) is the one the controller sits at. A shunting task at a location the controller
+works involves the controller in nothing: no note and no row. The number is
+`timetable.PhoneNumberOf(controller)`: the controller's own, else its station's. The notes and the
+controller's dispatch rows (`timetable.Clearances(controller, ...)`, and the list of the station it sits at)
+come from one rule, `train.TrainControllerClearances`, so every noted call has its rows. The rows follow the
+plan's dispatch list layout (`GeneralSettings.DispatchListLayout`: an arrival and a departure row, or one compact
+row), as on a station's list, whether the train stands or not.
 
 ### Timetable scope (T) — train rules
 

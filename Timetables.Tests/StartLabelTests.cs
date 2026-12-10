@@ -103,4 +103,38 @@ public class StartLabelTests
 
         Assert.AreEqual(duty.Identity, plan.StartLabels().Single().Duties.Single());
     }
+
+    [TestMethod]
+    public void NamesTheLocoWorkingTheTrain()
+    {
+        var (plan, forward, _, _) = CreatePlan();
+        Allow(plan, forward, StartLabelPrinting.First, StartLabelPrinting.First);
+
+        Assert.AreEqual(plan.ScheduledObjects.Single(), plan.StartLabels().Single().Traction.Single());
+    }
+
+    [TestMethod]
+    public void NamesTheFrontLocoBeforeTheBackLoco()
+    {
+        var (plan, forward, _, _) = CreatePlan();
+        Allow(plan, forward, StartLabelPrinting.First, StartLabelPrinting.First);
+        var front = plan.ScheduledObjects.Single();
+        var back = plan.CreateVehicle(ScheduledObjectType.Locomotive, "AA 100", 2, null);
+        plan.AssignVehicle(plan.Schedules.Single(), back, role: TractionRole.Back);
+
+        CollectionAssert.AreEqual(new[] { front, back }, plan.StartLabels().Single().Traction.ToArray());
+    }
+
+    [TestMethod]
+    public void LeavesOutALocoAssignedOnlyWhenTheTrainDoesNotRun()
+    {
+        var (plan, forward, back, _) = CreatePlan();
+        // All, not First: with the loco never assigned when the train runs, no train is the first it works.
+        Allow(plan, forward, StartLabelPrinting.All, StartLabelPrinting.All);
+        forward.Sessions = Sessions.FromSessionNumbers(1);
+        back.Sessions = Sessions.FromSessionNumbers(1);
+        plan.ScheduledObjects.Single().ScheduleAssignments.Single().Sessions = Sessions.FromSessionNumbers(2);
+
+        Assert.IsEmpty(plan.StartLabels().Single(l => l.Train == forward).Traction);
+    }
 }

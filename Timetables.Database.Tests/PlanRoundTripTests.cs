@@ -67,6 +67,28 @@ public sealed class PlanRoundTripTests
         Assert.AreEqual(5, loaded.Timetable.Settings.TimeAndSpeed.StationTimings.ExtensionData?["futureTiming"].GetInt32(), "unknown properties inside the settings");
     }
 
+    [TestMethod]
+    public async Task TheTrainControllersAndWhatTheyWorkAreKept()
+    {
+        var plan = PlanFactory.CreatePlan(LayoutDrawingLayout(), "en");
+        var timetable = plan.Timetable;
+        var tellby = plan.Layout.OperationLocations.Single(l => l.Signature == "Tby");
+        var ytterby = (Station)plan.Layout.OperationLocations.Single(l => l.Signature == "Yb");
+        var controller = timetable.CreateTrainController("Zugleiter Nebenbahn");
+        controller.PhoneNumber = 12;
+        Assert.IsTrue(timetable.SetStation(controller, ytterby));
+        Assert.IsTrue(timetable.SetTrainController(tellby, controller));
+        var expected = PlanFingerprint.Of(plan);
+
+        var loaded = await ExportAndImportAsync(plan, "TrainControllers.db");
+
+        PlanFingerprint.AssertSame(expected, PlanFingerprint.Of(loaded));
+        var restored = loaded.Timetable.TrainControllers.Single();
+        Assert.AreEqual(12, restored.PhoneNumber);
+        Assert.AreEqual(ytterby, loaded.Timetable.StationOf(restored));
+        Assert.AreEqual(restored, loaded.Timetable.TrainControllerOf(tellby));
+    }
+
     private static Layout LayoutDrawingLayout()
     {
         var layout = new Layout

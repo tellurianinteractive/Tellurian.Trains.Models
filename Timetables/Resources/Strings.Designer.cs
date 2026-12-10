@@ -295,6 +295,24 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Operation location {0} can&apos;t be worked by a train controller, so {1} is ignored there..
+        /// </summary>
+        internal static string TrainControllerIgnoredAtLocation {
+            get {
+                return ResourceManager.GetString("TrainControllerIgnoredAtLocation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Train controller {0} sits at {1}, which is not a manned station, so it works from a desk of its own..
+        /// </summary>
+        internal static string TrainControllerSeatIgnored {
+            get {
+                return ResourceManager.GetString("TrainControllerSeatIgnored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Operation location {0} is manned, so the lock key held at {1} is ignored..
         /// </summary>
         internal static string LockKeyIgnoredAtMannedLocation {

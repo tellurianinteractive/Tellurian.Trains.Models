@@ -417,4 +417,12 @@
   <data name="LocationSignatureNotUnique" xml:space="preserve">
     <value>Operation locations {0} and {1} both have the signature {2}.</value>
   </data>
+  <data name="TrainControllerIgnoredAtLocation" xml:space="preserve">
+    <value>Operation location {0} can't be worked by a train controller, so {1} is ignored there.</value>
+    <comment>{0}=location, {1}=train controller</comment>
+  </data>
+  <data name="TrainControllerSeatIgnored" xml:space="preserve">
+    <value>Train controller {0} sits at {1}, which is not a manned station, so it works from a desk of its own.</value>
+    <comment>{0}=train controller, {1}=location</comment>
+  </data>
 </root>

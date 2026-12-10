@@ -417,4 +417,10 @@
   <data name="LocationSignatureNotUnique" xml:space="preserve">
     <value>Driftsstederne {0} og {1} har begge signaturen {2}.</value>
   </data>
+  <data name="TrainControllerIgnoredAtLocation" xml:space="preserve">
+    <value>Driftsstedet {0} kan ikke betjenes af en togleder, så {1} ignoreres der.</value>
+  </data>
+  <data name="TrainControllerSeatIgnored" xml:space="preserve">
+    <value>Toglederen {0} sidder på {1}, som ikke er en bemandet station, og arbejder derfor fra sin egen arbejdsplads.</value>
+  </data>
 </root>

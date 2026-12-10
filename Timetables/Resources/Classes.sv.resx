@@ -106,4 +106,7 @@
   <data name="Shunter" xml:space="preserve">
     <value>Växellok</value>
   </data>
+  <data name="TrainController" xml:space="preserve">
+    <value>Fjärrtågklarerare</value>
+  </data>
 </root>
