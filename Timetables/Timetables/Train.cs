@@ -655,6 +655,83 @@ public static class TrainExtensions
         }
 
         /// <summary>
+        /// Gets the scheduled (fast-clock) run time in whole minutes for this train over one leg of its journey,
+        /// counting the station tracks at both ends: the travel time across <paramref name="stretch"/>, the part of
+        /// <paramref name="fromTrack"/> after the station's midpoint and the part of <paramref name="toTrack"/> before
+        /// it, rounded once, plus a minute for each end of the leg where the train stands still.
+        /// </summary>
+        /// <remarks>
+        /// A train runs a station track at the lower of its own speed and the track's speed limit
+        /// (<see cref="StationTrackTravelMinutes"/>), so a leg into or out of a slow siding takes longer than one using a
+        /// main track, and moving a train to another track can change its times. The time along a track is split at the
+        /// station's midpoint (<see cref="StationTrackTiming"/>): the leg departing from a station takes the part after
+        /// it, the leg arriving at the next station the part before it. A train's origin has no arriving leg and its
+        /// terminus no departing one, so each counts one part only. A track without a length adds nothing.
+        /// </remarks>
+        /// <param name="stretch">The track stretch the train runs on.</param>
+        /// <param name="settings">The time and speed settings holding the speed curve and fast-clock speed.</param>
+        /// <param name="standsAtStart">Whether the train stands still at the call the leg starts from.</param>
+        /// <param name="standsAtEnd">Whether the train stands still at the call the leg ends at.</param>
+        /// <param name="fromTrack">The track the leg starts from, or <c>null</c> to leave it out.</param>
+        /// <param name="toTrack">The track the leg ends on, or <c>null</c> to leave it out.</param>
+        /// <returns>The run time in fast-clock minutes; the running time is at least one minute before the
+        /// allowances are added.</returns>
+        public int ScheduledLegMinutes(TrackStretch stretch, TimeAndSpeedSettings settings, bool standsAtStart, bool standsAtEnd, StationTrack? fromTrack, StationTrack? toTrack)
+        {
+            var travel = train.ScheduledTravelMinutes(stretch, settings);
+            if (fromTrack is not null) travel += train.StationTrackTravelMinutes(fromTrack, stretch, settings) * fromTrack.DepartingShare;
+            if (toTrack is not null) travel += train.StationTrackTravelMinutes(toTrack, stretch, settings) * toTrack.ArrivingShare;
+            var running = Math.Max(1, (int)Math.Round(travel, MidpointRounding.AwayFromZero));
+            return running + (standsAtStart ? StopAllowanceMinutes : 0) + (standsAtEnd ? StopAllowanceMinutes : 0);
+        }
+
+        /// <summary>
+        /// Gets the effective scale speed (km/h) for this train on a station track: the lower of the train's speed on
+        /// the adjoining <paramref name="stretch"/> (<c>EffectiveScaleSpeed(stretch)</c>) and the track's own
+        /// <see cref="StationTrack.SpeedLimit"/>. A track without a limit of its own is run at the stretch speed.
+        /// </summary>
+        /// <param name="track">The station track.</param>
+        /// <param name="stretch">The track stretch the train arrives by or departs on.</param>
+        /// <returns>The effective scale speed in km/h.</returns>
+        public int EffectiveScaleSpeed(StationTrack track, TrackStretch stretch)
+        {
+            ArgumentNullException.ThrowIfNull(track);
+            var onStretch = train.EffectiveScaleSpeed(stretch);
+            return track.SpeedLimit is > 0 and var limit ? Math.Min(onStretch, limit) : onStretch;
+        }
+
+        /// <summary>
+        /// Gets the scheduled (fast-clock) time in minutes for this train to run the whole length of a station track,
+        /// at the speed of <c>EffectiveScaleSpeed(track, stretch)</c>: the track length at the real
+        /// speed that speed maps to, times the fast-clock speed.
+        /// </summary>
+        /// <param name="track">The station track.</param>
+        /// <param name="stretch">The track stretch the train arrives by or departs on.</param>
+        /// <param name="settings">The time and speed settings holding the speed curve and fast-clock speed.</param>
+        /// <returns>The time in fast-clock minutes; zero when the track has no length or the real speed is not
+        /// positive.</returns>
+        public double StationTrackTravelMinutes(StationTrack track, TrackStretch stretch, TimeAndSpeedSettings settings)
+        {
+            ArgumentNullException.ThrowIfNull(track);
+            ArgumentNullException.ThrowIfNull(settings);
+            if (track.Length <= 0) return 0;
+            var realSpeed = settings.RealSpeedMetersPerSecond(train.EffectiveScaleSpeed(track, stretch));
+            if (realSpeed <= 0) return 0;
+            return track.Length / realSpeed / 60.0 * settings.FastClockSpeed;
+        }
+
+        /// <summary>
+        /// Gives the train <paramref name="category"/>, or no category when it is null, keeping the category and its
+        /// id in step. The same wherever a train's category is changed.
+        /// </summary>
+        /// <param name="category">The category, or null for none.</param>
+        public void SetCategory(TrainCategory? category)
+        {
+            train.Category = category;
+            train.CategoryId = category?.Id;
+        }
+
+        /// <summary>
         /// Finds the station call at the specified time.
         /// </summary>
         /// <param name="time">The time to search for.</param>
