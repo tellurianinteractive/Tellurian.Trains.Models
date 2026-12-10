@@ -679,9 +679,9 @@ public static class TrainExtensions
         public int ScheduledLegMinutes(TrackStretch stretch, TimeAndSpeedSettings settings, bool standsAtStart, bool standsAtEnd, StationTrack? fromTrack, StationTrack? toTrack)
         {
             var travel = train.ScheduledTravelMinutes(stretch, settings);
-            if (fromTrack is not null) travel += train.StationTrackTravelMinutes(fromTrack, stretch, settings) * StationTrackTiming.DepartingShare(fromTrack);
-            if (toTrack is not null) travel += train.StationTrackTravelMinutes(toTrack, stretch, settings) * StationTrackTiming.ArrivingShare(toTrack);
-            var running = Math.Max(1, (int)Math.Round(travel));
+            if (fromTrack is not null) travel += train.StationTrackTravelMinutes(fromTrack, stretch, settings) * fromTrack.DepartingShare;
+            if (toTrack is not null) travel += train.StationTrackTravelMinutes(toTrack, stretch, settings) * toTrack.ArrivingShare;
+            var running = Math.Max(1, (int)Math.Round(travel, MidpointRounding.AwayFromZero));
             return running + (standsAtStart ? StopAllowanceMinutes : 0) + (standsAtEnd ? StopAllowanceMinutes : 0);
         }
 

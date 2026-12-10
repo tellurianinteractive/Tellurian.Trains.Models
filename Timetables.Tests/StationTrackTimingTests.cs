@@ -72,8 +72,63 @@ public sealed class StationTrackTimingTests
         // Leaving the origin from the siding: half of 3 1/3 after the midpoint, so 1 + 5/3 rounds to 3, plus the
         // minute for standing still at the start.
         Assert.AreEqual(4, train.ScheduledLegMinutes(stretch, Settings, standsAtStart: true, standsAtEnd: false, siding, null));
-        Assert.AreEqual(StationTrackTiming.DefaultMidpoint, StationTrackTiming.ArrivingShare(siding));
-        Assert.AreEqual(1, StationTrackTiming.ArrivingShare(siding) + StationTrackTiming.DepartingShare(siding), Tolerance);
+    }
+
+    [TestMethod]
+    public void ALegIntoTheTerminusCountsOnlyThePartBeforeTheMidpoint()
+    {
+        var (train, stretch, _, siding) = Create();
+
+        // Arriving at the terminus on the siding: half of 3 1/3 before the midpoint, so 1 + 5/3 rounds to 3, plus the
+        // minute for standing still at the end; nothing of a track at the start.
+        Assert.AreEqual(4, train.ScheduledLegMinutes(stretch, Settings, standsAtStart: false, standsAtEnd: true, null, siding));
+    }
+
+    [TestMethod]
+    public void TheTwoPartsOfATrackTogetherMakeTheWholeTrack()
+    {
+        var (_, _, _, siding) = Create();
+
+        Assert.AreEqual(1, siding.ArrivingShare + siding.DepartingShare, Tolerance);
+        Assert.IsGreaterThan(0, siding.ArrivingShare);
+        Assert.IsGreaterThan(0, siding.DepartingShare);
+    }
+
+    [TestMethod]
+    public void APassThroughRunsEachPartAtTheSpeedOfItsOwnStretch()
+    {
+        var (train, arriving, _, siding) = Create();
+        siding.SpeedLimit = 80;
+        var beta = siding.Station;
+        var departing = new TrackStretch(2, beta, new Station(3, "Gamma", "G"), 3) { Speed = 50 };
+
+        // Into Beta the train is held to the siding's 80; out of it to the stretch's own 50.
+        Assert.AreEqual(80, train.EffectiveScaleSpeed(siding, arriving));
+        Assert.AreEqual(50, train.EffectiveScaleSpeed(siding, departing));
+        Assert.IsGreaterThan(
+            train.StationTrackTravelMinutes(siding, arriving, Settings),
+            train.StationTrackTravelMinutes(siding, departing, Settings));
+    }
+
+    [TestMethod]
+    public void ASpeedLimitOfZeroMeansNoLimitOfItsOwn()
+    {
+        var (train, stretch, main, _) = Create();
+        main.SpeedLimit = 0;
+
+        Assert.AreEqual(100, train.EffectiveScaleSpeed(main, stretch));
+    }
+
+    [TestMethod]
+    public void AnExactHalfMinuteRoundsUp()
+    {
+        var (train, _, main, _) = Create();
+        main.Length = 3;
+        var stretch = new TrackStretch(3, new Station(4, "Delta", "D"), main.Station, 6);
+
+        // 6 m at 100 km/h is 2 minutes, and half of the 3 m main track another half minute: 2.5 rounds up to 3, as the
+        // running time of a stretch does.
+        Assert.AreEqual(3, train.ScheduledLegMinutes(stretch, Settings, false, false, null, main));
     }
 
     [TestMethod]

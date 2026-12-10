@@ -18,15 +18,12 @@ public static class StationTrackTiming
     /// </summary>
     public const double DefaultMidpoint = 0.5;
 
-    /// <summary>The share of a station track's time that belongs to the leg arriving at the station.</summary>
-    /// <param name="track">The track the train stands on or runs through.</param>
-    public static double ArrivingShare(StationTrack track)
+    extension(StationTrack track)
     {
-        ArgumentNullException.ThrowIfNull(track);
-        return DefaultMidpoint;
-    }
+        /// <summary>The share of the track's time that belongs to the leg arriving at the station.</summary>
+        public double ArrivingShare => DefaultMidpoint;
 
-    /// <summary>The share of a station track's time that belongs to the leg departing from the station.</summary>
-    /// <param name="track">The track the train stands on or runs through.</param>
-    public static double DepartingShare(StationTrack track) => 1 - ArrivingShare(track);
+        /// <summary>The share of the track's time that belongs to the leg departing from the station.</summary>
+        public double DepartingShare => 1 - track.ArrivingShare;
+    }
 }
