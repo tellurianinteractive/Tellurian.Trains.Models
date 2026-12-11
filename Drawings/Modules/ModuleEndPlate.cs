@@ -22,6 +22,14 @@ public sealed class ModuleEndPlate : LayoutPart
     public double Width { get; set; }
 
     /// <summary>
+    /// The plate joins a particular other module, such as the next part of a station built as several modules, without a
+    /// standard end profile: its exit has none (<see cref="ModuleExit.EndProfile"/>), and that isn't a problem of the
+    /// drawing. Where it is joined in a layout drawing, the tracks are checked for alignment. Written only when true.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsInternal { get; set; }
+
+    /// <summary>
     /// The corner on the left as seen standing outside the module looking at the plate, which is the end view's left:
     /// in plan on the right of the heading.
     /// </summary>

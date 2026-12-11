@@ -21,7 +21,7 @@ public static class EndProfileMerges
         if (merges.Count == 0) return (content, []);
 
         var drawing = content.Module.Drawing;
-        var moved = drawing.Exits.Select(e => e.EndProfile)
+        var moved = drawing.Exits.Select(e => e.EndProfile).OfType<CatalogueReference>()
             .Concat(drawing.InternalJoints.Select(j => j.EndProfile).OfType<CatalogueReference>())
             .Select(r => merges.TryGetValue(r.Id, out var id) ? catalogue(id) : null)
             .OfType<EndProfile>()

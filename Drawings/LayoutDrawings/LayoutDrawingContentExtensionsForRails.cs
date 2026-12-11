@@ -15,9 +15,10 @@ public static class LayoutDrawingContentExtensionsForRails
         {
             var rails = layout.Rails;
             return [.. layout.Modules.SelectMany(placed => placed.Module.Drawing.Exits
-                .Select(exit => (exit, railSystems: exit.EffectiveRailSystems(layout.FindEndProfile(exit.EndProfile.Id))))
+                .Where(exit => exit.EndProfile is not null)
+                .Select(exit => (exit, railSystems: exit.EffectiveRailSystems(exit.EndProfileFrom(layout.FindEndProfile))))
                 .Where(e => !rails.Allows(e.railSystems))
-                .Select(e => new RailSystemMismatch(placed.Id, ExitPlace.Of(placed.Module.Drawing, e.exit)!, e.exit.EndProfile, e.railSystems)))];
+                .Select(e => new RailSystemMismatch(placed.Id, ExitPlace.Of(placed.Module.Drawing, e.exit)!, e.exit.EndProfile!, e.railSystems)))];
         }
     }
 }

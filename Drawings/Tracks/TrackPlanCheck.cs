@@ -11,7 +11,10 @@ public enum TrackPlanProblemCode
     /// <summary>Four or more track directions meet at one point.</summary>
     TooManyTracksMeet,
 
-    /// <summary>A track ends at an end plate, but not at one of its end profile's track positions.</summary>
+    /// <summary>
+    /// A track ends at an end plate, but not at one of its end profile's track positions. A track for a future extension
+    /// (<see cref="TrackElement.IsFutureExtension"/>) may.
+    /// </summary>
     TrackOffEndProfile,
 
     /// <summary>A track of an end profile has no drawn track joined to it.</summary>
@@ -54,11 +57,13 @@ public static class TrackPlanCheck
         }
 
         var positions = drawing.Exits
-            .SelectMany(e => endProfiles(e.EndProfile.Id) is { } profile ? ModuleGeometry.TrackPositions(e, profile) : [])
+            .SelectMany(e => e.EndProfileFrom(endProfiles) is { } profile ? ModuleGeometry.TrackPositions(e, profile) : [])
             .Select(p => p.Position)
             .ToList();
-        foreach (var end in network.Lines.SelectMany(l => l.Ends).Where(e => TrackNetwork.IsAtExit(e, drawing, endProfiles)))
+        var extensionEnds = ModuleGeometry.FutureExtensionEnds(drawing);
+        foreach (var end in network.Lines.SelectMany(l => l.Ends).Where(e => TrackNetwork.ExitAt(e, drawing, endProfiles) is { EndProfile: not null }))
         {
+            if (extensionEnds.Exists(x => x.IsCloseTo(end, TrackNetwork.JoinTolerance))) continue;
             if (!positions.Any(p => p.IsCloseTo(end, tolerance)) && !problems.Any(p => p.Code == TrackPlanProblemCode.TrackOffEndProfile && p.At.IsCloseTo(end, TrackNetwork.JoinTolerance)))
                 problems.Add(new(TrackPlanProblemCode.TrackOffEndProfile, end));
         }

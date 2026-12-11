@@ -17,9 +17,13 @@ public sealed class ModuleExit : LayoutPart
 
     /// <summary>
     /// The end profile. Each exit has its own, of the module's scale; it may belong to another standard than
-    /// the module's, e.g. FREMO at one end and MMM at the other (MD-5).
+    /// the module's, e.g. FREMO at one end and MMM at the other (MD-5). Null for an exit without one: on an internal end
+    /// plate (<see cref="ModuleEndPlate.IsInternal"/>), which joins a particular other module, or one whose end profile
+    /// isn't known yet. Where such an exit is joined in a layout drawing, the tracks are checked for alignment instead
+    /// (<see cref="JointCheck.Alignment"/>). Not written when null.
     /// </summary>
-    public required CatalogueReference EndProfile { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CatalogueReference? EndProfile { get; set; }
 
     /// <summary>
     /// Whether the end plate is built as drawn or mirrored; a plate can usually be fitted either side out.
@@ -33,6 +37,13 @@ public sealed class ModuleExit : LayoutPart
     /// written before it, and then it follows from the end profile's tracks (<see cref="EffectiveRailSystems"/>).
     /// </summary>
     public List<RailSystem>? RailSystems { get; set; }
+
+    /// <summary>The exit's end profile, found by <paramref name="lookup"/>; null when the exit has none or it isn't found.</summary>
+    public EndProfile? EndProfileFrom(Func<Guid, EndProfile?> lookup)
+    {
+        ArgumentNullException.ThrowIfNull(lookup);
+        return EndProfile is { } reference ? lookup(reference.Id) : null;
+    }
 
     /// <summary>
     /// The rail systems the end is wired for, each once and two-rail first: <see cref="RailSystems"/> when stated, else

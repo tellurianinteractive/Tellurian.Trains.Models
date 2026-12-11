@@ -27,6 +27,20 @@
         stroke-opacity: 0.55;
     }
 
+    /* A mixed-gauge track: a light line along its middle, for the narrow gauge's rail. */
+    .md-track-mixed {
+        fill: none;
+        stroke: white;
+        stroke-opacity: 0.8;
+        stroke-width: 0.8;
+        stroke-linecap: round;
+    }
+
+    /* Track for a future extension of the module. */
+    .md-track.future {
+        stroke-dasharray: 20 12;
+    }
+
 /* A turntable's pit: a circle in the track colour, faintly filled, that the tracks end on. */
 .md-turntable {
     fill: var(--track-color, #1f5fbf);

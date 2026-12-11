@@ -22,8 +22,8 @@ public static class EndProfileExtensionsForClipping
             return profile.With(p =>
             {
                 p.Plate = null;
-                p.Outline = outline is null ? null : ClippedPolygon(outline.Points, span) is { Count: >= 3 } polygon ? PathDrawing.Polyline(polygon, isClosed: true) : null;
-                p.GroundLine = ground is null ? null : LongestPart(ground.Points, span) is { Count: >= 2 } line ? PathDrawing.Polyline(line) : null;
+                p.Outline = outline is null ? null : WithoutRepeats(ClippedPolygon(outline.Points, span), isClosed: true) is { Count: >= 3 } polygon && Math.Abs(new Polyline(polygon, isClosed: true).SignedArea) > Tolerance.Length ? PathDrawing.Polyline(polygon, isClosed: true) : null;
+                p.GroundLine = ground is null ? null : WithoutRepeats(LongestPart(ground.Points, span), isClosed: false) is { Count: >= 2 } line ? PathDrawing.Polyline(line) : null;
                 p.ScrewHoles = [.. profile.ScrewHoles.Where(h => span.Contains(h.Center.X))];
             });
         }
@@ -94,6 +94,20 @@ public static class EndProfileExtensionsForClipping
         }
         parts.Add(current);
         return parts.MaxBy(p => p.Count < 2 ? 0 : new Polyline(p, isClosed: false).Length) ?? [];
+    }
+
+    /// <summary>
+    /// The points without those that repeat the one before (and, for a closed polygon, the last that repeats the first). Cutting
+    /// at a corner gives the same point twice, and a plate edge on the profile's edge leaves only points on that edge, which
+    /// can't be drawn: a path has no steps without length.
+    /// </summary>
+    private static List<Point> WithoutRepeats(List<Point> points, bool isClosed)
+    {
+        var result = new List<Point>(points.Count);
+        foreach (var point in points)
+            if (result.Count == 0 || !point.IsCloseTo(result[^1])) result.Add(point);
+        if (isClosed) while (result.Count > 1 && result[^1].IsCloseTo(result[0])) result.RemoveAt(result.Count - 1);
+        return result;
     }
 
     private static Point AtX(Point a, Point b, double x) =>

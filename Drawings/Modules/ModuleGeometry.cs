@@ -52,15 +52,15 @@ public static class ModuleGeometry
         ArgumentNullException.ThrowIfNull(endProfiles);
         var ends = drawing.TrackElements.SelectMany(t => t.Routes()).SelectMany(r => new[] { r.Start, r.End }).ToList();
         return [.. drawing.Exits
-            .SelectMany(e => endProfiles(e.EndProfile.Id) is { } profile ? TrackPositions(e, profile) : [])
+            .SelectMany(e => e.EndProfileFrom(endProfiles) is { } profile ? TrackPositions(e, profile) : [])
             .Where(p => !ends.Any(end => end.IsCloseTo(p.Position, TrackNetwork.JoinTolerance)))];
     }
 
     /// <summary>
     /// The ends of the drawing's tracks that join no other track and aren't at an exit: where tracks are to be continued,
     /// e.g. the inner end of the straight track from an end plate on a station drawn without through tracks. An end at
-    /// another track's end, or lying on another track between its ends (a branch), at a buffer stop or on a turntable's
-    /// rim isn't free.
+    /// another track's end, or lying on another track between its ends (a branch), at a buffer stop, on a turntable's
+    /// rim, or of a track for a future extension isn't free.
     /// </summary>
     public static IReadOnlyList<Point> FreeTrackEnds(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
@@ -69,14 +69,20 @@ public static class ModuleGeometry
         var network = new TrackNetwork(drawing);
         var stops = drawing.TrackElements.OfType<BufferStop>().Select(b => b.Pose.Position).ToList();
         var turntables = drawing.TrackElements.OfType<Turntable>().ToList();
+        var extensions = FutureExtensionEnds(drawing);
         return [.. network.Lines
             .SelectMany(line => line.Ends.Select(end => (Line: line, End: end)))
             .Where(x => !network.LinesJoinedAt(x.End, x.Line).Any())
             .Select(x => x.End)
             .Where(end => !stops.Any(stop => stop.IsCloseTo(end, TrackNetwork.JoinTolerance)))
             .Where(end => !turntables.Exists(turntable => turntable.IsOnRim(end, TrackNetwork.JoinTolerance)))
-            .Where(end => !TrackNetwork.IsAtExit(end, drawing, endProfiles))];
+            .Where(end => !TrackNetwork.IsAtExit(end, drawing, endProfiles))
+            .Where(end => !extensions.Exists(x => x.IsCloseTo(end, TrackNetwork.JoinTolerance)))];
     }
+
+    /// <summary>The ends of the routes of the drawing's tracks for a future extension (<see cref="TrackElement.IsFutureExtension"/>).</summary>
+    internal static List<Point> FutureExtensionEnds(ModuleDrawing drawing) =>
+        [.. drawing.TrackElements.Where(t => t.IsFutureExtension).SelectMany(t => t.Routes()).SelectMany(r => new[] { r.Start, r.End })];
 
     /// <summary>
     /// The outline of the drawing: the end plates and the sides between them, counter-clockwise.
@@ -116,8 +122,8 @@ public static class ModuleGeometry
         ArgumentNullException.ThrowIfNull(drawing);
         ArgumentNullException.ThrowIfNull(endProfiles);
         return [.. drawing.EndPlates.Select(p => EndPlate(drawing, p)),
-            .. drawing.Exits.Where(e => !IsOnDrawnPlate(drawing, e)).Select(e =>
-                EndPlate(e, endProfiles(e.EndProfile.Id) ?? throw new KeyNotFoundException($"End profile {e.EndProfile.Name} ({e.EndProfile.Id}) of exit {e.Label} isn't available.")))];
+            .. drawing.Exits.Where(e => !IsOnDrawnPlate(drawing, e) && e.EndProfile is not null).Select(e =>
+                EndPlate(e, e.EndProfileFrom(endProfiles) ?? throw new KeyNotFoundException($"End profile {e.EndProfile!.Name} ({e.EndProfile.Id}) of exit {e.Label} isn't available.")))];
     }
 
     /// <summary>
@@ -128,7 +134,7 @@ public static class ModuleGeometry
     {
         ArgumentNullException.ThrowIfNull(drawing);
         return [.. drawing.EndPlates.Select(p => EndPlate(drawing, p)),
-            .. drawing.Exits.Where(e => !IsOnDrawnPlate(drawing, e)).Select(e => endProfiles?.Invoke(e.EndProfile.Id) is { } profile ? EndPlate(e, profile) : null).OfType<EndPlate>()];
+            .. drawing.Exits.Where(e => !IsOnDrawnPlate(drawing, e)).Select(e => endProfiles is not null && e.EndProfileFrom(endProfiles) is { } profile ? EndPlate(e, profile) : null).OfType<EndPlate>()];
     }
 
     /// <summary>

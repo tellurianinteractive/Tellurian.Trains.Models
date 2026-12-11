@@ -124,7 +124,7 @@ internal sealed class LineWalker
     private void CountTracks(ExitReference exit, List<int> tracks)
     {
         if (exit.Place.In(_joins.Modules[exit.ModuleId].Module.Drawing) is not { } drawn) return;
-        if (_layout.FindEndProfile(drawn.EndProfile.Id) is not { } profile)
+        if (drawn.EndProfileFrom(_layout.FindEndProfile) is not { } profile)
         {
             _log.Report(new(LineProblemCode.EndProfileMissing, exit.ModuleId, exit.Place));
             return;

@@ -25,7 +25,7 @@ public sealed record ModuleFileContent : ExtensibleRecord
     {
         ArgumentNullException.ThrowIfNull(module);
         ArgumentNullException.ThrowIfNull(endProfiles);
-        var profiles = module.Drawing.Exits.Select(e => e.EndProfile)
+        var profiles = module.Drawing.Exits.Select(e => e.EndProfile).OfType<CatalogueReference>()
             .Concat(module.Drawing.InternalJoints.Select(j => j.EndProfile).OfType<CatalogueReference>())
             .DistinctBy(r => r.Id)
             .Select(r => endProfiles(r.Id) ?? throw new KeyNotFoundException($"End profile {r.Name} ({r.Id}) isn't available."))

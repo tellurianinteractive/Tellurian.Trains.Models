@@ -157,7 +157,7 @@ internal sealed class TrackGraph
     private (ModuleExit Exit, IReadOnlyList<EndProfileTrack> Tracks)? TracksAt(ExitReference reference)
     {
         if (reference.Place.In(_joins.Modules[reference.ModuleId].Module.Drawing) is not { } exit) return null;
-        if (_layout.FindEndProfile(exit.EndProfile.Id) is not { } profile) return null;
+        if (exit.EndProfileFrom(_layout.FindEndProfile) is not { } profile) return null;
         return (exit, profile.Oriented(exit.Orientation).Tracks);
     }
 

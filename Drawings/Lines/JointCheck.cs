@@ -25,6 +25,23 @@ public sealed record JointCheck
     /// </summary>
     public JointFitResult? Fit { get; init; }
 
+    /// <summary>
+    /// How the tracks line up, worked out instead of <see cref="Fit"/> where it can't be: when an exit has no end profile
+    /// (<see cref="ModuleExit.EndProfile"/>), such as at an internal end plate, or its end profile isn't in
+    /// <see cref="LayoutDrawingContent.EndProfiles"/>. Null when <see cref="Fit"/> is worked out, or an exit isn't drawn.
+    /// </summary>
+    public TrackAlignment? Alignment { get; init; }
+
+    /// <summary>How the joint is marked in a layout drawing (HP-11), from <see cref="Fit"/> or else <see cref="Alignment"/>.</summary>
+    public JointMarker Marker => Fit?.Fit switch
+    {
+        JointFit.Fits => JointMarker.Fits,
+        JointFit.FitsWithMismatch => JointMarker.FitsWithMismatch,
+        JointFit.FitsWithClamps => JointMarker.FitsWithClamps,
+        JointFit.Incompatible => JointMarker.Incompatible,
+        _ => Alignment is { } alignment ? (alignment.IsAligned ? JointMarker.TracksAligned : JointMarker.TracksNotAligned) : JointMarker.Unknown,
+    };
+
     /// <summary>What the planner has decided for the joint, if anything.</summary>
     public Joint? Decision { get; init; }
 

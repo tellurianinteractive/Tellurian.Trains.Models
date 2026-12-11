@@ -25,6 +25,7 @@ public static class LayoutDrawingExtensionsForPlacement
             foreach (var joint in joints)
             {
                 if (joint.Fit?.Fit == JointFit.Incompatible) log.Report(new(LineProblemCode.JointDoesNotFit, joint.First.ModuleId, joint.First.Place));
+                if (joint.Alignment is { IsAligned: false }) log.Report(new(LineProblemCode.JointTracksDoNotAlign, joint.First.ModuleId, joint.First.Place));
                 if (joint.HeightStep is double step && Math.Abs(step) > plan.Settings.Height) log.Report(new(LineProblemCode.HeightStepTooLarge, joint.First.ModuleId, joint.First.Place));
             }
             return new([.. placements.Select(p => new ModulePlacement(p.Key, p.Value))], closures, joints, log.Problems);
