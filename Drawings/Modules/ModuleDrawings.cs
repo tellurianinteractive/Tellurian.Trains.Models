@@ -18,11 +18,13 @@ public static class ModuleDrawings
 
         /// <summary>
         /// The gauges of the module's track, in millimetres, each once and smallest first: those of the tracks of its
-        /// exits' end profiles, which <paramref name="endProfiles"/> finds by id. An end profile it can't find adds
-        /// nothing.
+        /// exits' end profiles, which <paramref name="endProfiles"/> finds by id, and those its drawn tracks state
+        /// (<see cref="TrackElement.Gauges"/>). An end profile it can't find adds nothing.
         /// </summary>
         public IReadOnlyList<double> Gauges(Func<Guid, EndProfile?> endProfiles) =>
-            [.. ExitTracks(drawing, endProfiles).SelectMany(track => track.Gauges).Distinct().Order()];
+            [.. ExitTracks(drawing, endProfiles).SelectMany(track => track.Gauges)
+                .Concat(drawing.TrackElements.SelectMany(t => t.Gauges ?? []))
+                .Distinct().Order()];
 
         /// <summary>
         /// The rail systems the module is wired for, each once and two-rail first: those of its exits
@@ -32,13 +34,13 @@ public static class ModuleDrawings
         public IReadOnlyList<RailSystem> RailSystems(Func<Guid, EndProfile?> endProfiles)
         {
             ArgumentNullException.ThrowIfNull(endProfiles);
-            return [.. drawing.Exits.SelectMany(exit => exit.EffectiveRailSystems(endProfiles(exit.EndProfile.Id))).Distinct().Order()];
+            return [.. drawing.Exits.SelectMany(exit => exit.EffectiveRailSystems(exit.EndProfileFrom(endProfiles))).Distinct().Order()];
         }
     }
 
     private static IEnumerable<EndProfileTrack> ExitTracks(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
         ArgumentNullException.ThrowIfNull(endProfiles);
-        return drawing.Exits.Select(exit => endProfiles(exit.EndProfile.Id)).OfType<EndProfile>().SelectMany(profile => profile.Tracks);
+        return drawing.Exits.Select(exit => exit.EndProfileFrom(endProfiles)).OfType<EndProfile>().SelectMany(profile => profile.Tracks);
     }
 }

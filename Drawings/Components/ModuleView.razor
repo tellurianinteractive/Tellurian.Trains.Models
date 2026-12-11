@@ -81,7 +81,11 @@ else
                     {
                         @foreach (var route in track.Routes())
                         {
-                            <path class="@(track.IsNarrowGauge ? "md-track narrow" : "md-track")" d="@SvgPath.From(route)" />
+                            <path class="@TrackClass(track)" d="@SvgPath.From(route)" />
+                            @if (TrackGauges.IsMixed(track))
+                            {
+                                <path class="md-track-mixed" d="@SvgPath.From(route)" />
+                            }
                         }
                     }
                     @* A turntable: its pit as a circle, which the tracks end on. *@
@@ -127,7 +131,7 @@ else
                 @* The end profile's short name along the plate, inside the module beyond the shading. Exit labels aren't drawn: they aren't marked on real modules. *@
                 @foreach (var exit in _drawing.Exits)
                 {
-                    @if (_profileNames.TryGetValue(exit.Label, out var name))
+                    @if (_profileNames.TryGetValue(exit.Label, out var name) && name.Text.Length > 0)
                     {
                         var nameSize = ProfileNameSize(name.Text, name.Width);
                         <WorldText At="exit.Pose.Position - exit.Pose.Forward * (name.Depth + nameSize)" Text="@name.Text" Size="nameSize" Rotation="exit.Pose.Heading + Angle.Quarter" FontWeight="bold" Class="md-label md-profile-name" />
@@ -473,7 +477,7 @@ else
     /// <summary>Half the sleeper length of the module's track, from the gauge of its end profiles; else half a marker.</summary>
     private double TrackHalfWidth(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup)
     {
-        var gauge = drawing.Exits.Select(e => lookup?.Invoke(e.EndProfile.Id)?.Tracks.FirstOrDefault()?.WidestGauge).FirstOrDefault(g => g is not null);
+        var gauge = drawing.Exits.Select(e => (lookup is null ? null : e.EndProfileFrom(lookup))?.Tracks.FirstOrDefault()?.WidestGauge).FirstOrDefault(g => g is not null);
         return gauge is { } g ? TrackCrossSection.SleeperLength(g) / 2 : MarkerSize / 2;
     }
 
@@ -485,7 +489,7 @@ else
     private static IReadOnlyList<ProfileShade> Shades(ModuleDrawing drawing, Func<Guid, EndProfile?>? lookup) =>
         lookup is null
             ? []
-            : [.. drawing.Exits.SelectMany(e => lookup(e.EndProfile.Id) is { } profile ? ProfileShading.Shades(e, profile, ModuleGeometry.PlateSpan(drawing, e)) : [])];
+            : [.. drawing.Exits.SelectMany(e => e.EndProfileFrom(lookup) is { } profile ? ProfileShading.Shades(e, profile, ModuleGeometry.PlateSpan(drawing, e)) : [])];
 
     /// <summary>
     /// The end profile's short name per exit label, or its designation (ModuleDrawing §9), with how far its
@@ -496,7 +500,7 @@ else
             e => e.Label,
             e =>
             {
-                if (lookup?.Invoke(e.EndProfile.Id) is not { } profile) return (e.EndProfile.Name, 0.0, 0.0);
+                if (lookup is null || e.EndProfileFrom(lookup) is not { } profile) return (e.EndProfile?.Name ?? string.Empty, 0.0, 0.0);
                 var shown = profile.Oriented(e.Orientation).ClippedTo(ModuleGeometry.PlateSpan(drawing, e));
                 return (profile.ShortNameOrDesignation, ProfileShading.Depth(shown), EndProfileAnalysis.PlateWidth(shown));
             });
@@ -512,4 +516,14 @@ else
         if (box.IsEmpty) box = new(Point.Origin, Point.Origin);
         return box.Inflated(Math.Max(Math.Max(box.Width, box.Height) * MarginPerExtent, MinimumMarkerSize * 3));
     }
+
+    /// <summary>The class of a track: narrow gauge in a lighter tint, a future extension dashed.</summary>
+    private string TrackClass(TrackElement track) =>
+        (TrackGauges.IsNarrow(track, (Standard ?? Module?.Standard)?.Scale), track.IsFutureExtension) switch
+        {
+            (true, true) => "md-track narrow future",
+            (true, false) => "md-track narrow",
+            (false, true) => "md-track future",
+            _ => "md-track",
+        };
 }

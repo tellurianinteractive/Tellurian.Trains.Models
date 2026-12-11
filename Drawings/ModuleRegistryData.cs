@@ -142,7 +142,7 @@ public sealed record ModuleRegistryData
             IsTurntable = module.IsTurntable,
             IsSignalModule = module.IsSignalModule,
             Measures = module.HasDrawing ? ModuleMeasurement.Derive(drawing, Lookup) : null,
-            Exits = [.. drawing.Exits.Select(exit => new ModuleRegistryExit(exit.Label, exit.EndProfile.Id, exit.EndProfile.Name, exit.Direction))],
+            Exits = [.. drawing.Exits.Select(exit => new ModuleRegistryExit(exit.Label, exit.EndProfile?.Id, exit.EndProfile?.Name, exit.Direction))],
             Location = module.OperationLocation is { } location ? ModuleRegistryLocation.From(location) : null,
         };
     }
@@ -150,10 +150,10 @@ public sealed record ModuleRegistryData
 
 /// <summary>An exit as the Registry keeps it: its label, its end profile and the side it is on. From the drawing.</summary>
 /// <param name="Label">The exit's label, unique within the module.</param>
-/// <param name="EndProfileId">The catalogue id of the exit's end profile.</param>
-/// <param name="EndProfileName">The name of the exit's end profile.</param>
+/// <param name="EndProfileId">The catalogue id of the exit's end profile; null for an exit without one.</param>
+/// <param name="EndProfileName">The name of the exit's end profile; null for an exit without one.</param>
 /// <param name="Direction">The side of the module the exit is on; converted by name, never by number.</param>
-public sealed record ModuleRegistryExit(string Label, Guid EndProfileId, string EndProfileName, ExitSide Direction);
+public sealed record ModuleRegistryExit(string Label, Guid? EndProfileId, string? EndProfileName, ExitSide Direction);
 
 /// <summary>The operation location a module is, as the Registry keeps it.</summary>
 public sealed record ModuleRegistryLocation

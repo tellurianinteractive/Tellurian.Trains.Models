@@ -62,7 +62,7 @@ public static class EndProfilePlacement
         var placed = new List<PlacedEndProfile>();
         foreach (var exit in drawing.Exits.DistinctBy(e => e.Label))
         {
-            if (endProfiles(exit.EndProfile.Id) is not { } found) continue;
+            if (exit.EndProfileFrom(endProfiles) is not { } found) continue;
             var profile = found.Oriented(exit.Orientation);
             var box = EndView(profile);
             var pose = exit.Pose;

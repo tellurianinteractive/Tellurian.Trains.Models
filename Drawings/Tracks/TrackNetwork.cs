@@ -76,16 +76,28 @@ internal sealed class TrackNetwork
     /// True if <paramref name="point"/> is on the joint face of an exit: where a track leaves the module.
     /// The face is as wide as the end plate, when the exit's end profile is known.
     /// </summary>
-    public static bool IsAtExit(Point point, ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
+    public static bool IsAtExit(Point point, ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles) => ExitAt(point, drawing, endProfiles) is not null;
+
+    /// <summary>
+    /// The exit <paramref name="point"/> is at (<see cref="IsAtExit"/>): on its joint face, within its end profile's plate
+    /// width, or for an exit without an end profile, within its drawn end plate; null when it is at none.
+    /// </summary>
+    public static ModuleExit? ExitAt(Point point, ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
+        ArgumentNullException.ThrowIfNull(drawing);
         foreach (var exit in drawing.Exits)
         {
             var offset = point - exit.Pose.Position;
             if (Math.Abs(offset.Dot(exit.Pose.Forward)) > JoinTolerance) continue;
-            var halfWidth = endProfiles(exit.EndProfile.Id) is { } profile ? EndProfileAnalysis.PlateWidth(profile) / 2 : double.PositiveInfinity;
-            if (Math.Abs(offset.Dot(exit.Pose.Left)) <= halfWidth + JoinTolerance) return true;
+            if (exit.EndProfile is null && exit.PlateId is { } plateId && drawing.EndPlate(plateId) is { } plate)
+            {
+                if (Math.Abs((point - plate.Pose.Position).Dot(plate.Pose.Left)) <= plate.Width / 2 + JoinTolerance) return exit;
+                continue;
+            }
+            var halfWidth = exit.EndProfileFrom(endProfiles) is { } profile ? EndProfileAnalysis.PlateWidth(profile) / 2 : double.PositiveInfinity;
+            if (Math.Abs(offset.Dot(exit.Pose.Left)) <= halfWidth + JoinTolerance) return exit;
         }
-        return false;
+        return null;
     }
 
     private static bool IsPlain(TrackElement element) => element is StraightTrack or CurvedTrack or FlexTrack;

@@ -115,6 +115,32 @@ public sealed class EndPlateTests
         Assert.AreEqual(200, shade.Corners[^1].DistanceTo(shade.Corners[^2]), Precision);
     }
 
+    // Two profiles side by side on a plate too narrow for both, as in a drawing that crashed the module view: the second
+    // starts at the plate's corner, so nothing of it with a width is on the plate.
+    [TestMethod]
+    public void AProfileThatOnlyTouchesItsPlateHasNothingOnIt()
+    {
+        var plate = Plate(width: 200);
+        var exit = ExitOn(plate, TestProfiles.FremoSingle(), 350);
+        var drawing = new ModuleDrawing { EndPlates = [plate], Exits = [exit] };
+        var span = ModuleGeometry.PlateSpan(drawing, exit);
+
+        var clipped = TestProfiles.FremoSingle().ClippedTo(span);
+        Assert.IsNull(clipped.Outline);
+        Assert.IsNull(clipped.GroundLine);
+        Assert.IsEmpty(ProfileShading.Shades(exit, TestProfiles.FremoSingle(), span));
+    }
+
+    [TestMethod]
+    public void CuttingAtACornerGivesNoRepeatedPoints()
+    {
+        var profile = TestProfiles.FremoSingle().With(edited => { edited.GroundLine = PathDrawing.Polyline([new(-250, 10), new(0, -40), new(250, -40)]); });
+        var clipped = profile.ClippedTo(new PlateSpan(0, 300));
+
+        foreach (var points in new[] { clipped.Outline!.Tessellate().Points, clipped.GroundLine!.Tessellate().Points })
+            for (var i = 1; i < points.Count; i++) Assert.IsFalse(points[i].IsCloseTo(points[i - 1]), $"Point {i} repeats the one before.");
+    }
+
     // A wider profile than its plate: what is beyond the plate isn't compared, so a 700 mm profile on a 500 mm plate
     // meets a 500 mm profile without a difference in the outline.
     [TestMethod]

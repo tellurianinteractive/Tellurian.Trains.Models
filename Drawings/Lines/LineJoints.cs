@@ -22,21 +22,25 @@ public static class LineJoints
         var drawingB = joins.Modules[second.ModuleId].Module.Drawing;
         var exitA = first.Place.In(drawingA);
         var exitB = second.Place.In(drawingB);
-        var profileA = exitA is null ? null : layout.FindEndProfile(exitA.EndProfile.Id);
-        var profileB = exitB is null ? null : layout.FindEndProfile(exitB.EndProfile.Id);
+        var profileA = exitA?.EndProfileFrom(layout.FindEndProfile);
+        var profileB = exitB?.EndProfileFrom(layout.FindEndProfile);
+        var hasFit = profileA is not null && profileB is not null;
         return new()
         {
             First = first,
             Second = second,
             LineId = join.LineId,
             IsClosing = join.IsClosing,
-            Fit = profileA is null || profileB is null
+            Fit = !hasFit
                 ? null
                 : JointFitEvaluator.Evaluate(
-                    profileA, exitA!.Orientation, ModuleGeometry.PlateSpan(drawingA, exitA),
-                    profileB, exitB!.Orientation, ModuleGeometry.PlateSpan(drawingB, exitB),
+                    profileA!, exitA!.Orientation, ModuleGeometry.PlateSpan(drawingA, exitA),
+                    profileB!, exitB!.Orientation, ModuleGeometry.PlateSpan(drawingB, exitB),
                     layout.Overrides, layout.EffectiveFitTolerances, layout.Rails,
                     exitA.EffectiveRailSystems(profileA), exitB.EffectiveRailSystems(profileB)),
+            Alignment = hasFit || exitA is null || exitB is null
+                ? null
+                : TrackAlignment.Of((drawingA, exitA), profileA, (drawingB, exitB), profileB, layout.EffectiveFitTolerances.Joint),
             Decision = layout.FindJoint(first, second),
             HeightStep = exitA is null || exitB is null
                 ? null

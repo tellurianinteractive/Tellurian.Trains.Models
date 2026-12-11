@@ -1,5 +1,48 @@
 # Release notes
 
+## Release 1.3.0
+
+Released 2026-12-11.
+
+### Drawings
+
+- **Internal end plates, and exits without an end profile.** `ModuleEndPlate.IsInternal` marks a plate that joins a
+  particular other module without a standard end profile, such as the next part of a station built as several modules.
+  `ModuleExit.EndProfile` is now **optional** (`CatalogueReference?`), and not written when null: an exit on an internal
+  plate has none, and neither has one whose end profile isn't known yet. `exit.EndProfileFrom(lookup)` finds an exit's end
+  profile, or null. `drawing.PlatesWithoutEndProfile()` leaves out internal plates and counts a plate whose exits have no
+  end profile. `ModuleRegistryExit.EndProfileId` and `EndProfileName` are nullable. *Breaking for code that reads
+  `exit.EndProfile.Id` without a null check.*
+- **Joints checked by the tracks.** Where an exit of a joint has no end profile, or its end profile isn't in the layout
+  drawing, `JointCheck.Alignment` (`TrackAlignment`) says how the tracks line up instead of `Fit`: as many tracks at both
+  ends, each meeting one of the other's within the joint tolerance and running on within
+  `TrackAlignment.AngleTolerance`, so a double track keeps its distance c/c and an oblique track runs on at its angle. An
+  end with an end profile has its tracks; one without has the tracks drawn to its end plate (`TrackAlignment.TracksAt`).
+  `JointCheck.Marker` (`JointMarker`) says how to mark every joint: by its fit, or `TracksAligned` (purple) and
+  `TracksNotAligned` (red). A layout drawing's placement reports `LineProblemCode.JointTracksDoNotAlign`.
+- **Gauges of drawn tracks.** `TrackElement.Gauges`, mm, one or more for a mixed-gauge track (decision 13 of
+  `CrossAppReview.md`); null for the module's standard gauge. `TrackGauges` gives a scale's usual gauges after NEM 010
+  (`TrackGauges.Of`, `Standard`), a track's gauges with the legacy `IsNarrowGauge` read as the scale's first narrow gauge
+  (`EffectiveGauges`), `IsNarrow` and `IsMixed`. `ModuleView` draws narrow gauge in a lighter tint and mixed gauge with a
+  light line along it. `drawing.Gauges(endProfiles)` includes the gauges the tracks state.
+- **Track for a future extension.** `TrackElement.IsFutureExtension`: where it ends at an end plate it needs no end
+  profile, `TrackPlanCheck` doesn't report it off the end profile's tracks, `ModuleGeometry.FreeTrackEnds` doesn't list
+  its ends, and `ModuleView` draws it dashed.
+- **`TrackNetwork.ExitAt`** gives the exit a point is at; for an exit without an end profile, within its end plate.
+
+### Fixed
+
+- **A module with an end profile that only touches its end plate no longer crashes `ModuleView`.** Cutting an end
+  profile to its plate (`ClippedTo`) could give repeated points, e.g. a profile starting exactly at the plate's corner,
+  which can't be drawn; they are left out, and a profile with nothing of any width on its plate has no outline or ground
+  line there.
+
+### Files
+
+- Module and layout drawing files may have `gauges` and `isFutureExtension` on track elements, `isInternal` on end
+  plates, and exits without `endProfile` (Module Draw's `schemas/CHANGELOG.md`, 2026-12-11). A reader older than 1.3.0
+  can't read a file with an exit without an end profile.
+
 ## Release 1.2.2
 
 Released 2026-12-10.

@@ -18,7 +18,7 @@ public sealed class OpenTrackPositionTests
     private static Module WithoutTracks() => Straight().With(m => m.Drawing = m.Drawing.With(d => d.TrackElements = []));
 
     private static int ProfileTracks(Module module) =>
-        module.Drawing.Exits.Sum(e => Catalogue.FindEndProfile(e.EndProfile.Id)!.Tracks.Count);
+        module.Drawing.Exits.Sum(e => Catalogue.FindEndProfile(e.EndProfile!.Id)!.Tracks.Count);
 
     [TestMethod]
     public void ThroughTracksLeaveNoOpenPositions() =>
@@ -32,7 +32,7 @@ public sealed class OpenTrackPositionTests
 
         Assert.HasCount(ProfileTracks(module), open);
         var exit = module.Drawing.Exits[0];
-        CollectionAssert.AreEqual(ModuleGeometry.TrackPositions(exit, Catalogue.FindEndProfile(exit.EndProfile.Id)!).ToArray(), open.Take(2).ToArray(),
+        CollectionAssert.AreEqual(ModuleGeometry.TrackPositions(exit, Catalogue.FindEndProfile(exit.EndProfile!.Id)!).ToArray(), open.Take(2).ToArray(),
             "At the end profile's track positions, heading out of the module.");
     }
 
@@ -63,7 +63,7 @@ public sealed class OpenTrackPositionTests
     {
         var module = WithoutTracks();
         var exit = module.Drawing.Exits[0];
-        var position = ModuleGeometry.TrackPositions(exit, Catalogue.FindEndProfile(exit.EndProfile.Id)!)[0];
+        var position = ModuleGeometry.TrackPositions(exit, Catalogue.FindEndProfile(exit.EndProfile!.Id)!)[0];
         var stub = new PathBuilder(position.Reversed()).Straight(20).Build();
         var drawing = module.Drawing.With(d => d.TrackElements = [new FlexTrack { Path = PathDrawing.From(stub) }]);
 

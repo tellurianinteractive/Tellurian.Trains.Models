@@ -67,6 +67,20 @@ public sealed class TrackPlanCheckTests
         Assert.AreEqual(TrackPlanProblemCode.TrackOffEndProfile, problem.Code);
     }
 
+    // The same track, marked as a future extension: it needs no end profile, and its end isn't one to be continued.
+    [TestMethod]
+    public void TrackForAFutureExtensionMayEndOffTheEndProfilesTracks()
+    {
+        var drawing = Straight();
+        var exit = drawing.Exits.OrderBy(e => e.Pose.Position.X).First();
+        var start = exit.Pose.Position + exit.Pose.Left * 100;
+        var extension = new FlexTrack { Path = PathDrawing.Polyline([start, start - exit.Pose.Forward * 200]), IsFutureExtension = true };
+        var marked = drawing.With(d => d.TrackElements = [.. d.TrackElements, extension]);
+
+        Assert.DoesNotContain(p => p.Code == TrackPlanProblemCode.TrackOffEndProfile, Problems(marked));
+        Assert.DoesNotContain(e => e.IsCloseTo(start), ModuleGeometry.FreeTrackEnds(marked, Catalogue.FindEndProfile));
+    }
+
     [TestMethod]
     public void EndProfileTrackWithoutATrackIsReported()
     {

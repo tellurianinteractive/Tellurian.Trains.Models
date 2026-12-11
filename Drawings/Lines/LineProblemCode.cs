@@ -59,4 +59,10 @@ public enum LineProblemCode
 
     /// <summary>The two ends of a joint are incompatible: their track geometry differs (HP-11).</summary>
     JointDoesNotFit = 16,
+
+    /// <summary>
+    /// The tracks of a joint checked by alignment, because an end has no end profile, don't line up
+    /// (<see cref="TrackAlignment"/>): they differ in number, place or angle.
+    /// </summary>
+    JointTracksDoNotAlign = 17,
 }

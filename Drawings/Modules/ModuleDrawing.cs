@@ -78,9 +78,10 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
 
     /// <summary>
     /// The drawn end plates that have no end profile yet, in the order of the drawing: the module isn't complete until
-    /// each has one, so apps show them as a problem.
+    /// each has one, so apps show them as a problem. An internal end plate (<see cref="ModuleEndPlate.IsInternal"/>) needs none.
     /// </summary>
-    public IReadOnlyList<ModuleEndPlate> PlatesWithoutEndProfile() => [.. EndPlates.Where(p => !Exits.Any(e => e.PlateId == p.Id))];
+    public IReadOnlyList<ModuleEndPlate> PlatesWithoutEndProfile() =>
+        [.. EndPlates.Where(p => !p.IsInternal && !Exits.Any(e => e.PlateId == p.Id && e.EndProfile is not null))];
 
     /// <summary>The lowest positive number that no drawn end plate has as its id.</summary>
     public int FreeEndPlateId()

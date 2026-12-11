@@ -103,15 +103,15 @@ public sealed class EndProfileImportTests
         var registry = Shapeless(existing);
         var catalogue = EndProfileImport.Apply(Catalogue, EndProfileImport.Compare([registry], Catalogue));
         var module = ModuleFileContent.Create(TestModules.Straight(), TestCatalogue.Lookup);
-        Assert.IsTrue(module.Module.Drawing.Exits.Any(e => e.EndProfile.Id == existing.Id));
+        Assert.IsTrue(module.Module.Drawing.Exits.Any(e => e.EndProfile!.Id == existing.Id));
 
         var (moved, profiles) = module.WithMergedEndProfiles(new Dictionary<Guid, Guid> { [existing.Id] = registry.Id }, catalogue.FindEndProfile);
 
         Assert.AreEqual(registry.Id, profiles.Single().Id);
-        Assert.IsFalse(moved.Module.Drawing.Exits.Any(e => e.EndProfile.Id == existing.Id));
+        Assert.IsFalse(moved.Module.Drawing.Exits.Any(e => e.EndProfile!.Id == existing.Id));
         Assert.IsNotNull(moved.FindEndProfile(registry.Id));
         Assert.IsNull(moved.FindEndProfile(existing.Id));
-        Assert.IsTrue(module.Module.Drawing.Exits.Any(e => e.EndProfile.Id == existing.Id), "The original is unchanged.");
+        Assert.IsTrue(module.Module.Drawing.Exits.Any(e => e.EndProfile!.Id == existing.Id), "The original is unchanged.");
     }
 
     [TestMethod]
