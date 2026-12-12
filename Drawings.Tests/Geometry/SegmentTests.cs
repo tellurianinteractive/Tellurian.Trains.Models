@@ -16,8 +16,16 @@ public sealed class SegmentTests
     }
 
     [TestMethod]
-    public void ZeroLengthLineIsRejected() =>
-        Assert.ThrowsExactly<ArgumentException>(() => new LineSegment(new(1, 1), new(1, 1)));
+    public void LineWithoutLengthIsAPoint()
+    {
+        var line = new LineSegment(new(1, 1), new(1, 1));
+
+        Assert.IsFalse(line.HasLength);
+        Assert.AreEqual(new Point(1, 1), line.PointAt(0));
+        Assert.AreEqual(new Point(1, 1), line.PointAt(10));
+        Assert.AreEqual(0, line.ClosestDistance(new(5, 5)));
+        Assert.IsTrue(LineSegment.FromStart(Pose.Origin, 1).HasLength);
+    }
 
     [TestMethod]
     public void LineReverseTransformMirrorOffset()

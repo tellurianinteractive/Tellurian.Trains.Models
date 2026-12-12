@@ -77,6 +77,13 @@ public sealed record PlateShape : ExtensibleRecord
     [JsonIgnore]
     public double RightHeight => Edge.End.Y - Bottom;
 
+    /// <summary>
+    /// The indexes of the lines and arcs that end where they start, e.g. after a point was placed on the next one. They
+    /// aren't drawn, and <see cref="EndProfileValidation"/> reports them.
+    /// </summary>
+    public IReadOnlyList<int> SegmentsWithoutLength() =>
+        [.. Enumerable.Range(0, Segments.Count).Where(i => Segments[i] is { Kind: not PlateSegmentKind.Fillet, End: { } end } && end.IsCloseTo(UpperEdge[i]))];
+
     /// <summary>The closed outline: the bottom edge, the right side, the upper edge right to left, and the left side.</summary>
     public PathDrawing Outline()
     {

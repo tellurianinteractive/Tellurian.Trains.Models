@@ -30,14 +30,14 @@ public sealed class PathBuilder(Pose start)
         return Add(ArcSegment.FromStart(Current, radius, turnDegrees));
     }
 
-    /// <summary>A straight line to <paramref name="point"/>; the heading becomes the line's direction.</summary>
+    /// <summary>A straight line to <paramref name="point"/>; the heading becomes the line's direction, or stays when the line has no length.</summary>
     public PathBuilder LineTo(Point point) => Add(new LineSegment(Current.Position, point));
 
     /// <summary>Appends <paramref name="segment"/> and moves <see cref="Current"/> to its end. The segment must start at <see cref="Current"/>, or <see cref="Build"/> throws.</summary>
     public PathBuilder Add(Segment segment)
     {
         _segments.Add(segment);
-        Current = segment.EndPose;
+        Current = segment.HasLength ? segment.EndPose : Current with { Position = segment.End };
         return this;
     }
 
