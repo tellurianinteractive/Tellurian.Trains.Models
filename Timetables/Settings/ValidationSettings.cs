@@ -77,6 +77,12 @@ public sealed class ValidationSettings
     /// <summary>Gets or sets a value indicating whether vehicle schedules are validated for overlaps and double bookings.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public bool ValidateSchedules { get; set; } = true;
+    /// <summary>
+    /// Gets or sets a value indicating whether vehicles are validated for having the required turnaround
+    /// between the trains they work in a session (rule S10). See <see cref="RequiredTurnaround"/>.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public bool ValidateTurnarounds { get; set; } = true;
     /// <summary>Gets or sets a value indicating whether locomotive coverage (gaps and overlaps) is validated.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public bool ValidateLocomotiveCoverage { get; set; } = true;

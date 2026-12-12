@@ -18,6 +18,11 @@ public static class RequiredStopTimes
         public int FastClockMinutesOf(int value) =>
             (int)Math.Ceiling(StationTimings.RealDurationOf(value).TotalMinutes * settings.FastClockSpeed - 1e-9);
 
+        /// <summary>The time it takes to run a loco round its train, in fast-clock minutes.</summary>
+        /// <param name="timings">The location's own times, which take precedence over the settings where given.</param>
+        internal int LocoRunaroundMinutes(StationTimings timings) =>
+            settings.FastClockMinutesOf(timings.LocoRunaroundRealMinutes ?? settings.StationTimings.LocoRunaroundRealMinutes ?? 5);
+
         /// <summary>
         /// The least time a train must stand at a stop at <paramref name="location"/>, in fast-clock minutes.
         /// </summary>
@@ -32,7 +37,7 @@ public static class RequiredStopTimes
             if (location.HasTrainClearanceTime)
                 required = Math.Max(required, settings.FastClockMinutesOf(timings.TrainClearanceRealMinutes ?? defaults.TrainClearanceRealMinutes ?? 1));
             if (locoRunsRound)
-                required = Math.Max(required, settings.FastClockMinutesOf(timings.LocoRunaroundRealMinutes ?? defaults.LocoRunaroundRealMinutes ?? 5));
+                required = Math.Max(required, settings.LocoRunaroundMinutes(timings));
             return required;
         }
     }

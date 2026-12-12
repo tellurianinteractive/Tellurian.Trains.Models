@@ -11,6 +11,8 @@ public class ScheduleBuilderTests
         // Forward 12:00→12:55 (G→Snu), return 13:00→13:55 (Snu→G): the return continues the forward run.
         timetable.Add(TestDataFactory.CreateTrainInForwardDirection(category, 1, Time.FromHourAndMinute(12, 00)));
         timetable.Add(TestDataFactory.CreateTrainInOppositeDirection(category, 2, Time.FromHourAndMinute(13, 00)));
+        // Reversible, so the five minutes between them are enough: how trains are chained is tested here, not turnarounds.
+        foreach (var train in timetable.Trains) train.IsReversible = true;
         return Plan.Create("Test", timetable);
     }
 
@@ -34,6 +36,8 @@ public class ScheduleBuilderTests
         var timetable = TestDataFactory.NewTimetable("Test", TestDataFactory.Layout());
         timetable.Add(TestDataFactory.CreateTrainInForwardDirection(category, 1, Time.FromHourAndMinute(12, 00))); // G 12:00 → Snu 12:55
         timetable.Add(CreateReturnWithCallsAddedOutOfRunOrder(category));
+        // Reversible, so the five minutes between them are enough: how trains are chained is tested here, not turnarounds.
+        foreach (var train in timetable.Trains) train.IsReversible = true;
         var plan = Plan.Create("Test", timetable);
 
         var schedules = plan.BuildSchedulesAutomatically().Created;

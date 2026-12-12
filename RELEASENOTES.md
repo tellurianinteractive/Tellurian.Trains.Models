@@ -1,5 +1,31 @@
 # Release notes
 
+## Release 1.4.0
+
+Released 2026-12-12.
+
+### Timetables
+
+- **Vehicles need time to turn round (rule S10).** New `TrainCategory.MinimumTurnaroundMinutes` (fast-clock minutes, 0 by
+  default, no minimum). The turnaround required between two trains is the longest of the two categories' minimums and,
+  where the locomotive is run round, the station's loco runaround time; they are not added together.
+  `plan.TurnaroundBetween(arriving, departing)` gives it as a `RequiredTurnaround` for two parts the same vehicles work,
+  and `plan.TurnaroundForReturn(train)` for a return train that isn't made yet. The runaround counts where the note about
+  it is given, and follows `TractionOptions.Runaround`. None is required within a train, where it continues as the next
+  (`ShowContinuesAs`), for shunting tasks or between sessions.
+- **Short turnarounds are reported.** New warning `ValidationErrorType.TurnaroundTooShort`, per traction unit and wagonset
+  also over several schedules, and per schedule with no vehicle assigned. `ValidationSettings.ValidateTurnarounds` is
+  **on by default**, so existing plans can get new warnings: a runaround takes 25 fast-clock minutes with the default
+  settings.
+- **Automatic schedule building leaves the turnaround.** `plan.BuildSchedulesAutomatically()` joins two trains only where
+  the required turnaround is left between them, so it can make more schedules than before. Trains that are said to be
+  reversible need no runaround.
+
+### Files
+
+- Plan files may have `minimumTurnaroundMinutes` on train categories and `validateTurnarounds` in the validation settings.
+  The schema version is unchanged; files without them are read with the defaults.
+
 ## Release 1.3.1
 
 Released 2026-12-12.

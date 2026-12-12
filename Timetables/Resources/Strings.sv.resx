@@ -423,4 +423,16 @@
   <data name="TrainControllerSeatIgnored" xml:space="preserve">
     <value>Fjärrtågklareraren {0} sitter på {1}, som inte är en bemannad station, och arbetar därför från en egen arbetsplats.</value>
   </data>
+  <data name="ScheduleTurnaroundTooShort" xml:space="preserve">
+    <value>Fordonsomlopp {0}: det är {1} snabbklocksmin vid {2} mellan {3} och {4}, men minst {5} behövs för {6}.</value>
+  </data>
+  <data name="VehicleTurnaroundTooShort" xml:space="preserve">
+    <value>Fordon {0} har {1} snabbklocksmin vid {2} mellan {3} och {4}, men behöver minst {5} för {6}.</value>
+  </data>
+  <data name="TurnaroundForCategory" xml:space="preserve">
+    <value>minsta vändtid för tågslaget {0}</value>
+  </data>
+  <data name="TurnaroundForLocoRunaround" xml:space="preserve">
+    <value>lokrundgång</value>
+  </data>
 </root>

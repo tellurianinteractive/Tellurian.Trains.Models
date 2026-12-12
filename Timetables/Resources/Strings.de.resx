@@ -423,4 +423,16 @@
   <data name="TrainControllerSeatIgnored" xml:space="preserve">
     <value>Der Zugleiter {0} sitzt in {1}, das kein besetzter Bahnhof ist, und arbeitet daher von einem eigenen Arbeitsplatz aus.</value>
   </data>
+  <data name="ScheduleTurnaroundTooShort" xml:space="preserve">
+    <value>Fahrzeugumlauf {0}: In {2} liegen {1} Schnelluhr-Min zwischen {3} und {4}, nötig sind aber mindestens {5} für {6}.</value>
+  </data>
+  <data name="VehicleTurnaroundTooShort" xml:space="preserve">
+    <value>Fahrzeug {0} hat in {2} {1} Schnelluhr-Min zwischen {3} und {4}, braucht aber mindestens {5} für {6}.</value>
+  </data>
+  <data name="TurnaroundForCategory" xml:space="preserve">
+    <value>die Mindestwendezeit der Kategorie {0}</value>
+  </data>
+  <data name="TurnaroundForLocoRunaround" xml:space="preserve">
+    <value>das Umsetzen der Lok</value>
+  </data>
 </root>

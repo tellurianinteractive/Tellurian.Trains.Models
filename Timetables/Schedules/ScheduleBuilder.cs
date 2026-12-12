@@ -6,7 +6,8 @@ namespace Tellurian.Trains.Models.Timetables;
 /// <remarks>
 /// Automatic building greedily chains whole trains of the same category into contiguous workings: a
 /// schedule is extended by the earliest unassigned same-category train that departs where the schedule
-/// currently ends, at or after that arrival, regardless of how long the vehicle waits. The schedules the
+/// currently ends, once the required turnaround has passed (see <see cref="RequiredTurnaround"/>), regardless
+/// of how long the vehicle waits. The schedules the
 /// plan already has are offered the trains first — a vehicle that is already turning should take on more
 /// work before another vehicle is put in service — and only the trains that fit none of them seed new
 /// schedules. Chaining goes through <see cref="ScheduleExtensions.Append"/>, so a working whose vehicle
@@ -172,7 +173,8 @@ public static class PlanScheduleBuilderExtensions
             plan.Timetable.Trains.Where(t => t.Category is not null && t.Calls.Count >= 2);
 
         /// <summary>
-        /// Finds the earliest unassigned train of the given category that continues the schedule.
+        /// Finds the earliest unassigned train of the given category that continues the schedule and leaves
+        /// its vehicles the turnaround they need.
         /// </summary>
         private Train? NextInChain(Schedule schedule, TrainCategory category, HashSet<Train> used) =>
             plan.SchedulableTrains()
@@ -181,9 +183,13 @@ public static class PlanScheduleBuilderExtensions
                 .Where(t => category.Equals(t.Category))
                 .Where(t => schedule.EndLocation is { } end && t.ScheduleStart().Equals(end))
                 .Where(t => schedule.LastArrival is { } arrival && t.ScheduleDeparture() >= arrival)
+                .Where(t => schedule.LastPart is { } last && plan.LeavesTurnaround(last, t.AsTrainPart))
                 .OrderBy(t => t.ScheduleDeparture())
                 .ThenBy(t => t.Number)
                 .FirstOrDefault();
+
+        private bool LeavesTurnaround(ScheduledTrainPart arriving, ScheduledTrainPart departing) =>
+            arriving.MinutesUntil(departing) >= plan.TurnaroundBetween(arriving, departing).Minutes;
     }
 
     extension(Train train)

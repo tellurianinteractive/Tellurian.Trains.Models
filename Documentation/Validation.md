@@ -64,6 +64,7 @@ public sealed record ValidationError
 | `StopShorterThanRequired` | A train stands at a stop for a shorter time than train clearance or the loco runaround requires |
 | `StopAtUnscheduledTrack` | A train arrives at or departs from a track that is not scheduled |
 | `LockKeyIgnored` | An operation location carries a lock key the manning on one side or the other has left meaningless |
+| `TurnaroundTooShort` | Vehicles have less time between two trains than the turnaround requires (S10) |
 | `TrainControllerIgnored` | A location a train controller is to work can't be worked so, or the station it is to sit at is not manned (L6) |
 
 ## ValidationSettings
@@ -85,6 +86,7 @@ public sealed class ValidationSettings
     public bool ValidateRequiredStopTimes { get; set; } = true;
     public bool ValidateTrainNumbers { get; set; } = true;
     public bool ValidateSchedules { get; set; } = true;
+    public bool ValidateTurnarounds { get; set; } = true;
     public bool ValidateLocomotiveCoverage { get; set; } = true;
     public bool ValidateDriverDuties { get; set; } = true;
 
@@ -569,6 +571,19 @@ Coverage is judged **leg by leg, not by whether the train appears in some turnus
 **Validates**: A train said to be reversible (`Train.IsReversible`) can be driven from either end, so no locomotive is run round where it changes direction. That is only what the planner knows before a vehicle works the train; once a traction unit does, the units decide (`Plan.NeedsLocoRunaround`). If they still need a runaround — a plain locomotive that is not on a reversible train, with no unit at the back — the train and its traction disagree, and the train is reported. A train no traction unit works yet is not reported, nor is a train **not** said to be reversible: sparing a runaround there is no mistake. Gated by `ValidateSchedules`; severity Warning; train scope, so it marks the train in the Trains tab.
 
 **Warning**: `"Train {train} is said to be reversible, but {vehicle} cannot change direction without a locomotive runaround."` (`ReversibleTrainNeedsRunaround`)
+
+#### S10 — Required turnaround ✅
+**Method**: `ValidateTurnarounds(this Plan plan)`
+
+**Validates**: Vehicles have enough time between the arrival of one train and the departure of the next they work **in the same session**, in fast-clock minutes. `Plan.TurnaroundBetween(arriving, departing)` gives the time required: the longest of the two categories' `TrainCategory.MinimumTurnaroundMinutes` and, where the locomotive is run round, the station's loco runaround time. They are not added together. Automatic schedule building joins trains only where this time is left, and `Plan.TurnaroundForReturn(train)` gives it for a return train that isn't made yet. Gated by `ValidateTurnarounds`; severity Warning; schedule scope, but also shown on the trains, since moving a train is how it is mostly put right.
+
+**When the loco is run round**: where the circulate note is given, that is when the traction leaves the way it came, needs a runaround (`Plan.NeedsLocoRunaround`) and is not stabled or lifted off, unless `TractionOptions.Runaround` says *Never* or *Always*. A wagonset on a schedule of its own is not run round. In a schedule with no vehicle yet the runaround is counted unless both trains are reversible.
+
+**Followed** per traction unit and wagonset, so the two trains may be in different schedules, and per schedule where no vehicle is assigned. Two trains are reported once.
+
+**Not a fault**: two parts of one train; a train that continues as the next (`Train.ShowContinuesAs`); a shunting task; the time between sessions. A train departing before the other arrives is left to S1 and P3.
+
+**Warnings** (`TurnaroundTooShort`): `"Vehicle {vehicle} has {n} fast-clock min at {location} between {trainPart} and {trainPart}, but needs at least {m} for {the loco runaround | the minimum turnaround of category {category}}."`, and the same for `"Vehicle schedule {number}"` where no vehicle is assigned.
 ### Plan scope (P) — cross-object consistency
 
 #### P1 — Referential integrity ✅ (always enforced)

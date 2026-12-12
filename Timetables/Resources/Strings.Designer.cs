@@ -977,5 +977,41 @@ namespace Tellurian.Trains.Models.Timetables.Resources {
                 return ResourceManager.GetString("TrainPartHasNoDriverDutyOnDays", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicle schedule {0}: there are {1} fast-clock min at {2} between {3} and {4}, but at least {5} are needed for {6}..
+        /// </summary>
+        internal static string ScheduleTurnaroundTooShort {
+            get {
+                return ResourceManager.GetString("ScheduleTurnaroundTooShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicle {0} has {1} fast-clock min at {2} between {3} and {4}, but needs at least {5} for {6}..
+        /// </summary>
+        internal static string VehicleTurnaroundTooShort {
+            get {
+                return ResourceManager.GetString("VehicleTurnaroundTooShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the minimum turnaround of category {0}.
+        /// </summary>
+        internal static string TurnaroundForCategory {
+            get {
+                return ResourceManager.GetString("TurnaroundForCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the loco runaround.
+        /// </summary>
+        internal static string TurnaroundForLocoRunaround {
+            get {
+                return ResourceManager.GetString("TurnaroundForLocoRunaround", resourceCulture);
+            }
+        }
     }
 }

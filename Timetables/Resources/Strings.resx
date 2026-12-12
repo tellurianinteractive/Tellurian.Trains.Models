@@ -425,4 +425,16 @@
     <value>Train controller {0} sits at {1}, which is not a manned station, so it works from a desk of its own.</value>
     <comment>{0}=train controller, {1}=location</comment>
   </data>
+  <data name="ScheduleTurnaroundTooShort" xml:space="preserve">
+    <value>Vehicle schedule {0}: there are {1} fast-clock min at {2} between {3} and {4}, but at least {5} are needed for {6}.</value>
+  </data>
+  <data name="VehicleTurnaroundTooShort" xml:space="preserve">
+    <value>Vehicle {0} has {1} fast-clock min at {2} between {3} and {4}, but needs at least {5} for {6}.</value>
+  </data>
+  <data name="TurnaroundForCategory" xml:space="preserve">
+    <value>the minimum turnaround of category {0}</value>
+  </data>
+  <data name="TurnaroundForLocoRunaround" xml:space="preserve">
+    <value>the loco runaround</value>
+  </data>
 </root>

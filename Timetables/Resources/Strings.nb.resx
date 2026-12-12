@@ -423,4 +423,16 @@
   <data name="TrainControllerSeatIgnored" xml:space="preserve">
     <value>Toglederen {0} sitter på {1}, som ikke er en betjent stasjon, og arbeider derfor fra en egen arbeidsplass.</value>
   </data>
+  <data name="ScheduleTurnaroundTooShort" xml:space="preserve">
+    <value>Kjøretøyomløp {0}: det er {1} hurtigklokke-min ved {2} mellom {3} og {4}, men det trengs minst {5} til {6}.</value>
+  </data>
+  <data name="VehicleTurnaroundTooShort" xml:space="preserve">
+    <value>Kjøretøy {0} har {1} hurtigklokke-min ved {2} mellom {3} og {4}, men trenger minst {5} til {6}.</value>
+  </data>
+  <data name="TurnaroundForCategory" xml:space="preserve">
+    <value>minste vendetid for togkategorien {0}</value>
+  </data>
+  <data name="TurnaroundForLocoRunaround" xml:space="preserve">
+    <value>lokomotivomløp</value>
+  </data>
 </root>
