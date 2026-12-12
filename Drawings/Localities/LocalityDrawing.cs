@@ -150,7 +150,7 @@ public sealed class LocalityDrawing : LayoutPart
 
     /// <summary>
     /// Where a door is along the walls: the wall closest to <paramref name="point"/> and the distance along it from its
-    /// starting corner (corner <c>Wall</c>) to the closest point.
+    /// starting corner (corner <c>Wall</c>) to the closest point. A wall without length is passed over.
     /// </summary>
     public (int Wall, double Distance) WallPositionOf(Point point)
     {
@@ -158,6 +158,7 @@ public sealed class LocalityDrawing : LayoutPart
         var best = (Wall: 0, Distance: 0.0, Gap: double.PositiveInfinity);
         for (var i = 0; i < walls.Count; i++)
         {
+            if (!walls[i].HasLength) continue;
             var distance = walls[i].ClosestDistance(point);
             var gap = walls[i].PointAt(distance).DistanceTo(point);
             if (gap < best.Gap) best = (i, distance, gap);
@@ -170,6 +171,7 @@ public sealed class LocalityDrawing : LayoutPart
     public Pose PoseOnWall(int wall, double distance)
     {
         var segment = Wall(wall);
+        if (!segment.HasLength) return PoseOnWall(segment.Start);
         var pose = segment.PoseAt(Math.Clamp(distance, 0, segment.Length));
         return new(pose.Position, (pose.Heading + Inward(Outline)).Normalized);
     }

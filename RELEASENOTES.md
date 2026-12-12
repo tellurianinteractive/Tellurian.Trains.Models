@@ -1,5 +1,20 @@
 # Release notes
 
+## Release 1.3.1
+
+Released 2026-12-12.
+
+### Drawings
+
+- **Lines without length.** A `LineSegment` may start and end at the same point, so a drawing can have two corners or
+  points in the same place, e.g. while one of them is being placed; it threw an `ArgumentException` before.
+  `Segment.HasLength` is false for such a line, and paths pass it over where the direction of travel matters. They are
+  found by `PathDrawing.StepsWithoutLength()`, `PlateShape.SegmentsWithoutLength()` and
+  `ModuleGeometry.OutlineLinesWithoutLength`, and reported as problems: by the new `LocalityDrawingValidation`
+  (`WallWithoutLength`, `ObstacleSideWithoutLength`, `NoGoZoneSideWithoutLength`), by `TrackPlanCheck`
+  (`LineWithoutLength`) and by `EndProfileValidation` (`EdgeSegmentWithoutLength`). Apps on an earlier version can't show a
+  drawing with such a line.
+
 ## Release 1.3.0
 
 Released 2026-12-11.

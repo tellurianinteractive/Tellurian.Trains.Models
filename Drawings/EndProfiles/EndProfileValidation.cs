@@ -24,16 +24,20 @@ public enum EndProfileProblemCode
     /// the plate is up to the one who draws it.
     /// </summary>
     TrackNotOnPlate,
+
+    /// <summary>A line or arc of the plate's upper edge starts and ends at the same point: two of its points are in the same place.</summary>
+    EdgeSegmentWithoutLength,
 }
 
 /// <summary>
 /// A problem with two parts of an end profile, by their index in <see cref="EndProfile.Tracks"/> or
 /// <see cref="EndProfile.ScrewHoles"/>: two tracks, two screw holes, or a screw hole (<paramref name="First"/>) and
-/// a track (<paramref name="Second"/>). A problem with one track has it as both.
+/// a track (<paramref name="Second"/>). A problem with one track has it as both,
+/// and one with a segment of the plate's upper edge has its index in <see cref="PlateShape.Segments"/> as both.
 /// </summary>
 public sealed record EndProfileProblem(EndProfileProblemCode Code, int First, int Second);
 
-/// <summary>Checks that the tracks and screw holes of an end profile don't overlap, and that the tracks rest on the plate.</summary>
+/// <summary>Checks that the tracks and screw holes of an end profile don't overlap, that the tracks rest on the plate, and that the lines of its edge have a length.</summary>
 public static class EndProfileValidation
 {
     /// <summary>Validates <paramref name="profile"/>; <paramref name="tolerances"/> default to <see cref="FitTolerances.Default"/>.</summary>
@@ -60,6 +64,8 @@ public static class EndProfileValidation
         for (var i = 0; i < tracks.Count; i++)
             if (!StandsOnPlate(profile, tracks[i], tolerances))
                 problems.Add(new(EndProfileProblemCode.TrackNotOnPlate, i, i));
+        if (PlateShape.From(profile) is { } plate)
+            problems.AddRange(plate.SegmentsWithoutLength().Select(i => new EndProfileProblem(EndProfileProblemCode.EdgeSegmentWithoutLength, i, i)));
         return problems;
     }
 

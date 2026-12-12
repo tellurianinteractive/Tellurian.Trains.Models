@@ -113,6 +113,16 @@ public static class ModuleGeometry
     }
 
     /// <summary>
+    /// Where a line of a side starts and ends at the same point, as two corners of the outline are in the same place. A side
+    /// of one line only isn't counted: its ends are the corners of end plates, which may meet.
+    /// </summary>
+    public static IReadOnlyList<Point> OutlineLinesWithoutLength(ModuleDrawing drawing)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        return [.. drawing.Sides.Where(s => s.Path.Steps.Count > 1).SelectMany(s => s.Path.ToPath().Segments).Where(s => !s.HasLength).Select(s => s.Start)];
+    }
+
+    /// <summary>
     /// The end plates of the drawing: the drawn plates, in their order, with the exits on them, and then a plate of its own
     /// for each exit that isn't on a drawn plate, as wide as its end profile.
     /// </summary>

@@ -6,11 +6,12 @@ public sealed record LineSegment : Segment
     private readonly Point _start;
     private readonly Point _end;
 
-    /// <summary>A line from <paramref name="start"/> to <paramref name="end"/>, which must not be the same point.</summary>
-    /// <exception cref="ArgumentException">The points are closer than <see cref="Tolerance.Length"/>.</exception>
+    /// <summary>
+    /// A line from <paramref name="start"/> to <paramref name="end"/>. They may be the same point, as while a corner is being
+    /// placed on another: such a line has no length (<see cref="Segment.HasLength"/>), and its heading means nothing.
+    /// </summary>
     public LineSegment(Point start, Point end)
     {
-        if (start.IsCloseTo(end)) throw new ArgumentException("A line segment must have a length.", nameof(end));
         _start = start;
         _end = end;
     }
@@ -32,7 +33,7 @@ public sealed record LineSegment : Segment
     public static LineSegment FromStart(Pose start, double length) => new(start.Position, start.Advanced(length).Position);
 
     /// <inheritdoc/>
-    public override Point PointAt(double distance) => Point.Lerp(_start, _end, Clamp(distance) / Length);
+    public override Point PointAt(double distance) => HasLength ? Point.Lerp(_start, _end, Clamp(distance) / Length) : _start;
 
     /// <inheritdoc/>
     public override Angle HeadingAt(double distance) => StartHeading;

@@ -19,6 +19,9 @@ public enum TrackPlanProblemCode
 
     /// <summary>A track of an end profile has no drawn track joined to it.</summary>
     EndProfileTrackNotJoined,
+
+    /// <summary>A line of a track starts and ends at the same point: two of the track's points are in the same place.</summary>
+    LineWithoutLength,
 }
 
 /// <summary>A problem of a module's track plan, and where it is.</summary>
@@ -27,7 +30,7 @@ public sealed record TrackPlanProblem(TrackPlanProblemCode Code, Point At);
 /// <summary>
 /// Checks a module's track plan (spec MD-6, MD-7): where tracks meet, three as a turnout, one leading in and two out, and
 /// not four or more; and at the end plates, every track on one of the end profile's track positions, within the joint
-/// tolerance, and every end profile track with a track joined to it.
+/// tolerance, and every end profile track with a track joined to it. A track's lines must also have a length.
 /// </summary>
 public static class TrackPlanCheck
 {
@@ -69,6 +72,8 @@ public static class TrackPlanCheck
         }
         problems.AddRange(ModuleGeometry.OpenTrackPositions(drawing, endProfiles)
             .Select(p => new TrackPlanProblem(TrackPlanProblemCode.EndProfileTrackNotJoined, p.Position)));
+        problems.AddRange(network.Lines.SelectMany(l => l.Path.Segments).Where(s => !s.HasLength)
+            .Select(s => new TrackPlanProblem(TrackPlanProblemCode.LineWithoutLength, s.Start)));
         return problems;
     }
 

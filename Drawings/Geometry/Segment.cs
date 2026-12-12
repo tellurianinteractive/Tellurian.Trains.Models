@@ -13,6 +13,9 @@ public abstract record Segment
     /// <summary>The length along the segment in millimetres.</summary>
     public abstract double Length { get; }
 
+    /// <summary>False for a line whose ends are the same point, within <see cref="Tolerance.Length"/>: it has no direction.</summary>
+    public bool HasLength => Length > Tolerance.Length;
+
     /// <summary>Direction of travel at the start.</summary>
     public abstract Angle StartHeading { get; }
 

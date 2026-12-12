@@ -5,8 +5,15 @@ namespace Tellurian.Trains.Models.Drawings.Geometry;
 /// A closed path also ends where it starts (outlines, locality walls); an open path doesn't
 /// (main paths, track centre lines, ground lines).
 /// </summary>
+/// <remarks>
+/// Lines without length (<see cref="Segment.HasLength"/>) are among the <see cref="Segments"/>, but have no direction, so
+/// they are passed over wherever the direction of travel matters.
+/// </remarks>
 public sealed class SegmentPath
 {
+    /// <summary>The segments that have a length; all of them when none has.</summary>
+    private readonly IReadOnlyList<Segment> _directed;
+
     /// <summary>A path of <paramref name="segments"/>, each starting where the previous one ends; a closed path must also end where it starts.</summary>
     /// <exception cref="ArgumentException">There are no segments, they aren't connected, or a closed path doesn't end where it starts.</exception>
     public SegmentPath(IEnumerable<Segment> segments, bool isClosed = false)
@@ -21,6 +28,8 @@ public sealed class SegmentPath
         if (isClosed && !End.IsCloseTo(Start, Tolerance.Length))
             throw new ArgumentException("A closed path must end where it starts.", nameof(isClosed));
         IsClosed = isClosed;
+        _directed = [.. Segments.Where(s => s.HasLength)];
+        if (_directed.Count == 0) _directed = Segments;
     }
 
     /// <summary>The segments in order of travel.</summary>
@@ -32,9 +41,9 @@ public sealed class SegmentPath
     /// <summary>The end point of the last segment.</summary>
     public Point End => Segments[^1].End;
     /// <summary>The start point and direction of travel of the first segment.</summary>
-    public Pose StartPose => Segments[0].StartPose;
+    public Pose StartPose => new(Start, _directed[0].StartHeading);
     /// <summary>The end point and direction of travel of the last segment.</summary>
-    public Pose EndPose => Segments[^1].EndPose;
+    public Pose EndPose => new(End, _directed[^1].EndHeading);
     /// <summary>The total length along the path in millimetres.</summary>
     public double Length => Segments.Sum(s => s.Length);
     /// <summary>The exact bounding box of all segments.</summary>
@@ -43,9 +52,9 @@ public sealed class SegmentPath
     /// <summary>True if the direction of travel doesn't jump at any joint between segments.</summary>
     public bool IsTangentContinuous(double angleTolerance = Tolerance.Angle)
     {
-        for (var i = 1; i < Segments.Count; i++)
+        for (var i = 1; i < _directed.Count; i++)
         {
-            if (!Segments[i - 1].EndHeading.IsCloseTo(Segments[i].StartHeading, angleTolerance)) return false;
+            if (!_directed[i - 1].EndHeading.IsCloseTo(_directed[i].StartHeading, angleTolerance)) return false;
         }
         return true;
     }
@@ -54,7 +63,7 @@ public sealed class SegmentPath
     public Pose PoseAt(double distance)
     {
         var remaining = Math.Max(0, distance);
-        foreach (var segment in Segments)
+        foreach (var segment in _directed)
         {
             if (remaining <= segment.Length) return segment.PoseAt(remaining);
             remaining -= segment.Length;
@@ -156,7 +165,7 @@ public sealed class SegmentPath
         var best = default(PathProjection);
         var bestDistance = double.PositiveInfinity;
         var start = 0.0;
-        foreach (var segment in Segments)
+        foreach (var segment in _directed)
         {
             var along = segment.ClosestDistance(point);
             var pose = segment.PoseAt(along);
@@ -182,13 +191,13 @@ public sealed class SegmentPath
 
     /// <summary>
     /// A parallel path at <paramref name="distance"/> to the left (negative: right).
-    /// Exact for tangent-continuous paths, such as module main paths and track centre lines.
+    /// Exact for tangent-continuous paths, such as module main paths and track centre lines. Lines without length are left out.
     /// </summary>
     public SegmentPath Offset(double distance)
     {
         if (!IsTangentContinuous())
             throw new InvalidOperationException("Only tangent-continuous paths can be offset exactly.");
-        return new(Segments.Select(s => s.Offset(distance)), IsClosed);
+        return new(_directed.Select(s => s.Offset(distance)), IsClosed);
     }
 
     /// <summary>The path as a polyline whose distance from the true path is at most <paramref name="chordTolerance"/> millimetres. A closed path gives a closed polyline without a repeated end point.</summary>

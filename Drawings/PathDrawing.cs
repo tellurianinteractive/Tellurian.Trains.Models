@@ -81,6 +81,13 @@ public sealed record PathDrawing : ExtensibleRecord
         return new(segments, IsClosed);
     }
 
+    /// <summary>
+    /// The indexes of the steps that end where they start, e.g. after a corner was placed on the next one. The path can be
+    /// drawn and saved with them, and the validation of a drawing reports them.
+    /// </summary>
+    public IReadOnlyList<int> StepsWithoutLength() =>
+        [.. ToPath().Segments.Select((segment, index) => (segment, index)).Where(s => !s.segment.HasLength).Select(s => s.index)];
+
     /// <summary>The path as points, with arcs approximated within <paramref name="chordTolerance"/>, mm.</summary>
     public Polyline Tessellate(double chordTolerance = Tolerance.Chord) => ToPath().Tessellate(chordTolerance);
 
