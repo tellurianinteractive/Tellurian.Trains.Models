@@ -30,6 +30,8 @@ public class ScheduleTrackAlignmentTests
         _ = back.Add(new StationCall(5, stations[1]["1"], Time.FromHourAndMinute(13, 25), Time.FromHourAndMinute(13, 30)));
         _ = back.Add(new StationCall(6, stations[0]["1"], Time.FromHourAndMinute(13, 55), Time.FromHourAndMinute(13, 55)));
         timetable.Add(back);
+        // Reversible, so the five minutes between them are enough: the tracks are tested here, not turnarounds.
+        foreach (var train in timetable.Trains) train.IsReversible = true;
 
         return Plan.Create("Test", timetable);
     }

@@ -136,6 +136,7 @@ public sealed record ValidationError
         ValidationErrorType.ScheduleNotContiguous or
         ValidationErrorType.ScheduleLayoverMismatch or
         ValidationErrorType.ScheduleStandingTrackMismatch or
+        ValidationErrorType.TurnaroundTooShort or
         ValidationErrorType.ScheduleHasNoVehicle or
         ValidationErrorType.StationTrackHeldByVehicles or
         ValidationErrorType.WagonSetLoadingMismatch or
@@ -159,10 +160,12 @@ public sealed record ValidationError
     /// Likewise vehicles standing on a track that a train needs
     /// (<see cref="ValidationErrorType.StationTrackHeldByVehicles"/>): they are moved in the schedule, but
     /// the conflict is on the track, so the calls on it show it too.
+    /// So is a turnaround that is too short (<see cref="ValidationErrorType.TurnaroundTooShort"/>), which is
+    /// mostly put right by moving one of the trains.
     /// </remarks>
     public bool IsShownOnTrains =>
         Scope == ValidationScope.Train ||
-        ErrorType is ValidationErrorType.VehicleScheduleOverlap or ValidationErrorType.StationTrackHeldByVehicles;
+        ErrorType is ValidationErrorType.VehicleScheduleOverlap or ValidationErrorType.StationTrackHeldByVehicles or ValidationErrorType.TurnaroundTooShort;
 
     /// <summary>
     /// True if the conflict is at a single station track. False for a placeless conflict
@@ -761,6 +764,35 @@ public sealed record ValidationError
         };
 
     /// <summary>
+    /// Creates a short-turnaround error: the vehicles have less time between the arrival of one part and the
+    /// departure of the next than is required (rule S10). The two parts may belong to different schedules.
+    /// </summary>
+    /// <param name="vehicle">The vehicle that turns round, or null when none is assigned yet.</param>
+    /// <param name="previousSchedule">The schedule of the arriving part.</param>
+    /// <param name="previous">The arriving part.</param>
+    /// <param name="nextSchedule">The schedule of the departing part.</param>
+    /// <param name="next">The departing part.</param>
+    /// <param name="message">The message describing the error.</param>
+    internal static ValidationError TurnaroundTooShort(
+        ScheduledObject? vehicle,
+        Schedule previousSchedule,
+        ScheduledTrainPart previous,
+        Schedule nextSchedule,
+        ScheduledTrainPart next,
+        Message message) => new()
+        {
+            ErrorType = ValidationErrorType.TurnaroundTooShort,
+            FromTrack = previous.To.Track,
+            ToTrack = next.From.Track,
+            FromTime = previous.To.Arrival,
+            ToTime = next.From.Departure,
+            Trains = [previous.Train, next.Train],
+            Schedules = [.. new[] { previousSchedule, nextSchedule }.Distinct()],
+            Vehicle = vehicle,
+            Message = message
+        };
+
+    /// <summary>
     /// Creates a schedule-has-no-vehicle error: a schedule that runs regular sessions has no vehicle
     /// assigned at all (rule S4).
     /// </summary>
@@ -1286,6 +1318,9 @@ public enum ValidationErrorType
     /// station it is to sit at is not manned.
     /// </summary>
     TrainControllerIgnored,
+
+    /// <summary>The vehicles have less time between two trains than the turnaround requires (rule S10).</summary>
+    TurnaroundTooShort,
 }
 
 /// <summary>

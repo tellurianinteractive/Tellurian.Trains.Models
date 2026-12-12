@@ -82,10 +82,19 @@ public static class RunaroundDetection
             {
                 if (part.Schedule?.Plan is not { } plan) return false;
                 if (part.ContinuingPart is not { } next) return false;
-                if (part.TractionOptions?.ToLayover is TractionLayover.Stabling or TractionLayover.LiftedOff) return false;
-                if (next.TractionOptions?.FromLayover is TractionLayover.Stabling or TractionLayover.LiftedOff) return false;
-                return part.To.ArrivesForward(plan) is { } arrives && next.From.LeavesForward(plan) is { } leaves && arrives != leaves;
+                return part.ReversesInto(next, plan);
             }
+        }
+
+        /// <summary>
+        /// Whether the traction leaves with <paramref name="next"/> in the opposite direction to the one it
+        /// arrived from with this part. False where it is stabled or lifted off in between.
+        /// </summary>
+        internal bool ReversesInto(ScheduledTrainPart next, Plan plan)
+        {
+            if (part.TractionOptions?.ToLayover is TractionLayover.Stabling or TractionLayover.LiftedOff) return false;
+            if (next.TractionOptions?.FromLayover is TractionLayover.Stabling or TractionLayover.LiftedOff) return false;
+            return part.To.ArrivesForward(plan) is { } arrives && next.From.LeavesForward(plan) is { } leaves && arrives != leaves;
         }
     }
 }

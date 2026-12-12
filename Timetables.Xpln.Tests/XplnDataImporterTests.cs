@@ -32,6 +32,7 @@ public class XplnDataImporterTests
         ValidateTrainNumbers = true,
         // XPLN never enforced stop times; the newest rules are not applied to the import.
         ValidateRequiredStopTimes = false,
+        ValidateTurnarounds = false,
     };
 
 

@@ -37,6 +37,7 @@ public static class ValidationExtensions
             if (options.ValidateSchedules) result.AddRange(plan.ValidateTractionRoles());
             if (options.ValidateSchedules) result.AddRange(plan.ValidateReversibleTrains());
             if (options.ValidateSchedules) result.AddRange(plan.ValidateVehicleClosure());
+            if (options.ValidateTurnarounds) result.AddRange(plan.ValidateTurnarounds());
             if (options.ValidateSchedules) result.AddRange(plan.ValidateVehicleDoubleBooking());
             if (options.ValidateSchedules) result.AddRange(plan.ValidateVehicleIdentities());
             if (options.ValidateDriverDuties) result.AddRange(plan.ValidateDriverDuties());
@@ -802,24 +803,71 @@ public static class ValidationExtensions
         /// The vehicle's working on each session of the period it works, in session order: the parts it
         /// works that session, with the schedule each belongs to, in the order it works them.
         /// </summary>
-        private List<List<Working>> WorkingsPerSession(ScheduledObject vehicle)
+        private List<List<Working>> WorkingsPerSession(ScheduledObject vehicle) =>
+            plan.WorkingsPerSession([.. vehicle.ScheduleAssignments
+                .Where(a => a.Schedule is not null)
+                .Select(a => (a.Schedule!, a.ActualSessions))]);
+
+        private List<List<Working>> WorkingsPerSession(IReadOnlyList<(Schedule Schedule, Sessions Sessions)> assignments)
         {
             var general = plan.Timetable.Settings.General;
             var periodMax = Math.Clamp(general.MaxSessions, 1, general.UseDays ? 7 : 14);
             var workings = new List<List<Working>>();
             for (var number = 1; number <= periodMax; number++)
             {
-                var working = vehicle.ScheduleAssignments
-                    .Where(a => a.Schedule is not null && a.ActualSessions.Includes(number))
-                    .SelectMany(a => a.Schedule!.Parts
+                var working = assignments
+                    .Where(a => a.Sessions.Includes(number))
+                    .SelectMany(a => a.Schedule.Parts
                         .Where(p => p.Train.ActualSessions.Includes(number))
-                        .Select(p => new Working(a.Schedule!, p)))
+                        .Select(p => new Working(a.Schedule, p)))
                     .DistinctBy(x => x.Part, ReferenceEqualityComparer.Instance)
                     .OrderBy(x => x.Part.StartTime)
                     .ToList();
                 if (working.Count > 0) workings.Add(working);
             }
             return workings;
+        }
+
+        /// <summary>
+        /// Validates that vehicles have the turnaround they need between the trains they work in a session
+        /// (rule S10, see <see cref="RequiredTurnaround"/>).
+        /// </summary>
+        /// <remarks>
+        /// <para>Followed per traction unit and wagonset, so the two trains may be in different schedules, and
+        /// per schedule where no vehicle is assigned yet. Nothing is asked between sessions. A train departing
+        /// before the other has arrived is left to the rules on overlap (S1 and P3).</para>
+        /// <para>Two trains are reported once. Traction is followed first, since it needs at least as long as
+        /// the wagons it turns round with.</para>
+        /// </remarks>
+        internal IEnumerable<ValidationError> ValidateTurnarounds()
+        {
+            var errors = new List<ValidationError>();
+            var reported = new HashSet<(int, int, TimeSpan, TimeSpan)>();
+            foreach (var vehicle in plan.ScheduledObjects.Where(v => v.IsTraction).Concat(plan.ScheduledObjects.Where(v => v.IsWagonSet)))
+                Check(plan.WorkingsPerSession(vehicle), vehicle);
+            foreach (var schedule in plan.Schedules.Where(s => !s.IsCargoFlow && !s.Vehicles.Any()))
+                Check(plan.WorkingsPerSession([(schedule, Sessions.All)]), null);
+            return errors;
+
+            void Check(List<List<Working>> workings, ScheduledObject? vehicle)
+            {
+                foreach (var (previous, next) in workings.SelectMany(w => w.Zip(w.Skip(1))))
+                {
+                    var available = previous.Part.MinutesUntil(next.Part);
+                    if (available < 0) continue;
+                    var required = plan.TurnaroundBetween(previous.Part, next.Part);
+                    if (available >= required.Minutes) continue;
+                    if (!reported.Add((previous.Part.Train.Id, next.Part.Train.Id, previous.Part.To.Arrival.Value, next.Part.From.Departure.Value))) continue;
+
+                    var need = required.Category is { } category
+                        ? string.Format(CultureInfo.CurrentCulture, Strings.TurnaroundForCategory, category.Name)
+                        : Strings.TurnaroundForLocoRunaround;
+                    var message = vehicle is null
+                        ? Message.Warning(Strings.ScheduleTurnaroundTooShort, previous.Schedule.Number, available, previous.Part.To.OperationLocation, previous.Part, next.Part, required.Minutes, need)
+                        : Message.Warning(Strings.VehicleTurnaroundTooShort, vehicle.Designation, available, previous.Part.To.OperationLocation, previous.Part, next.Part, required.Minutes, need);
+                    errors.Add(ValidationError.TurnaroundTooShort(vehicle, previous.Schedule, previous.Part, next.Schedule, next.Part, message));
+                }
+            }
         }
 
         /// <summary>

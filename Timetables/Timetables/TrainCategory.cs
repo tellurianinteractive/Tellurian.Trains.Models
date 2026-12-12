@@ -98,6 +98,14 @@ public record TrainCategory
     public int DefaultFinishingMinutes { get; set; } = 10;
 
     /// <summary>
+    /// Gets or sets the shortest time, in fast-clock minutes, from the arrival of a train of this category to
+    /// the departure of the next train its vehicles work, and likewise before a train of this category departs.
+    /// Where the two trains' categories differ, the longer applies (see <see cref="RequiredTurnaround"/>).
+    /// Defaults to 0, no minimum.
+    /// </summary>
+    public int MinimumTurnaroundMinutes { get; set; }
+
+    /// <summary>
     /// Gets or sets whether trains of this category are excluded from automatic schedule building.
     /// When <c>true</c>, the automatic builder never seeds or chains these trains; they can still be
     /// added to a schedule manually. Defaults to <c>false</c>.
