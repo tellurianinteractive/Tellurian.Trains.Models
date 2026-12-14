@@ -62,17 +62,52 @@ public sealed class TrackAlignmentTests
         Assert.AreEqual(1, alignment.TracksAtSecond);
     }
 
-    // An internal end plate where the track crosses at 30° off square: it runs on at the same angle on the other module.
+    // Tracks are always square to the end plate: one drawn a little off, as in an imported drawing, isn't a difference.
     [TestMethod]
-    public void AnObliqueTrackMustRunOnAtTheSameAngle()
+    public void TheAngleATrackIsDrawnAtDoesNotMatter()
     {
         var plan = Plan();
-        Assert.AreEqual(JointMarker.TracksAligned, Joined(plan, Oblique(plan, "s1", angleAtRight: 30), Oblique(plan, "s2", angleAtLeft: 30)).Marker);
+        var alignment = Joined(plan, Oblique(plan, "s1", angleAtRight: 3), Oblique(plan, "s2", angleAtLeft: 0)).Alignment!;
+
+        Assert.IsTrue(alignment.IsAligned);
+        Assert.AreEqual(3, alignment.LargestAngle, Precision, "It is still told.");
+    }
+
+    [TestMethod]
+    public void TheGaugeMustBeTheSameWhenItIsStated()
+    {
+        var plan = Plan();
+        var narrow = Straight(plan, "narrow", [0], withoutRightProfile: true);
+        narrow.Module.Drawing.TrackElements[0].Gauges = [12];
+        Assert.AreEqual(JointMarker.TracksNotAligned, Joined(plan, narrow, Straight(plan, "s2", [0])).Marker);
 
         var other = Plan();
-        var kink = Joined(other, Oblique(other, "s1", angleAtRight: 30), Oblique(other, "s2", angleAtLeft: 0)).Alignment!;
-        Assert.IsFalse(kink.IsAligned);
-        Assert.AreEqual(30, kink.LargestAngle, Precision);
+        var mixed = Straight(other, "mixed", [0], withoutRightProfile: true);
+        mixed.Module.Drawing.TrackElements[0].Gauges = [16.5, 12];
+        Assert.AreEqual(JointMarker.TracksAligned, Joined(other, mixed, Straight(other, "s2", [0])).Marker);
+    }
+
+    // A track isn't always in the middle of its end profile or end plate: the tracks meet, and the end plates are offset sideways.
+    [TestMethod]
+    public void ModulesAreJoinedWithTheirTracksInLine()
+    {
+        var plan = Plan();
+        var offCentre = Profile("1F480", -100);
+        plan.Layout.Include(offCentre);
+        var first = Straight(plan, "first", [0]);
+        first.Module.Drawing.Exits[1].EndProfile = new(offCentre.Id, offCentre.Designation);
+        var centred = Straight(plan, "centred", [0]);
+        var bare = Straight(plan, "bare", [60], withoutLeftProfile: true);
+        var line = plan.Layout.Add(new Line { Entries = [Entry(first), Entry(centred)] });
+        plan.Anchors.Add(new() { LineId = line.Id, ModuleId = first.Id });
+
+        // The track is 100 mm to the left in the end view, which is to the right of the heading.
+        Assert.IsTrue(plan.Placement().Find(centred.Id)!.Pose.Position.IsCloseTo(new(ModuleLength, -100)));
+
+        line.Entries = [Entry(first), Entry(bare)];
+        var placement = plan.Placement();
+        Assert.IsTrue(placement.Find(bare.Id)!.Pose.Position.IsCloseTo(new(ModuleLength, -160)));
+        Assert.AreEqual(JointMarker.TracksAligned, placement.Joints.Single().Marker);
     }
 
     [TestMethod]

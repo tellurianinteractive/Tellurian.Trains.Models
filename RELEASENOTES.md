@@ -1,5 +1,24 @@
 # Release notes
 
+## Release 1.4.1
+
+Released 2026-12-14.
+
+### Drawings
+
+- **Modules are joined with their tracks in line.** `ModuleGeometry.JoinPose` gives the middle of the tracks at an end, and
+  `plan.Placement()` joins modules there rather than at the centre lines of their end profiles. A track isn't always in the
+  middle of its end profile: 1F280 and 1F480 both have it 140 mm from one side. End plates can then be offset sideways.
+- **How two end profiles fit is judged in that position** (`JointFitEvaluator`), so end profiles of any two widths can meet.
+  *Fits*: at least two screw holes line up, the landscape matches, and the tracks have the same distance centre to centre and
+  gauge. Without the landscape *FitsWithMismatch*, without the screw holes *FitsWithClamps*. The distance from the centre line
+  doesn't matter any more.
+- The landscape matches only when the narrower end is within the wider one. Two equal asymmetric ends turned against each
+  other, each sticking out on its own side, get *FitsWithMismatch*.
+- Screw holes or landscape that an end profile lacks count as not fulfilled; before, such a joint could be *Fits*.
+- **Ends without end profile**: only the gauge and position of the tracks matter (`TrackAlignment`). The gauge is compared where
+  both are stated, and the angle a track is drawn at isn't; `TrackAlignment.AngleTolerance` is removed.
+
 ## Release 1.4.0
 
 Released 2026-12-12.

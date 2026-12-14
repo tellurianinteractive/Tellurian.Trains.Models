@@ -9,7 +9,7 @@ public enum JointMarker
     /// <summary>The end profiles fit (<see cref="JointFit.Fits"/>). Green ✓.</summary>
     Fits,
 
-    /// <summary>The end profiles fit, the ground line doesn't (<see cref="JointFit.FitsWithMismatch"/>). Yellow !.</summary>
+    /// <summary>The end profiles fit, the landscape doesn't (<see cref="JointFit.FitsWithMismatch"/>). Yellow !.</summary>
     FitsWithMismatch,
 
     /// <summary>The end profiles fit with clamps (<see cref="JointFit.FitsWithClamps"/>). Yellow with a clamp symbol.</summary>

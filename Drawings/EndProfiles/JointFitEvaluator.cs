@@ -3,9 +3,19 @@ using Tellurian.Trains.Models.Drawings.Geometry;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// Classifies how two module ends fit (spec §3.2). End A's drawing, as built at its exit, is mirrored
-/// about the centre line and laid over end B's, aligned on rail top and the centre line.
-/// The rules are evaluated in order, the first match decides, and a catalogue override replaces the result.
+/// Classifies how two module ends with end profiles fit (spec §3.2, decided 2026-12-14). End A's drawing, as built at its exit, is
+/// mirrored and laid over end B's, aligned on rail top and the middle of the tracks, as the modules are joined
+/// (<see cref="ModuleGeometry.JoinPose"/>): the tracks needn't be in the middle of their end profiles, so end profiles of any two
+/// widths can meet. In that position three things are compared:
+/// <list type="number">
+/// <item>the screw holes: at least two must line up, so that the ends can be bolted together;</item>
+/// <item>the landscape: the ground lines must agree where both ends are, and the narrower end must be within the wider one, so that
+/// two equal ends turned against each other, each sticking out on its own side, don't match;</item>
+/// <item>the tracks: as many, with the same distances centre to centre and the same gauge.</item>
+/// </list>
+/// All three: <see cref="JointFit.Fits"/>. Without the landscape: <see cref="JointFit.FitsWithMismatch"/>. Without the screw holes:
+/// <see cref="JointFit.FitsWithClamps"/>. Without the tracks: <see cref="JointFit.Incompatible"/>. What isn't known, since an end profile
+/// lacks it, isn't fulfilled. A catalogue override replaces the result.
 /// </summary>
 public static class JointFitEvaluator
 {
@@ -38,10 +48,15 @@ public static class JointFitEvaluator
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
         tolerances ??= FitTolerances.Default;
-        // A faces B: mirrored, and so is its plate. Where the plates meet is where both are.
-        var meeting = PlateSpan.Intersect(plateA?.MirroredX(), plateB);
-        var facingA = a.Oriented(orientationA).MirroredX().ClippedTo(meeting);
-        var endB = b.Oriented(orientationB).ClippedTo(meeting);
+        // A faces B: mirrored, and so is its plate, and moved so that the tracks meet. Where the plates meet is where both are.
+        var fullB = b.Oriented(orientationB);
+        var mirroredA = a.Oriented(orientationA).MirroredX();
+        var offset = MiddleOfTracks(fullB) - MiddleOfTracks(mirroredA);
+        var fullA = Moved(mirroredA, offset);
+        var movedPlateA = plateA?.MirroredX() is { } span ? new PlateSpan(span.From + offset, span.To + offset) : default(PlateSpan?);
+        var meeting = PlateSpan.Intersect(movedPlateA, plateB);
+        var facingA = fullA.ClippedTo(meeting);
+        var endB = fullB.ClippedTo(meeting);
 
         var differences = EndProfileComparison.CompareTracks(facingA.Tracks, endB.Tracks, tolerances.Joint);
         railSystemsA ??= [];
@@ -59,7 +74,7 @@ public static class JointFitEvaluator
             var match = EndProfileComparison.MatchScrewHoles([.. boltsA.Select(i => facingA.ScrewHoles[i])], [.. boltsB.Select(i => endB.ScrewHoles[i])], tolerances.Joint);
             unmatchedA = [.. match.UnmatchedFirst.Select(i => boltsA[i])];
             unmatchedB = [.. match.UnmatchedSecond.Select(i => boltsB[i])];
-            if (!match.IsComplete && match.Pairs.Count < tolerances.MinimumBoltedScrewHoles)
+            if (match.Pairs.Count < tolerances.MinimumBoltedScrewHoles)
                 differences |= FitDifferences.ScrewHoles;
         }
         else if (!string.IsNullOrWhiteSpace(a.ScrewHolePattern) && !string.IsNullOrWhiteSpace(b.ScrewHolePattern))
@@ -76,7 +91,7 @@ public static class JointFitEvaluator
         if (facingA.GroundLine is not null && endB.GroundLine is not null)
         {
             groundLineDeviation = EndProfileComparison.CompareGroundLines(facingA.GroundLine, endB.GroundLine, tolerances.Landscape / 4);
-            if (groundLineDeviation is not { } deviation || !deviation.IsWithin(tolerances.Landscape))
+            if (groundLineDeviation is not { } deviation || !deviation.IsWithin(tolerances.Landscape) || !IsOneWithinTheOther(Extent(fullA, movedPlateA), Extent(fullB, plateB), tolerances.Landscape))
                 differences |= FitDifferences.GroundLine;
         }
         else
@@ -90,8 +105,8 @@ public static class JointFitEvaluator
 
         var ruleFit =
             (differences & FitDifferences.Tracks) != 0 ? JointFit.Incompatible :
-            (differences & FitDifferences.ScrewHoles) != 0 ? JointFit.FitsWithClamps :
-            (differences & FitDifferences.GroundLine) != 0 ? JointFit.FitsWithMismatch :
+            (differences & (FitDifferences.ScrewHoles | FitDifferences.ScrewHolesUnknown)) != 0 ? JointFit.FitsWithClamps :
+            (differences & (FitDifferences.GroundLine | FitDifferences.GroundLineUnknown)) != 0 ? JointFit.FitsWithMismatch :
             JointFit.Fits;
 
         var applied = overrides?.FirstOrDefault(o => o.Applies(a.Id, b.Id));
@@ -106,6 +121,36 @@ public static class JointFitEvaluator
             GroundLineDeviation = groundLineDeviation,
         };
     }
+
+    /// <summary>The middle between the outermost tracks; 0 without tracks.</summary>
+    private static double MiddleOfTracks(EndProfile profile) =>
+        profile.Tracks.Count == 0 ? 0 : (profile.Tracks.Min(t => t.Offset) + profile.Tracks.Max(t => t.Offset)) / 2;
+
+    private static EndProfile Moved(EndProfile profile, double offset)
+    {
+        if (Math.Abs(offset) < Tolerance.Length) return profile;
+        var movement = new Transform(Angle.Zero, new Vector(offset, 0));
+        PathDrawing? MovedPath(PathDrawing? path) => path is null ? null : PathDrawing.From(path.ToPath().Transformed(movement));
+        return profile.With(p =>
+        {
+            p.Plate = null;
+            p.Outline = MovedPath(profile.Outline);
+            p.GroundLine = MovedPath(profile.GroundLine);
+            p.Tracks = [.. profile.Tracks.Select(t => t.With(m => m.Offset = t.Offset + offset))];
+            p.ScrewHoles = [.. profile.ScrewHoles.Select(h => h with { Center = movement.Apply(h.Center) })];
+        });
+    }
+
+    /// <summary>From side to side of an end, as far as it is on its end plate; null when its shape isn't drawn.</summary>
+    private static PlateSpan? Extent(EndProfile profile, PlateSpan? plate)
+    {
+        if ((profile.Outline ?? profile.GroundLine)?.Tessellate().Bounds is not { IsEmpty: false } bounds) return null;
+        var extent = new PlateSpan(bounds.Min.X, bounds.Max.X);
+        return plate is { } given ? extent.Intersect(given) : extent;
+    }
+
+    private static bool IsOneWithinTheOther(PlateSpan? first, PlateSpan? second, double tolerance) =>
+        first is not { } a || second is not { } b || a.From >= b.From - tolerance && a.To <= b.To + tolerance || b.From >= a.From - tolerance && b.To <= a.To + tolerance;
 
     /// <summary>The indexes in <see cref="EndProfile.ScrewHoles"/> of the mandatory joint bolt holes of <paramref name="profile"/>.</summary>
     private static List<int> MandatoryJointBoltIndexes(EndProfile profile) =>

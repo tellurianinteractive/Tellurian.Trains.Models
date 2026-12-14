@@ -148,6 +148,23 @@ public static class ModuleGeometry
     }
 
     /// <summary>
+    /// Where a module is joined at <paramref name="exit"/>: the middle of its tracks on the joint face, heading out of the module. Two
+    /// modules meet with their tracks in line, wherever the tracks are on the end plates, which can then be offset sideways: a track isn't
+    /// always in the middle of its end profile. The tracks are those of the end profile, as built at the exit, or without one
+    /// those drawn to the end plate. The exit's own pose when there are none.
+    /// </summary>
+    public static Pose JoinPose(ModuleDrawing drawing, ModuleExit exit, Func<Guid, EndProfile?> endProfiles)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(exit);
+        ArgumentNullException.ThrowIfNull(endProfiles);
+        var offsets = exit.EndProfileFrom(endProfiles) is { } profile
+            ? [.. profile.Tracks.Select(t => exit.Orientation == ProfileOrientation.Mirrored ? -t.Offset : t.Offset)]
+            : TrackAlignment.TracksAt(drawing, exit, profile: null).Select(t => t.Offset).ToList();
+        return offsets.Count == 0 ? exit.Pose : exit.Pose with { Position = exit.Pose.Position + exit.Pose.Left * ((offsets.Min() + offsets.Max()) / 2) };
+    }
+
+    /// <summary>
     /// The part of the exit's end profile that is on its drawn end plate, in the end view X of the profile as built at the
     /// exit; null when the exit has a plate of its own, which has all of the profile.
     /// </summary>

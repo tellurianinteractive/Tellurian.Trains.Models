@@ -140,6 +140,8 @@ public sealed class LayoutPlacementTests
         Designation = designation,
         Scale = "H0",
         Tracks = [.. offsets.Select(o => new EndProfileTrack { Offset = o, Gauges = [16.5] })],
+        GroundLine = PathDrawing.Polyline([new(-250, -4), new(250, -4)]),
+        ScrewHoles = [new(new(-100, -56), 12), new(new(100, -56), 12)],
     };
 
     private static PlacedModule Straight(LayoutDrawing plan, string name, EndProfile? profile = null) =>

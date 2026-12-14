@@ -4,8 +4,8 @@ namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
 /// Places the modules of a <see cref="LayoutDrawing"/> in its locality (<c>LayoutsLayerSurvey.md</c> 2.8, the engine): each
-/// connected group from its <see cref="Anchor"/>, module by module across the joints of its lines, exit against exit
-/// (<see cref="Join.PlacementFor"/>). A <see cref="Line.EndAt"/> joint doesn't place a module: it closes a loop or a
+/// connected group from its <see cref="Anchor"/>, module by module across the joints of its lines, with the tracks in line
+/// (<see cref="ModuleGeometry.JoinPose"/>, <see cref="Join.PlacementFor"/>). A <see cref="Line.EndAt"/> joint doesn't place a module: it closes a loop or a
 /// rejoining line, and its gap is measured (<see cref="Join.Gap"/>).
 /// </summary>
 public static class LayoutDrawingExtensionsForPlacement
@@ -20,7 +20,7 @@ public static class LayoutDrawingExtensionsForPlacement
             var joins = new LineJoins(layout, log);
             var placements = new Dictionary<int, Transform>();
             foreach (var mainLine in layout.MainLines) PlaceGroup(plan, joins, log, mainLine, placements);
-            var closures = Closures(plan.Settings, joins, log, placements);
+            var closures = Closures(plan, joins, log, placements);
             var joints = LineJoints.JointChecks(layout, joins);
             foreach (var joint in joints)
             {
@@ -46,12 +46,12 @@ public static class LayoutDrawingExtensionsForPlacement
                 {
                     var exit = ExitReference.To(moduleId, place);
                     if (!joins.TryGet(exit, out var join) || join.IsClosing || placements.ContainsKey(join.Other.ModuleId)) continue;
-                    if (DrawnPose(joins, exit) is not { } from)
+                    if (JoinPose(plan, joins, exit) is not { } from)
                     {
                         log.Report(new(LineProblemCode.ExitNotDrawn, exit.ModuleId, exit.Place));
                         continue;
                     }
-                    if (DrawnPose(joins, join.Other) is not { } to)
+                    if (JoinPose(plan, joins, join.Other) is not { } to)
                     {
                         log.Report(new(LineProblemCode.ExitNotDrawn, join.Other.ModuleId, join.Other.Place));
                         continue;
@@ -65,23 +65,23 @@ public static class LayoutDrawingExtensionsForPlacement
             log.Report(new(LineProblemCode.ModuleNotPlaced, moduleId));
     }
 
-    private static List<ClosureCheck> Closures(LayoutDrawingSettings settings, LineJoins joins, LineProblemLog log, Dictionary<int, Transform> placements)
+    private static List<ClosureCheck> Closures(LayoutDrawing plan, LineJoins joins, LineProblemLog log, Dictionary<int, Transform> placements)
     {
         var closures = new List<ClosureCheck>();
         foreach (var (first, join) in joins.Forward.Where(j => j.Value.IsClosing))
         {
             var second = join.Other;
             if (!placements.TryGetValue(first.ModuleId, out var a) || !placements.TryGetValue(second.ModuleId, out var b)) continue;
-            if (DrawnPose(joins, first) is not { } poseA || DrawnPose(joins, second) is not { } poseB) continue;
+            if (JoinPose(plan, joins, first) is not { } poseA || JoinPose(plan, joins, second) is not { } poseB) continue;
             var gap = Join.Gap(a.Apply(poseA), b.Apply(poseB));
-            var isWithin = gap.IsWithin(settings.JointGap, settings.JointAngle);
+            var isWithin = gap.IsWithin(plan.Settings.JointGap, plan.Settings.JointAngle);
             if (!isWithin) log.Report(new(LineProblemCode.ClosureGapTooLarge, first.ModuleId, first.Place));
             closures.Add(new(first, second, gap, isWithin));
         }
         return closures;
     }
 
-    /// <summary>The pose of the exit in its module's drawing; null when the drawing has no such exit.</summary>
-    private static Pose? DrawnPose(LineJoins joins, ExitReference exit) =>
-        exit.Place.In(joins.Modules[exit.ModuleId].Module.Drawing)?.Pose;
+    /// <summary>Where the module is joined at the exit, in its drawing; null when the drawing has no such exit.</summary>
+    private static Pose? JoinPose(LayoutDrawing plan, LineJoins joins, ExitReference exit) =>
+        joins.Modules[exit.ModuleId].Module.Drawing is var drawing && exit.Place.In(drawing) is { } drawn ? ModuleGeometry.JoinPose(drawing, drawn, plan.Layout.FindEndProfile) : null;
 }

@@ -6,23 +6,18 @@ namespace Tellurian.Trains.Models.Drawings;
 /// How the tracks of two module ends line up where they are joined, worked out when the ends can't be compared by their end
 /// profiles because one or both has none (<see cref="ModuleExit.EndProfile"/>), such as at an internal end plate
 /// (<see cref="ModuleEndPlate.IsInternal"/>). An end with an end profile has its tracks; one without has the tracks drawn
-/// to its end plate, at the angles they are drawn. The tracks line up when both ends have as many, each meets one of the
-/// other's at the same place within the joint tolerance and runs on at the same angle: a double track keeps its distance
-/// c/c, and a single track meets the other end's track. Shown purple in a layout drawing.
+/// to its end plate. Only the gauge and position of the tracks matter (decided 2026-12-14). The modules are joined with the middle of
+/// their tracks in line (<see cref="ModuleGeometry.JoinPose"/>), so the tracks line up when both ends have as many, a double
+/// track has the same distance c/c, and tracks that meet share a gauge, when both gauges are known. Tracks are always square to
+/// the end plate, so a drawing where one is a little off isn't a difference. Shown purple in a layout drawing.
 /// </summary>
 /// <param name="IsAligned">Whether the tracks line up.</param>
 /// <param name="TracksAtFirst">The number of tracks at the first end.</param>
 /// <param name="TracksAtSecond">The number of tracks at the second end.</param>
 /// <param name="LargestOffset">The largest distance between two tracks that meet, mm; 0 when the counts differ or there are none.</param>
-/// <param name="LargestAngle">The largest difference in angle between two tracks that meet, degrees; 0 when the counts differ or there are none.</param>
+/// <param name="LargestAngle">The largest difference in angle between two tracks that meet, degrees, as drawn; for information only. 0 when the counts differ or there are none.</param>
 public sealed record TrackAlignment(bool IsAligned, int TracksAtFirst, int TracksAtSecond, double LargestOffset, double LargestAngle)
 {
-    /// <summary>
-    /// Two tracks that meet run on at the same angle when they differ by no more than this, degrees: at an oblique joint
-    /// a larger kink would be seen, and felt by a train.
-    /// </summary>
-    public const double AngleTolerance = 1.0;
-
     /// <summary>
     /// How the tracks at <paramref name="first"/> and <paramref name="second"/> line up when the two exits are joined face
     /// to face, each with its end profile (null when it has none or it isn't available).
@@ -34,9 +29,9 @@ public sealed record TrackAlignment(bool IsAligned, int TracksAtFirst, int Track
     /// <param name="tolerance">How far apart two tracks may meet, mm.</param>
     public static TrackAlignment Of((ModuleDrawing Drawing, ModuleExit Exit) first, EndProfile? firstProfile, (ModuleDrawing Drawing, ModuleExit Exit) second, EndProfile? secondProfile, double tolerance)
     {
-        var a = TracksAt(first.Drawing, first.Exit, firstProfile);
+        var a = FromTheirMiddle(TracksAt(first.Drawing, first.Exit, firstProfile));
         // Face to face, the second end's left is the first end's right: its offsets change sign, its angles don't.
-        var b = TracksAt(second.Drawing, second.Exit, secondProfile).Select(t => new EndTrack(-t.Offset, t.Angle)).ToList();
+        var b = FromTheirMiddle(TracksAt(second.Drawing, second.Exit, secondProfile)).Select(t => t with { Offset = -t.Offset }).ToList();
         if (a.Count != b.Count || a.Count == 0) return new(false, a.Count, b.Count, 0, 0);
         double largestOffset = 0, largestAngle = 0;
         var unmatched = new List<EndTrack>(b);
@@ -49,10 +44,17 @@ public sealed record TrackAlignment(bool IsAligned, int TracksAtFirst, int Track
             var angle = Math.Abs((nearest.Angle - track.Angle).Signed.Degrees);
             largestOffset = Math.Max(largestOffset, offset);
             largestAngle = Math.Max(largestAngle, angle);
-            if (offset > tolerance || angle > AngleTolerance) isAligned = false;
+            if (offset > tolerance || !SharesAGauge(nearest, track, tolerance)) isAligned = false;
         }
         return new(isAligned, a.Count, b.Count, largestOffset, largestAngle);
     }
+
+    private static List<EndTrack> FromTheirMiddle(IReadOnlyList<EndTrack> tracks) =>
+        tracks.Count == 0 ? [] : (tracks.Min(t => t.Offset) + tracks.Max(t => t.Offset)) / 2 is var middle ? [.. tracks.Select(t => t with { Offset = t.Offset - middle })] : [];
+
+    /// <summary>Whether trains of some gauge can pass from one track to the other; a gauge that isn't stated can't be compared.</summary>
+    private static bool SharesAGauge(EndTrack a, EndTrack b, double tolerance) =>
+        a.Gauges is not { Count: > 0 } gauges || b.Gauges is not { Count: > 0 } others || gauges.Any(g => others.Any(o => Math.Abs(g - o) <= tolerance));
 
     /// <summary>
     /// The tracks at <paramref name="exit"/>, in its end view X (positive towards the right as seen from outside) with the
@@ -64,21 +66,25 @@ public sealed record TrackAlignment(bool IsAligned, int TracksAtFirst, int Track
     {
         ArgumentNullException.ThrowIfNull(drawing);
         ArgumentNullException.ThrowIfNull(exit);
-        if (profile is not null) return [.. profile.Oriented(exit.Orientation).Tracks.Select(t => new EndTrack(t.Offset, Angle.Zero)).OrderBy(t => t.Offset)];
+        if (profile is not null) return [.. profile.Oriented(exit.Orientation).Tracks.Select(t => new EndTrack(t.Offset, Angle.Zero) { Gauges = t.Gauges }).OrderBy(t => t.Offset)];
         var (centre, halfWidth) = exit.PlateId is { } id && drawing.EndPlate(id) is { } plate ? (plate.Pose.Position, plate.Width / 2) : (exit.Pose.Position, double.PositiveInfinity);
         var tracks = new List<EndTrack>();
-        foreach (var point in drawing.TrackElements.Where(e => e is not BufferStop && !e.IsFutureExtension).SelectMany(e => e.ConnectionPoints()))
+        foreach (var (point, gauges) in drawing.TrackElements.Where(e => e is not BufferStop && !e.IsFutureExtension).SelectMany(e => e.ConnectionPoints().Select(p => (Point: p, e.Gauges))))
         {
             var fromCentre = point.Position - centre;
             if (Math.Abs(fromCentre.Dot(exit.Pose.Forward)) > TrackNetwork.JoinTolerance || Math.Abs(fromCentre.Dot(exit.Pose.Left)) > halfWidth + TrackNetwork.JoinTolerance) continue;
             if (point.Forward.Dot(exit.Pose.Forward) <= 0) continue;
             var offset = (point.Position - exit.Pose.Position).Dot(exit.Pose.Left);
             if (tracks.Exists(t => Math.Abs(t.Offset - offset) <= TrackNetwork.JoinTolerance)) continue;
-            tracks.Add(new(offset, (point.Heading - exit.Pose.Heading).Signed));
+            tracks.Add(new(offset, (point.Heading - exit.Pose.Heading).Signed) { Gauges = gauges });
         }
         return [.. tracks.OrderBy(t => t.Offset)];
     }
 }
 
 /// <summary>A track at a module end: where it is in the end's end view X, mm, and the angle it runs out at from the end's heading.</summary>
-public readonly record struct EndTrack(double Offset, Angle Angle);
+public readonly record struct EndTrack(double Offset, Angle Angle)
+{
+    /// <summary>The gauges of the track, mm; null or empty when they aren't stated.</summary>
+    public IReadOnlyList<double>? Gauges { get; init; }
+}
