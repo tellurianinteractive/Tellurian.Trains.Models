@@ -1,8 +1,17 @@
 # Release notes
 
-## Release 1.4.2
+## Release 1.5.0
 
-Released 2026-12-14.
+Released 2026-12-15.
+
+### Timetables
+
+- **Topology diagram of a layout** (`TopologyDiagram`, moved from the Timetable Planner), so that the Planner and Train Dispatch
+  draw the same map. `TopologyDiagram.Build(timetable)` places every operation location once (`TopologyNode`, with where its
+  signature goes, `TopologyLabelSide`) and every track stretch between them (`TopologySection`, with its number of tracks and
+  the colours of the timetable stretches running over it). The longest timetable stretch runs along the top row and the rest
+  hang from it; a location the planner has moved (`TopologyPosition`) stays where it was put. `TopologyDiagram.Snap` gives
+  where a dragged location may be dropped.
 
 ### Drawings
 
