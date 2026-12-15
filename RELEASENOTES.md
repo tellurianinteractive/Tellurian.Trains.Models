@@ -1,5 +1,14 @@
 # Release notes
 
+## Release 1.6.1
+
+Released 2026-12-15.
+
+### Drawings
+
+- `ModuleView` writes each end's label (`ModuleExit.Label`, A, B, C …) inside the module beyond the end profile's name, so
+  that the ends can be told apart where a layout drawing names them by their letters.
+
 ## Release 1.6.0
 
 Released 2026-12-15.

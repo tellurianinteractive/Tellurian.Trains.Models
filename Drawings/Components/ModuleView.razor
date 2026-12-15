@@ -132,13 +132,20 @@ else
             }
             @if (Show(ModuleLayers.Exits))
             {
-                @* The end profile's short name along the plate, inside the module beyond the shading. Exit labels aren't drawn: they aren't marked on real modules. *@
+                @* The end profile's short name along the plate, inside the module beyond the shading, and beyond it the end's label,
+                   which the end is called by in a layout drawing. *@
                 @foreach (var exit in _drawing.Exits)
                 {
+                    var depth = 0.0;
                     @if (_profileNames.TryGetValue(exit.Label, out var name) && name.Text.Length > 0)
                     {
                         var nameSize = ProfileNameSize(name.Text, name.Width);
                         <WorldText At="exit.Pose.Position - exit.Pose.Forward * (name.Depth + nameSize)" Text="@name.Text" Size="nameSize" Rotation="exit.Pose.Heading + Angle.Quarter" FontWeight="bold" Class="md-label md-profile-name" />
+                        depth = name.Depth + nameSize * 2;
+                    }
+                    @if (!string.IsNullOrWhiteSpace(exit.Label))
+                    {
+                        <WorldText At="exit.Pose.Position - exit.Pose.Forward * (depth + EndLabelSize * EndLabelGap)" Text="@exit.Label" Size="EndLabelSize" Rotation="exit.Pose.Heading + Angle.Quarter" FontWeight="bold" Class="md-label md-end-label" />
                     }
                 }
             }
@@ -339,6 +346,15 @@ else
     private BoundingBox PrintBounds => _bounds.Including(PrintTitlePosition - new Vector(0, PrintTitleSize));
 
     private double MarkerSize => Math.Max(Math.Max(_bounds.Width, _bounds.Height) * MarkerSizePerExtent, MinimumMarkerSize);
+
+    /// <summary>An end's label: the marker size, but at most <see cref="EndLabelMaximumSize"/>.</summary>
+    private double EndLabelSize => Math.Min(MarkerSize, EndLabelMaximumSize);
+
+    /// <summary>The largest text height of an end's label, mm.</summary>
+    private const double EndLabelMaximumSize = 50;
+
+    /// <summary>How far an end's label is beyond what is drawn before it, in its own text heights.</summary>
+    private const double EndLabelGap = 1.2;
 
     /// <summary>A track's designation: the marker size, but at most <see cref="TrackLabelMaximumSize"/>.</summary>
     private double TrackLabelSize => Math.Min(MarkerSize, TrackLabelMaximumSize);
