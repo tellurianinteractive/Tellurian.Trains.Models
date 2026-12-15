@@ -95,4 +95,17 @@ public class ModuleDrawingTests
         CollectionAssert.AreEqual(new[] { 1, 2 }, stops.TrackElements.Select(e => e.Id).ToArray());
         CollectionAssert.AreEqual(new[] { 3, 1 }, read.TrackElements.Select(e => e.Id).ToArray());
     }
+
+    [TestMethod]
+    public void TheNumberOfLegsIsWrittenAndReadOnlyWhenGiven()
+    {
+        var json = JsonSerializer.Serialize(new ModuleDrawing { NumberOfLegs = 2 }, DrawingJsonContext.Default.ModuleDrawing);
+        var read = JsonSerializer.Deserialize(json, DrawingJsonContext.Default.ModuleDrawing)!;
+        var none = JsonSerializer.Serialize(new ModuleDrawing(), DrawingJsonContext.Default.ModuleDrawing);
+
+        Assert.AreEqual(2, read.NumberOfLegs);
+        Assert.IsFalse(read.IsEmpty);
+        Assert.DoesNotContain("numberOfLegs", none);
+        Assert.IsTrue(new ModuleDrawing().IsEmpty);
+    }
 }

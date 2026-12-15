@@ -57,6 +57,12 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
     /// <summary>Set while the drawing is as auto-draw generated it (MD-20); null once edited by hand.</summary>
     public AutoDrawRecord? AutoDraw { get; set; }
 
+    /// <summary>
+    /// The number of legs the module stands on, of all its sections together, as its owner gives it; null when it isn't
+    /// given, and then it is estimated (<see cref="ModuleLegs"/>).
+    /// </summary>
+    public int? NumberOfLegs { get; set; }
+
     /// <summary>The kind of module, from the number of exits; not stored.</summary>
     [JsonIgnore]
     public ModuleKind Kind => Exits.Count switch
@@ -161,7 +167,7 @@ public sealed class ModuleDrawing : LayoutPart, IJsonOnSerializing, IJsonOnDeser
         Exits.Count == 0 && EndPlates.Count == 0 && MainPath is null && Sides.Count == 0 && Sections.Count == 0 && InternalJoints.Count == 0
         && TrackElements.Count == 0 && CrossingSlips.Count == 0
         && OperatorSpaces.Count == 0 && PublicSides.Count == 0 && DuckUnderAreas.Count == 0 && Labels.Count == 0
-        && RegistryMeasures is null && AutoDraw is null && ExtensionData is null;
+        && RegistryMeasures is null && AutoDraw is null && NumberOfLegs is null && ExtensionData is null;
 
     /// <summary>A copy with copies of what the drawing owns: its lists, end plates, exits, sides, sections, joints and track elements.</summary>
     public override ModuleDrawing Copy()

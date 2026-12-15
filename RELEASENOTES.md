@@ -1,5 +1,16 @@
 # Release notes
 
+## Release 1.6.0
+
+Released 2026-12-15.
+
+### Drawings
+
+- **Number of legs of a module** (`ModuleDrawing.NumberOfLegs`, written as `numberOfLegs` only when given) and the rules for
+  it (`ModuleLegs`): a module stands on its own on three legs or more, and two modules joined to each other with fewer than
+  two each can't stand (`ModuleLegs.TooFewTogether`). Where the number isn't given it is estimated (`ModuleLegs.Estimate`):
+  none for a duck-under or a module shorter than 500 mm, otherwise four. Older readers ignore it.
+
 ## Release 1.5.0
 
 Released 2026-12-15.
