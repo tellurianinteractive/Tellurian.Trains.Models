@@ -16,7 +16,8 @@ public enum StationTrackProblemCode
     /// <summary>A track element refers to a track that isn't in the list.</summary>
     UnknownTrack,
 
-    /// <summary>The module has tracks in its list, but a track element belongs to none of them.</summary>
+    /// <summary>No longer reported: a track element needn't be part of a track of the list (decided 2026-12-15).</summary>
+    [Obsolete("Not reported since 1.6.2: a track element needn't be part of a track of the list.")]
     ElementWithoutTrack,
 
     /// <summary>No track element belongs to the track, so its length can't be worked out.</summary>
@@ -30,8 +31,9 @@ public enum StationTrackProblemCode
 public sealed record StationTrackProblem(StationTrackProblemCode Code, int? TrackId = null, int? ElementId = null);
 
 /// <summary>
-/// Checks a module's list of tracks against its drawing (spec MD-8). A turnout, crossing or double slip is shared by
-/// the tracks that meet in it and refers to one of them; that isn't a problem.
+/// Checks a module's list of tracks against its drawing (spec MD-8). A track needs track elements, but a track element
+/// needn't be part of a track: tracks such as sidings may be left out of the list (decided 2026-12-15). A turnout,
+/// crossing or double slip is shared by the tracks that meet in it and refers to one of them; that isn't a problem.
 /// </summary>
 public static class StationTrackValidation
 {
@@ -59,14 +61,7 @@ public static class StationTrackValidation
 
         foreach (var element in drawing.TrackElements)
         {
-            if (element.StationTrackId is { } id)
-            {
-                if (!ids.Contains(id)) problems.Add(new(StationTrackProblemCode.UnknownTrack, id, element.Id));
-            }
-            else if (tracks.Count > 0 && element is not (BufferStop or Turntable))
-            {
-                problems.Add(new(StationTrackProblemCode.ElementWithoutTrack, ElementId: element.Id));
-            }
+            if (element.StationTrackId is { } id && !ids.Contains(id)) problems.Add(new(StationTrackProblemCode.UnknownTrack, id, element.Id));
         }
 
         var network = new TrackNetwork(drawing);

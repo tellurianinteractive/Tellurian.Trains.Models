@@ -1,5 +1,14 @@
 # Release notes
 
+## Release 1.6.2
+
+Released 2026-12-15.
+
+### Drawings
+
+- `StationTrackValidation` no longer reports a track element that is part of no track of the list: a track needs track
+  elements, but a track element needn't be part of a track. `StationTrackProblemCode.ElementWithoutTrack` is obsolete.
+
 ## Release 1.6.1
 
 Released 2026-12-15.
