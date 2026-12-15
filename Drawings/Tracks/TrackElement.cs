@@ -47,8 +47,10 @@ public abstract class TrackElement : LayoutPart
     public bool IsNarrowGauge { get; set; }
 
     /// <summary>
-    /// Track for a future extension of the module, e.g. a siding to be continued on a module not yet built: where it ends at
-    /// an end plate it needs no end profile, and end profiles aren't matched to it. Drawn dashed. Written only when true.
+    /// The track's end at an end plate isn't joined to other modules, e.g. a siding to be continued on a module not yet built: it
+    /// needs no end profile there, end profiles aren't matched to it, and it doesn't count when two modules are joined. The track
+    /// itself is there, and is drawn as any other, with a cross at that end (<see cref="ModuleGeometry.EndsNotJoined"/>).
+    /// Written only when true.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsFutureExtension { get; set; }

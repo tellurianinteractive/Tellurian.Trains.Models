@@ -36,10 +36,13 @@
         stroke-linecap: round;
     }
 
-    /* Track for a future extension of the module. */
-    .md-track.future {
-        stroke-dasharray: 20 12;
-    }
+/* The end of a track that isn't joined to other modules: a cross inside the end plate. */
+.md-end-not-joined {
+    fill: none;
+    stroke: #1d232b;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
 
 /* A turntable's pit: a circle in the track colour, faintly filled, that the tracks end on. */
 .md-turntable {

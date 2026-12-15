@@ -218,6 +218,24 @@ public sealed class EndPlateTests
         Assert.AreEqual(20, exit.Pose.Position.Y, Precision);
     }
 
+    // A track from the plate into the module: only its end at the plate is marked, heading out of the module, and only when marked.
+    [TestMethod]
+    public void TheEndOfATrackThatIsNotJoinedIsMarkedAtItsPlate()
+    {
+        var plate = Plate();
+        var track = new StraightTrack { Id = 1, Start = new(new Point(0, 100), Angle.Zero), Length = 1000 };
+        var drawing = new ModuleDrawing { EndPlates = [plate], TrackElements = [track] };
+        var plates = ModuleGeometry.AvailablePlates(drawing, null);
+        Assert.IsEmpty(ModuleGeometry.EndsNotJoined(drawing, plates));
+
+        track.IsFutureExtension = true;
+
+        var end = ModuleGeometry.EndsNotJoined(drawing, plates).Single();
+        Assert.AreEqual(0, end.Position.X, Precision);
+        Assert.AreEqual(100, end.Position.Y, Precision);
+        Assert.AreEqual(Angle.Half, end.Heading);
+    }
+
     [TestMethod]
     public void TrackBeyondThePlateIsFound()
     {

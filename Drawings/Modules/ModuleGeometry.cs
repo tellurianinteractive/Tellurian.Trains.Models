@@ -80,6 +80,19 @@ public static class ModuleGeometry
             .Where(end => !extensions.Exists(x => x.IsCloseTo(end, TrackNetwork.JoinTolerance)))];
     }
 
+    /// <summary>
+    /// The ends at <paramref name="plates"/> of tracks that aren't joined to other modules there
+    /// (<see cref="TrackElement.IsFutureExtension"/>), heading out of the module: where a drawing marks them.
+    /// </summary>
+    public static IReadOnlyList<Pose> EndsNotJoined(ModuleDrawing drawing, IReadOnlyList<EndPlate> plates)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(plates);
+        return [.. FutureExtensionEnds(drawing)
+            .Select(end => plates.FirstOrDefault(p => Measure.PointToSegment(end, p.LeftCorner, p.RightCorner) <= TrackNetwork.JoinTolerance) is { } plate ? new Pose(end, plate.Pose.Heading) : default(Pose?))
+            .OfType<Pose>()];
+    }
+
     /// <summary>The ends of the routes of the drawing's tracks for a future extension (<see cref="TrackElement.IsFutureExtension"/>).</summary>
     internal static List<Point> FutureExtensionEnds(ModuleDrawing drawing) =>
         [.. drawing.TrackElements.Where(t => t.IsFutureExtension).SelectMany(t => t.Routes()).SelectMany(r => new[] { r.Start, r.End })];

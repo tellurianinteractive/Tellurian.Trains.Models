@@ -1,5 +1,14 @@
 # Release notes
 
+## Release 1.4.2
+
+Released 2026-12-14.
+
+### Drawings
+
+- A track marked as `TrackElement.IsFutureExtension` is drawn as any other track, since it is there, with a cross at its end at
+  the end plate, which isn't joined to other modules (`ModuleGeometry.EndsNotJoined`). Before, all of it was dashed.
+
 ## Release 1.4.1
 
 Released 2026-12-14.

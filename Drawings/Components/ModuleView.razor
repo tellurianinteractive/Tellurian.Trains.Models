@@ -100,6 +100,10 @@ else
                             <line class="md-turntable-track-angle" x1="@SvgPath.Number(inner.X)" y1="@SvgPath.Number(inner.Y)" x2="@SvgPath.Number(outer.X)" y2="@SvgPath.Number(outer.Y)" />
                         }
                     }
+                    @foreach (var end in ModuleGeometry.EndsNotJoined(_drawing, _plates))
+                    {
+                        <path class="md-end-not-joined" d="@EndCross(end)" />
+                    }
                     @* A crossing's slips: a bar in each obtuse angle where a train can turn from one track to the other. *@
                     @foreach (var (start, end) in _slipBars)
                     {
@@ -517,13 +521,19 @@ else
         return box.Inflated(Math.Max(Math.Max(box.Width, box.Height) * MarginPerExtent, MinimumMarkerSize * 3));
     }
 
-    /// <summary>The class of a track: narrow gauge in a lighter tint, a future extension dashed.</summary>
+    /// <summary>The class of a track: narrow gauge in a lighter tint.</summary>
     private string TrackClass(TrackElement track) =>
-        (TrackGauges.IsNarrow(track, (Standard ?? Module?.Standard)?.Scale), track.IsFutureExtension) switch
-        {
-            (true, true) => "md-track narrow future",
-            (true, false) => "md-track narrow",
-            (false, true) => "md-track future",
-            _ => "md-track",
-        };
+        TrackGauges.IsNarrow(track, (Standard ?? Module?.Standard)?.Scale) ? "md-track narrow" : "md-track";
+
+    /// <summary>Half the size of the cross at a track's end that isn't joined to other modules, mm.</summary>
+    public const double EndCrossSize = 14;
+
+    /// <summary>The cross at a track's end that isn't joined to other modules, just inside the end plate.</summary>
+    public static string EndCross(Pose end)
+    {
+        var middle = end.Position - end.Forward * EndCrossSize;
+        var (a, b) = ((end.Forward + end.Left) * EndCrossSize, (end.Forward - end.Left) * EndCrossSize);
+        string At(Vector offset) => $"{SvgPath.Number((middle + offset).X)} {SvgPath.Number((middle + offset).Y)}";
+        return $"M {At(a)} L {At(-a)} M {At(b)} L {At(-b)}";
+    }
 }
