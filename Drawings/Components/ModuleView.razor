@@ -154,7 +154,7 @@ else
                 <WorldText At="placement.Title" Text="@moduleName.Title" Size="placement.TitleSize" Rotation="placement.Rotation" FontWeight="bold" Class="md-label md-module-name" />
                 @if (placement.Subtitle is { } ownerAt && placement.SubtitleSize is { } ownerSize)
                 {
-                    <WorldText At="ownerAt" Text="@moduleName.Owner" Size="ownerSize" Rotation="placement.Rotation" Class="md-label md-module-owner" />
+                    <WorldText At="ownerAt" Text="@moduleName.Subtitle" Size="ownerSize" Rotation="placement.Rotation" Class="md-label md-module-owner" />
                 }
             }
             @if (Show(ModuleLayers.Measures) && _dimensions is { } measures)

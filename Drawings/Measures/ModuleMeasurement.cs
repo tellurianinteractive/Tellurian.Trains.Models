@@ -15,12 +15,14 @@ public static class ModuleMeasurement
         ArgumentNullException.ThrowIfNull(endProfiles);
 
         var main = drawing.MainPath?.ToPath();
+        // Without a main path, length and gradient are measured along the tracks between the end plates.
+        var measured = main ?? ModuleTrackPath.AlongTracks(drawing);
         var lines = main?.Segments.OfType<LineSegment>().ToList() ?? [];
         var arcs = main?.Segments.OfType<ArcSegment>().ToList() ?? [];
-        var (heightDifference, gradient) = Ramp(drawing.Exits, main);
+        var (heightDifference, gradient) = Ramp(drawing.Exits, measured);
         return new()
         {
-            Length = main?.Length,
+            Length = measured?.Length,
             Straight = main is null ? null : lines.Sum(l => l.Length),
             Angle = main is null ? null : arcs.Sum(a => Math.Abs(a.SweepDegrees)),
             Radius = arcs.Count > 0 && arcs.All(a => Math.Abs(a.Radius - arcs[0].Radius) < Tolerance.Length) ? arcs[0].Radius : null,

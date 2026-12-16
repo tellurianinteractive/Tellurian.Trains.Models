@@ -87,6 +87,13 @@ public sealed record AutoDrawParameters : ExtensibleRecord
     /// <summary>New, not in the Registry.</summary>
     public WideningSide WideningSide { get; init; }
 
+    /// <summary>
+    /// New, not in the Registry. Whether the long sides of a curve follow it or run straight between its ends; curved
+    /// when not stated.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public CurveSides CurveSides { get; init; }
+
     /// <summary>New, not in the Registry. The angle at which a widened body runs out from the end plate.</summary>
     public double TaperAngle { get; init; } = 45;
 }

@@ -7,17 +7,24 @@ namespace Tellurian.Trains.Models.Drawings.Tests;
 public sealed class ModuleNameLabelTests
 {
     private const double TrackHalfWidth = 15;
-    private static readonly ModuleNameText WithOwner = new("SFjä 7900", "Stefan Fjällemark");
-    private static readonly ModuleNameText TitleOnly = new("SFjä 7900", null);
+    private static readonly ModuleNameText WithSubtitle = new("Tellby", "SFjä 7900");
+    private static readonly ModuleNameText TitleOnly = new("Tellby", null);
 
-    private static ModuleNamePlacement Place(Module module, double screenDegrees, bool withOwner = true) =>
-        ModuleNameLabel.Place(module.Drawing, withOwner ? WithOwner : TitleOnly, new(screenDegrees), TrackHalfWidth);
+    private static ModuleNamePlacement Place(Module module, double screenDegrees, bool withSubtitle = true) =>
+        ModuleNameLabel.Place(module.Drawing, withSubtitle ? WithSubtitle : TitleOnly, new(screenDegrees), TrackHalfWidth);
 
     [TestMethod]
-    public void FremoDesignationIsWrittenInsteadOfTheNameAndWithoutTheOwners()
+    public void TheDesignationIsWrittenUnderTheNameInsteadOfTheOwners()
     {
-        var module = TestModules.Straight().With(c => { c.Name = "Tellby"; c.Number = 7900; c.Prefix = "SFjä"; c.ModuleOwners = "Stefan Fjällemark"; });
-        Assert.AreEqual(new ModuleNameText("SFjä 7900", null), ModuleNameLabel.Text(module), "The prefix says who owns the module.");
+        var module = TestModules.Straight().With(c => { c.Name = " Tellby "; c.Number = 7900; c.Prefix = "SFjä"; c.ModuleOwners = "Stefan Fjällemark"; });
+        Assert.AreEqual(new ModuleNameText("Tellby", "SFjä 7900"), ModuleNameLabel.Text(module), "The prefix says who owns the module.");
+    }
+
+    [TestMethod]
+    public void WithoutANameTheDesignationIsTheTitle()
+    {
+        var module = TestModules.Straight().With(c => { c.Name = " "; c.Number = 7900; c.Prefix = "SFjä"; c.ModuleOwners = "Stefan Fjällemark"; });
+        Assert.AreEqual(new ModuleNameText("SFjä 7900", null), ModuleNameLabel.Text(module));
     }
 
     [TestMethod]
@@ -25,7 +32,7 @@ public sealed class ModuleNameLabelTests
     {
         var module = TestModules.Straight().With(c => { c.Name = "Tellby"; c.ModuleOwners = " Stefan Fjällemark, Module Club "; });
         Assert.AreEqual(new ModuleNameText("Tellby", "Stefan Fjällemark, Module Club"), ModuleNameLabel.Text(module));
-        Assert.IsNull(ModuleNameLabel.Text(module.With(c => c.ModuleOwners = " "))!.Owner);
+        Assert.IsNull(ModuleNameLabel.Text(module.With(c => c.ModuleOwners = " "))!.Subtitle);
     }
 
     [TestMethod]
@@ -35,6 +42,27 @@ public sealed class ModuleNameLabelTests
         Assert.AreEqual(new ModuleNameText("Tellby 7900", null), ModuleNameLabel.Text(module));
         Assert.AreEqual(new ModuleNameText("Tellby", null), ModuleNameLabel.Text(module.With(c => c.Number = null)));
         Assert.IsNull(ModuleNameLabel.Text(module.With(c => { c.Name = " "; c.Number = null; })));
+    }
+
+    [TestMethod]
+    public void OnACurveTheTextStaysInsideTheOutline()
+    {
+        var module = TestModules.Curve();
+        var text = new ModuleNameText("A rather long name of a curve", "Someone Withalongname");
+        var placement = ModuleNameLabel.Place(module.Drawing, text, Angle.Zero, TrackHalfWidth);
+        Assert.IsTrue(placement.IsInside);
+        var outline = new Polyline(module.Drawing.Sides.SelectMany(s => s.Path.ToPath().Tessellate().Points), isClosed: true);
+        Assert.IsTrue(ModuleNameLabel.TextBox(placement.Title, text.Title, placement.TitleSize, placement.Rotation).All(outline.Contains));
+    }
+
+    [TestMethod]
+    public void TextThatCantBeWrittenInsideTheModuleSaysSo()
+    {
+        var narrow = ModuleNameLabel.Place(TestModules.Straight().Drawing, new(new string('X', 200), null), Angle.Zero, TrackHalfWidth);
+        Assert.IsFalse(narrow.IsInside);
+        Assert.AreEqual(ModuleNameLabel.MinTitleSize, narrow.TitleSize, TestTolerance.Precision);
+        var withoutSides = TestModules.Straight().Drawing.With(d => d.Sides = []);
+        Assert.IsFalse(ModuleNameLabel.Place(withoutSides, TitleOnly, Angle.Zero, TrackHalfWidth).IsInside, "Without sides there is no outline to be inside.");
     }
 
     [TestMethod]
@@ -101,8 +129,8 @@ public sealed class ModuleNameLabelTests
     public void DoubleTrackIsKeptClear()
     {
         var module = TestModules.Transition();
-        var single = Place(TestModules.Straight(), 0, withOwner: false);
-        var doubleTrack = Place(module, 0, withOwner: false);
+        var single = Place(TestModules.Straight(), 0, withSubtitle: false);
+        var doubleTrack = Place(module, 0, withSubtitle: false);
         Assert.IsTrue(doubleTrack.Title.Y > single.Title.Y, "Beyond the outer track.");
     }
 
@@ -112,7 +140,7 @@ public sealed class ModuleNameLabelTests
         var module = TestModules.Curve();
         var main = module.Drawing.MainPath!.ToPath();
         var middle = main.PoseAt(main.Length / 2);
-        var placement = Place(module, 0, withOwner: false);
+        var placement = Place(module, 0, withSubtitle: false);
         var projection = main.Project(placement.Title);
         Assert.AreEqual(main.Length / 2, projection.Distance, Tolerance.Length, "Centred between the track ends.");
         Assert.AreEqual(middle.Heading.Signed.Degrees, placement.Rotation.Signed.Degrees, TestTolerance.Precision, "Along the track.");
@@ -127,7 +155,7 @@ public sealed class ModuleNameLabelTests
         var side = module.Drawing.Sides.SelectMany(s => s.Path.ToPath().Tessellate().Points).Max(p => p.Y);
         Assert.IsTrue(outerEdge <= side, "Inside the module.");
         Assert.IsTrue(outerEdge >= side - placement.TitleSize, "Fills the space up to the side.");
-        Assert.AreEqual(placement.TitleSize * ModuleNameLabel.OwnerPerTitleSize, placement.SubtitleSize!.Value, TestTolerance.Precision);
+        Assert.AreEqual(placement.TitleSize * ModuleNameLabel.SubtitlePerTitleSize, placement.SubtitleSize!.Value, TestTolerance.Precision);
     }
 
     [TestMethod]

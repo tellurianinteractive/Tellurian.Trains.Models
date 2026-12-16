@@ -83,6 +83,40 @@ public sealed class LayoutDrawingTests
     }
 
     [TestMethod]
+    public void AModuleLabelIsReadBackAsPlacedAndWrittenOnlyWhenSet()
+    {
+        var plan = Plan();
+        var tellby = plan.Layout.FindModule(1)!;
+        tellby.LabelPlacement = ModuleLabelPlacement.Floating;
+        tellby.LabelPosition = new(600, -400);
+        plan.Settings = plan.Settings with { LabelSize = 80 };
+
+        var written = Exporter.Write(plan, ExportOptions.Default);
+        var read = Read(written);
+
+        Assert.AreEqual(ModuleLabelPlacement.Floating, read.Layout.FindModule(1)!.LabelPlacement);
+        Assert.AreEqual(new Point(600, -400), read.Layout.FindModule(1)!.LabelPosition);
+        Assert.AreEqual(80, read.Settings.LabelSize);
+        Assert.AreEqual(ModuleLabelPlacement.Automatic, read.Layout.FindModule(2)!.LabelPlacement);
+        Assert.IsNull(read.Layout.FindModule(2)!.LabelPosition);
+        Assert.AreEqual(1, Count(written, "\"labelPlacement\""), "Written only for the module where it is set.");
+    }
+
+    [TestMethod]
+    public void AModuleWithAnotherLabelSharesItsModuleAndLeavesTheOriginalAsItWas()
+    {
+        var placed = Plan().Layout.FindModule(1)!;
+        var changed = placed.WithLabel(ModuleLabelPlacement.Floating, new(1, 2));
+        Assert.AreSame(placed.Module, changed.Module);
+        Assert.AreEqual(placed.Id, changed.Id);
+        Assert.AreEqual(new Point(1, 2), changed.LabelPosition);
+        Assert.AreEqual(ModuleLabelPlacement.Automatic, placed.LabelPlacement);
+        Assert.IsNull(placed.LabelPosition);
+    }
+
+    private static int Count(string text, string part) => (text.Length - text.Replace(part, "", StringComparison.Ordinal).Length) / part.Length;
+
+    [TestMethod]
     public void TheLayoutIsReadWithItsReferencesRestored()
     {
         var read = Read(Exporter.Write(Plan(), ExportOptions.Default));

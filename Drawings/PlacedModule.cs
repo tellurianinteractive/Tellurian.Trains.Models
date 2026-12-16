@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Tellurian.Trains.Models.Drawings.Geometry;
 
 namespace Tellurian.Trains.Models.Drawings;
 
@@ -22,11 +24,34 @@ public sealed class PlacedModule : LayoutPart
         set { field = value; if (value is not null) value.IsPlaced = true; }
     }
 
+    /// <summary>How the module's name is written in the layout drawing: on it, in a floating label, or as fits (HP-9).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ModuleLabelPlacement LabelPlacement { get; set; }
+
+    /// <summary>
+    /// Where the planner has put the module's floating label: its centre in the module's coordinates, so that it follows
+    /// the module when it moves; null when it is placed automatically, beside the module where it is free.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Point? LabelPosition { get; set; }
+
     /// <summary>
     /// What other systems keep about the module, with one entry per system, copied unchanged from its source, e.g. the
     /// Module Registry's module id. An import uses it to find the same module again.
     /// </summary>
     public Dictionary<string, JsonElement>? ExternalReferences { get; set; }
+
+    /// <summary>
+    /// A copy with the same module and the label written as given (HP-9): for an edited layout drawing, which shares the
+    /// modules with the one before it.
+    /// </summary>
+    public PlacedModule WithLabel(ModuleLabelPlacement placement, Point? position)
+    {
+        var copy = (PlacedModule)base.Copy();
+        copy.LabelPlacement = placement;
+        copy.LabelPosition = position;
+        return copy;
+    }
 
     /// <summary>A copy with a copy of the module.</summary>
     public override PlacedModule Copy()

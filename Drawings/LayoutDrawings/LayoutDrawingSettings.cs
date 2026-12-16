@@ -1,10 +1,13 @@
 namespace Tellurian.Trains.Models.Drawings;
 
-/// <summary>Tolerances and defaults of a layout drawing (HP-1, HP-18, VA-3, VA-7, VA-10). Whether ends fit is the layout's <see cref="LayoutDrawingContent.FitTolerances"/>.</summary>
+/// <summary>Tolerances and defaults of a layout drawing (HP-1, HP-9, HP-18, VA-3, VA-7, VA-10). Whether ends fit is the layout's <see cref="LayoutDrawingContent.FitTolerances"/>.</summary>
 public sealed record LayoutDrawingSettings : ExtensibleRecord
 {
     /// <summary>The width of a walking path that has none of its own, mm.</summary>
     public const double DefaultWalkingPathWidth = 600;
+
+    /// <summary>The height of the name in floating module labels when not set, mm (HP-9).</summary>
+    public const double DefaultLabelSize = 100;
 
     /// <summary>The largest position gap of a rejoining or closing joint that is still accepted, mm (VA-3).</summary>
     public double JointGap { get; init; } = 2;
@@ -23,4 +26,10 @@ public sealed record LayoutDrawingSettings : ExtensibleRecord
 
     /// <summary>The width of walking paths that have none of their own, mm (HP-18).</summary>
     public double WalkingPathWidth { get; init; } = DefaultWalkingPathWidth;
+
+    /// <summary>
+    /// The height of the name in a floating module label, mm (HP-9); the line under it is smaller. The same for all
+    /// modules, so that the names can be read when the whole layout is shown.
+    /// </summary>
+    public double LabelSize { get; init; } = DefaultLabelSize;
 }

@@ -1,5 +1,31 @@
 # Release notes
 
+## Release 1.7.0
+
+Released 2026-12-16.
+
+### Drawings
+
+- **The module's name on it** (`ModuleNameLabel.Text`): the name, with the designation (prefix and number, e.g.
+  *SFjä 7900*) under it instead of the owners when there is a prefix; without a prefix, the title with the owners under
+  it as before. A designation without a name is written alone. **Breaking:** the second line is
+  `ModuleNameText.Subtitle`, no longer `Owner`, and `ModuleNameLabel.OwnerPerTitleSize` is `SubtitlePerTitleSize`.
+- `ModuleNameLabel.Place` makes text smaller that would reach beyond the module's outline, as on a curve, and tells in
+  `ModuleNamePlacement.IsInside` whether it is inside it. `ModuleNameLabel.TextBox` gives the corners of a line of text.
+- **Routes within a module** (`ModuleTrackGraph`): the shortest way along its drawn tracks between end plates and station
+  tracks (`ModuleRouteEnd`), as a train runs it, never reversing and never turning more than 45° where tracks join; null
+  when there is no such route. A `ModuleRoute` has its centre line and the station tracks it runs along. Meant also for
+  telling which routes within a station are possible.
+- **A module without a main path is measured along its tracks** (`ModuleTrackPath`): its length and ramp gradient are
+  those of the shortest route from one of its two end plates to the other. Width, angle and radius are still measured
+  only from a main path. `ModuleNameLabel` centres the name on that route.
+- **Straight sides of curves** (`AutoDrawParameters.CurveSides`, written as `curveSides` only when `Straight`): the long
+  sides of a curve run straight between its ends instead of following it. Older readers ignore it.
+- **Floating module labels in layout drawings**: `PlacedModule.LabelPlacement` (`ModuleLabelPlacement`: automatic, on the
+  module or floating, written only when not automatic), `PlacedModule.LabelPosition` (the label's centre in the module's
+  coordinates, written only when set), `PlacedModule.WithLabel` (a copy with the same module) and
+  `LayoutDrawingSettings.LabelSize` (100 mm by default). Older readers ignore them.
+
 ## Release 1.6.2
 
 Released 2026-12-15.

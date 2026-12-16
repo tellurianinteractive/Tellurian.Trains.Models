@@ -169,7 +169,7 @@ public sealed partial class ReadOnlyViewTests
     }
 
     [TestMethod]
-    public async Task ModuleViewWritesTheFremoDesignationWithoutTheOwnerOnTheModule()
+    public async Task ModuleViewWritesTheFremoDesignationUnderTheNameInsteadOfTheOwner()
     {
         var module = Station().With(c => { c.Number = 7900; c.Prefix = "SFjä"; c.ModuleOwners = "Stefan Fjällemark"; });
         var html = await StaticRendering.RenderAsync<ModuleView>(new Dictionary<string, object?>
@@ -177,10 +177,11 @@ public sealed partial class ReadOnlyViewTests
             [nameof(Views.ModuleView.Module)] = module,
             [nameof(Views.ModuleView.EndProfiles)] = (Func<Guid, EndProfile?>)Catalogue.FindEndProfile,
         });
+        StringAssert.Contains(html, ">Station</text>");
         StringAssert.Contains(html, ">SFjä 7900</text>");
         Assert.DoesNotContain(">Stefan Fjällemark</text>", html, "The prefix says who owns the module.");
         Assert.AreEqual(1, Count(html, "md-module-name"));
-        Assert.AreEqual(0, Count(html, "md-module-owner"));
+        Assert.AreEqual(1, Count(html, "md-module-owner"));
     }
 
     [TestMethod]

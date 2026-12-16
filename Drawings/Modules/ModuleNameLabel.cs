@@ -3,9 +3,9 @@ using static Tellurian.Trains.Models.Drawings.ModuleExtensions;
 namespace Tellurian.Trains.Models.Drawings;
 
 /// <summary>
-/// The module's name written on its surface (MD-23): its title in the shared model, e.g. <c>SFjä 7900 Tellby</c>,
-/// with the names of its owners in smaller text under it when the title has no prefix; a prefix already says who owns
-/// the module (decided 2026-11-21). It runs along the track, centred between the track ends,
+/// The module's name written on its surface (MD-23): its name, e.g. <c>Tellby</c>, with its designation, e.g.
+/// <c>SFjä 7900</c>, in smaller text under it when it has a prefix and a number, and else the names of its owners: a
+/// prefix already says who owns the module (decided 2026-12-16; until then the designation was the title). It runs along the track, centred between the track ends,
 /// and is placed on the side of the track that is above it as the text is read on screen. So when a module is turned
 /// on screen, e.g. placed in a layout drawing, the text still reads upright and stays above the track.
 /// The text is as big as fits between the tracks and the module's side and within the module's length, up to a
@@ -19,8 +19,8 @@ public static class ModuleNameLabel
     /// <summary>The smallest title height, mm; used also when even that doesn't fit.</summary>
     public const double MinTitleSize = 15;
 
-    /// <summary>The height of the owners' names relative to the title.</summary>
-    public const double OwnerPerTitleSize = 0.6;
+    /// <summary>The height of the line under the title relative to the title.</summary>
+    public const double SubtitlePerTitleSize = 0.6;
 
     /// <summary>The space between the tracks, the text and the module's side, and between the lines, relative to the title size.</summary>
     public const double MarginPerTitleSize = 0.25;
@@ -33,21 +33,33 @@ public static class ModuleNameLabel
 
     private const int FitIterations = 4;
 
-    /// <summary>The lines to write, or null when the module has neither a designation nor a name.</summary>
+    /// <summary>How much smaller to try text that reaches beyond the outline, each step.</summary>
+    private const double ShrinkStep = 0.9;
+
+    /// <summary>
+    /// The lines to write, or null when the module has neither a designation nor a name. With a prefix and a number: the
+    /// name, with the designation under it, or the designation alone when there is no name. Otherwise: the module's
+    /// title (its name, with the number when it has one), with the owners under it.
+    /// </summary>
     public static ModuleNameText? Text(Module module)
     {
         ArgumentNullException.ThrowIfNull(module);
+        // The prefix in the designation already says who owns the module.
+        if (module.Designation is { } designation && !string.IsNullOrWhiteSpace(module.Prefix))
+            return string.IsNullOrWhiteSpace(module.Name) ? new(designation, null) : new(module.Name.Trim(), designation);
         var title = module.Title;
         if (title.Length == 0) return null;
-        // The prefix in the title already says who owns the module.
-        var hasPrefix = module.Designation is not null && !string.IsNullOrWhiteSpace(module.Prefix);
-        var owner = hasPrefix || string.IsNullOrWhiteSpace(module.ModuleOwners) ? null : module.ModuleOwners.Trim();
-        return new(title, owner);
+        var owners = string.IsNullOrWhiteSpace(module.ModuleOwners) ? null : module.ModuleOwners.Trim();
+        return new(title, owners);
     }
 
-    /// <summary>Where and how big to write <paramref name="text"/> on <paramref name="drawing"/>, in module coordinates.</summary>
+    /// <summary>
+    /// Where and how big to write <paramref name="text"/> on <paramref name="drawing"/>, in module coordinates: as big as
+    /// fits between the tracks and the side, within the module's length and inside its outline, at least
+    /// <see cref="MinTitleSize"/>. <see cref="ModuleNamePlacement.IsInside"/> tells whether it is within the outline.
+    /// </summary>
     /// <param name="drawing">The module's drawing.</param>
-    /// <param name="text">The name, and the owners when written.</param>
+    /// <param name="text">The name, and the line under it when written.</param>
     /// <param name="screenRotation">How much the module is turned on screen, counter-clockwise; zero in a module view.</param>
     /// <param name="trackHalfWidth">Half the width of a track, e.g. half the sleeper length, mm.</param>
     /// <param name="maxTitleSize">The largest title height, mm.</param>
@@ -59,29 +71,64 @@ public static class ModuleNameLabel
         var rotation = UprightOnScreen(middle.Heading + screenRotation) - screenRotation;
         var up = Vector.FromAngle(rotation).LeftNormal;
         var side = up.Dot(middle.Left) >= 0 ? 1.0 : -1.0;
-        var hasOwner = text.Owner is not null;
-        var lines = 1 + (hasOwner ? MarginPerTitleSize + OwnerPerTitleSize : 0);
-        var charactersPerSize = Math.Max(text.Title.Length, hasOwner ? text.Owner!.Length * OwnerPerTitleSize : 0) * CharacterWidthPerSize;
+        var hasSubtitle = text.Subtitle is not null;
+        var lines = 1 + (hasSubtitle ? MarginPerTitleSize + SubtitlePerTitleSize : 0);
+        var charactersPerSize = Math.Max(text.Title.Length, hasSubtitle ? text.Subtitle!.Length * SubtitlePerTitleSize : 0) * CharacterWidthPerSize;
         var room = SideDistance(drawing, middle, side);
+        var largest = Math.Max(maxTitleSize, MinTitleSize);
 
-        var size = Math.Max(maxTitleSize, MinTitleSize);
+        var size = largest;
         var edge = 0.0;
         for (var i = 0; i < FitIterations; i++)
         {
             edge = FreeDistance(drawing, middle, side, size * charactersPerSize / 2, trackHalfWidth, size * (lines + 2 * MarginPerTitleSize));
             var fitsAcross = (room - edge) / (lines + 2 * MarginPerTitleSize);
             var fitsAlong = length > 0 && charactersPerSize > 0 ? LengthShare * length / charactersPerSize : double.PositiveInfinity;
-            var fitted = Math.Clamp(Math.Min(fitsAcross, fitsAlong), MinTitleSize, Math.Max(maxTitleSize, MinTitleSize));
+            var fitted = Math.Clamp(Math.Min(fitsAcross, fitsAlong), MinTitleSize, largest);
             if (Math.Abs(fitted - size) < Tolerance.Length) break;
             size = fitted;
         }
 
-        var margin = size * MarginPerTitleSize;
-        var ownerSize = size * OwnerPerTitleSize;
-        var bottom = edge + margin;
-        var subtitle = hasOwner ? middle.Position + up * (bottom + ownerSize / 2) : (Point?)null;
-        var title = middle.Position + up * (bottom + size * lines - size / 2);
-        return new(title, subtitle, rotation, size, hasOwner ? ownerSize : null);
+        // On a curve or an irregular module, text as long as the track can still reach beyond the sides: make it smaller.
+        var outline = Outline(drawing);
+        var placement = At(size, edge);
+        while (!IsWithin(placement) && size > MinTitleSize)
+        {
+            size = Math.Max(MinTitleSize, size * ShrinkStep);
+            edge = FreeDistance(drawing, middle, side, size * charactersPerSize / 2, trackHalfWidth, size * (lines + 2 * MarginPerTitleSize));
+            placement = At(size, edge);
+        }
+        return placement with { IsInside = IsWithin(placement) };
+
+        ModuleNamePlacement At(double titleSize, double fromTrack)
+        {
+            var subtitleSize = titleSize * SubtitlePerTitleSize;
+            var bottom = fromTrack + titleSize * MarginPerTitleSize;
+            var subtitle = hasSubtitle ? middle.Position + up * (bottom + subtitleSize / 2) : (Point?)null;
+            var title = middle.Position + up * (bottom + titleSize * lines - titleSize / 2);
+            return new(title, subtitle, rotation, titleSize, hasSubtitle ? subtitleSize : null);
+        }
+
+        bool IsWithin(ModuleNamePlacement at) =>
+            outline is not null && TextBox(at.Title, text.Title, at.TitleSize, rotation).All(outline.Contains) &&
+            (at.Subtitle is not { } under || TextBox(under, text.Subtitle!, at.SubtitleSize!.Value, rotation).All(outline.Contains));
+    }
+
+    /// <summary>The corners of a line of text centred at <paramref name="centre"/>, as wide as its characters are estimated to be.</summary>
+    public static IReadOnlyList<Point> TextBox(Point centre, string text, double size, Angle rotation)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var along = Vector.FromAngle(rotation) * (text.Length * CharacterWidthPerSize * size / 2);
+        var across = Vector.FromAngle(rotation).LeftNormal * (size / 2);
+        return [centre - along - across, centre + along - across, centre + along + across, centre - along + across];
+    }
+
+    /// <summary>The outline of the drawing as a closed polyline: its sides, joined by its end plates; null without sides.</summary>
+    private static Polyline? Outline(ModuleDrawing drawing)
+    {
+        if (drawing.Sides.Count == 0) return null;
+        var points = drawing.Sides.SelectMany(s => s.Path.ToPath().Tessellate().Points).ToList();
+        return points.Count < 3 ? null : new Polyline(points, isClosed: true);
     }
 
     /// <summary>
@@ -106,10 +153,13 @@ public static class ModuleNameLabel
         return new(middle.Position - up * (edge + margin + size / 2), rotation);
     }
 
-    /// <summary>The middle of the main path, or of the longest track when there is none, and the length of that path.</summary>
+    /// <summary>
+    /// The middle of the path the module is measured along (<see cref="ModuleTrackPath"/>), or of the longest track when
+    /// there is none, and the length of that path.
+    /// </summary>
     private static (Pose Middle, double Length) Middle(ModuleDrawing drawing)
     {
-        var path = drawing.MainPath?.ToPath()
+        var path = ModuleTrackPath.Of(drawing)
             ?? drawing.TrackElements.SelectMany(t => t.Routes()).OrderByDescending(r => r.Length).FirstOrDefault();
         if (path is not null) return (path.PoseAt(path.Length / 2), path.Length);
         var exit = drawing.Exits.Count > 0 ? drawing.Exits[0].Pose : Pose.Origin;
@@ -178,14 +228,18 @@ public static class ModuleNameLabel
     }
 }
 
-/// <summary>The lines of a module's name label: the FREMO designation or the name, and the names of the owners.</summary>
-public sealed record ModuleNameText(string Title, string? Owner);
+/// <summary>
+/// The lines of a module's name label: the name (or the designation when there is no name), and the smaller line under
+/// it, the designation or the names of the owners; null when there is none.
+/// </summary>
+public sealed record ModuleNameText(string Title, string? Subtitle);
 
 /// <summary>
-/// Where and how big a module's name label is, in module coordinates: the centres of the title and of the owners'
-/// names under it, the direction the text reads in, and the text heights in mm.
+/// Where and how big a module's name label is, in module coordinates: the centres of the title and of the
+/// line under it, the direction the text reads in, the text heights in mm, and whether it is inside the module's outline;
+/// a module without sides has no outline to be inside.
 /// </summary>
-public readonly record struct ModuleNamePlacement(Point Title, Point? Subtitle, Angle Rotation, double TitleSize, double? SubtitleSize);
+public readonly record struct ModuleNamePlacement(Point Title, Point? Subtitle, Angle Rotation, double TitleSize, double? SubtitleSize, bool IsInside = false);
 
 /// <summary>Where a note under a module's track goes (<see cref="ModuleNameLabel.PlaceUnder"/>): its centre and the direction it reads in, in module coordinates.</summary>
 public readonly record struct ModuleNotePlacement(Point At, Angle Rotation);

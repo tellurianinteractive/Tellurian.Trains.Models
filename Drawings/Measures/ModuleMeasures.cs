@@ -8,7 +8,10 @@ namespace Tellurian.Trains.Models.Drawings;
 /// </summary>
 public sealed record ModuleMeasures : ExtensibleRecord
 {
-    /// <summary>The length of the main path: arc length + straight length (Registry <c>TotalLength</c>).</summary>
+    /// <summary>
+    /// The length of the main path: arc length + straight length (Registry <c>TotalLength</c>); without a main path, the
+    /// length along the tracks from one end plate to the other (<see cref="ModuleTrackPath"/>).
+    /// </summary>
     public double? Length { get; init; }
 
     /// <summary>The total length of the straight parts of the main path.</summary>
@@ -20,7 +23,7 @@ public sealed record ModuleMeasures : ExtensibleRecord
     /// <summary>The total angle the main path's curves turn, regardless of direction.</summary>
     public double? Angle { get; init; }
 
-    /// <summary>The widest part of the module: the outline's maximum extent perpendicular to the main path.</summary>
+    /// <summary>The widest part of the module: the outline's maximum extent perpendicular to the main path; null without one.</summary>
     public double? Width { get; init; }
 
     /// <summary>The sum of the lengths of all track routes.</summary>
@@ -33,8 +36,8 @@ public sealed record ModuleMeasures : ExtensibleRecord
     public double? RampHeightDifference { get; init; }
 
     /// <summary>
-    /// For ramp modules: the gradient along the main path from the first exit to the second, in per mille
-    /// (positive rising); null without a main path or when the module isn't a ramp.
+    /// For ramp modules: the gradient along the main path, or the tracks (<see cref="Length"/>), from the first exit to the second, in per mille
+    /// (positive rising); null without such a path or when the module isn't a ramp.
     /// </summary>
     public double? RampGradient { get; init; }
 
