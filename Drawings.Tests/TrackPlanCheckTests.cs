@@ -56,6 +56,23 @@ public sealed class TrackPlanCheckTests
         Assert.AreEqual(TrackPlanProblemCode.TooManyTracksMeet, problems.Single().Code);
     }
 
+    // A diagonal split in two where it crosses the upper through track: four track ends meet there. As a slip, they are two
+    // tracks going through it; as a flat crossing, too many tracks meet.
+    [TestMethod]
+    public void ATrackSplitAtASlipIsTwoTracksThroughIt()
+    {
+        var drawing = Straight();
+        var (y, x0) = Upper(drawing);
+        var at = new Point(x0 + 500, y);
+        var split = With(drawing, [at - new Vector(100, 60), at], [at, at + new Vector(100, 60)]);
+        Assert.AreEqual(TrackPlanProblemCode.TooManyTracksMeet, Problems(split).Single().Code);
+
+        var slip = split.With(d => d.CrossingSlips = [new CrossingSlips { At = at, Toward = 90 }]);
+        Assert.IsEmpty(Problems(slip));
+        var bent = With(drawing, [at - new Vector(100, 60), at], [at, at + new Vector(100, 20)]).With(d => d.CrossingSlips = slip.CrossingSlips);
+        Assert.AreEqual(TrackPlanProblemCode.TooManyTracksMeet, Problems(bent).Single().Code, "Not straight on through the slip.");
+    }
+
     // A track ending on the west end plate 100 mm along it from the end profile's centre, where there is no track position.
     [TestMethod]
     public void TrackEndingOffTheEndProfilesTracksIsReported()

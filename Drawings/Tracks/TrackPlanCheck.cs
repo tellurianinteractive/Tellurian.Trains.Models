@@ -55,7 +55,7 @@ public static class TrackPlanCheck
             if (checkedPoints.Any(p => p.IsCloseTo(end, TrackNetwork.JoinTolerance))) continue;
             checkedPoints.Add(end);
             var directions = Directions(network, end);
-            if (directions.Count >= 4) problems.Add(new(TrackPlanProblemCode.TooManyTracksMeet, end));
+            if (directions.Count >= 4 && !IsSlip(drawing, end, directions)) problems.Add(new(TrackPlanProblemCode.TooManyTracksMeet, end));
             else if (directions.Count == 3 && !IsTurnout(directions)) problems.Add(new(TrackPlanProblemCode.NotATurnout, end));
         }
 
@@ -98,6 +98,23 @@ public static class TrackPlanCheck
         }
         return directions;
     }
+
+    /// <summary>
+    /// Whether four directions at <paramref name="point"/> are a single or double slip that tracks were split at: two tracks
+    /// going straight through it, marked with slips (<see cref="ModuleDrawing.CrossingSlips"/>). A flat crossing is two
+    /// tracks that both go on there.
+    /// </summary>
+    private static bool IsSlip(ModuleDrawing drawing, Point point, IReadOnlyList<Vector> directions)
+    {
+        if (directions.Count != 4 || !drawing.CrossingSlips.Any(s => s.At.IsCloseTo(point, TrackNetwork.JoinTolerance))) return false;
+        var limit = -Math.Cos(StraightOn * Math.PI / 180);
+        bool IsStraightOn(int a, int b) => directions[a].Normalized.Dot(directions[b].Normalized) < limit;
+        return Enumerable.Range(1, 3).Count(j => IsStraightOn(0, j)) == 1
+            && Enumerable.Range(1, 3).Where(j => !IsStraightOn(0, j)).ToList() is [var b, var c] && IsStraightOn(b, c);
+    }
+
+    /// <summary>Two directions at a slip are one track through it when they are this many degrees from opposite, or closer.</summary>
+    private const double StraightOn = 1;
 
     /// <summary>Whether three directions are a turnout: one of them, turned round, goes the same way as both the others.</summary>
     private static bool IsTurnout(IReadOnlyList<Vector> directions)
