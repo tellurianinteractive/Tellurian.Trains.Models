@@ -70,8 +70,10 @@
         {
             @foreach (var zone in Drawing.NoGoZones)
             {
-                var label = AreaLabel.Fit(zone.Area, zone.Reason, TextSize);
-                <WorldText At="label.Center" Text="@zone.Reason" Size="label.Size" Rotation="label.Rotation" Class="ld-label" />
+                var squareMetres = AreaDimensions.SquareMetresText(zone.Area);
+                var label = AreaLabel.Fit(zone.Area, zone.Reason, squareMetres);
+                <WorldText At="label.Title" Text="@zone.Reason" Size="label.Size" Rotation="label.Rotation" Class="ld-label" />
+                <WorldText At="label.Subtitle" Text="@squareMetres" Size="label.SubtitleSize" Rotation="label.Rotation" Class="ld-label" />
                 @* Its measures, so that it can be marked out where it is. *@
                 @foreach (var dimension in AreaDimensions.Of(zone.Area, TextSize * MeasureOffsetPerText))
                 {

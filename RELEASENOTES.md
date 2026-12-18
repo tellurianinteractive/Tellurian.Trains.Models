@@ -1,5 +1,17 @@
 # Release notes
 
+## Release 1.8.2
+
+Released 2026-12-18.
+
+### Drawings
+
+- **Texts inside areas of any shape** (`Components.AreaLabel`): in an area that isn't a rectangle, such as an L, the text is
+  put in the largest box for it that lies wholly inside the area, upright or along one of its longer sides. It is never
+  larger than fits, also in a small area. **Breaking** (for a day-old API): `Fit` no longer takes the least size.
+- An optional line under the text (`Fit(area, text, subtitle)`, `Title`, `Subtitle`, `SubtitleSize`), fitted with it.
+- **The size of an area** (`AreaDimensions.SquareMetres`, `SquareMetresText`): no-go zones show it under their text.
+
 ## Release 1.8.1
 
 Released 2026-12-18.
