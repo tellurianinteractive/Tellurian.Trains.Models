@@ -70,7 +70,8 @@
         {
             @foreach (var zone in Drawing.NoGoZones)
             {
-                <WorldText At="zone.Area.ToPath().Bounds.Center" Text="@zone.Reason" Size="TextSize" Class="ld-label" />
+                var label = AreaLabel.Fit(zone.Area, zone.Reason, TextSize);
+                <WorldText At="label.Center" Text="@zone.Reason" Size="label.Size" Rotation="label.Rotation" Class="ld-label" />
             }
         }
         @if (Show(LocalityDrawingLayers.Obstacles))

@@ -59,7 +59,9 @@ public sealed class LayoutDrawingTests
             Settings = new() { JointGap = 3, IsClearanceChecked = false },
         };
         plan.Add(new PublicArea { Area = PathDrawing.Rectangle(2000, 1000, Transform.Identity), Label = "Visitors" });
+        plan.Add(new ReservedArea { Area = PathDrawing.Rectangle(new Point(5000, 5000), 3000, 2000, Angle.Zero), Label = "Other layout" });
         plan.Add(new WalkingPath { CentreLine = PathDrawing.Polyline([new(0, 0), new(3000, 0)]), Width = 800 });
+        plan.Add(new WalkingPath { CentreLine = PathDrawing.Polyline([new(0, 500), new(3000, 500)]), Attachment = WalkingPathAttachment.AlongSide(tellby.Id, 1) });
         plan.Add(new Acknowledgement { FindingCode = "VA-12", ModuleIds = [tellby.Id, plain.Id], Fingerprint = "abc", Time = new DateTimeOffset(2026, 11, 22, 10, 0, 0, TimeSpan.Zero) });
         return plan;
     }
@@ -80,6 +82,9 @@ public sealed class LayoutDrawingTests
         Assert.AreEqual(3, read.Settings.JointGap);
         Assert.IsFalse(read.Settings.IsClearanceChecked);
         Assert.AreEqual(1, read.PublicAreas[0].Id);
+        Assert.AreEqual("Other layout", read.ReservedAreas.Single().Label);
+        Assert.IsNull(read.WalkingPaths[0].Attachment);
+        Assert.AreEqual(WalkingPathAttachment.AlongSide(1, 1), read.WalkingPaths[1].Attachment);
     }
 
     [TestMethod]

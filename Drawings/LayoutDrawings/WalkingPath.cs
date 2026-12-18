@@ -9,8 +9,11 @@ public sealed class WalkingPath : LayoutPart
     /// <summary>The identity of the path, unique among the layout drawing's walking paths; given by <see cref="LayoutDrawing.Add(WalkingPath)"/>.</summary>
     public int Id { get; set; }
 
-    /// <summary>An open path in locality coordinates, mm.</summary>
+    /// <summary>An open path in locality coordinates, mm; for a path that belongs to a module, worked out from where it stands (<see cref="Attachment"/>).</summary>
     public required PathDrawing CentreLine { get; set; }
+
+    /// <summary>The module the path belongs to, so that it follows it; null for a path drawn freely.</summary>
+    public WalkingPathAttachment? Attachment { get; set; }
 
     /// <summary>The width, mm; null uses <see cref="LayoutDrawingSettings.WalkingPathWidth"/>.</summary>
     public double? Width { get; set; }

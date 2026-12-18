@@ -54,6 +54,9 @@ public sealed class LayoutDrawing : LayoutPart
     /// <summary>Areas where visitors have access (HP-17).</summary>
     public List<PublicArea> PublicAreas { get; set; } = [];
 
+    /// <summary>Areas of the locality reserved for something else at the meeting, e.g. another layout, where the modules shouldn't stand.</summary>
+    public List<ReservedArea> ReservedAreas { get; set; } = [];
+
     /// <summary>Paths for train drivers to walk along (HP-18).</summary>
     public List<WalkingPath> WalkingPaths { get; set; } = [];
 
@@ -89,6 +92,9 @@ public sealed class LayoutDrawing : LayoutPart
     /// <summary>Adds <paramref name="area"/>, giving it the next id unless it has one not in use; returns it.</summary>
     public PublicArea Add(PublicArea area) => Add(PublicAreas, area, a => a.Id, (a, id) => a.Id = id);
 
+    /// <summary>Adds <paramref name="area"/>, giving it the next id unless it has one not in use; returns it.</summary>
+    public ReservedArea Add(ReservedArea area) => Add(ReservedAreas, area, a => a.Id, (a, id) => a.Id = id);
+
     /// <summary>Adds <paramref name="path"/>, giving it the next id unless it has one not in use; returns it.</summary>
     public WalkingPath Add(WalkingPath path) => Add(WalkingPaths, path, p => p.Id, (p, id) => p.Id = id);
 
@@ -108,6 +114,7 @@ public sealed class LayoutDrawing : LayoutPart
         copy.AcceptedStandards = [.. AcceptedStandards];
         copy.PreferredAddOns = [.. PreferredAddOns];
         copy.PublicAreas = [.. PublicAreas.Select(a => a.Copy())];
+        copy.ReservedAreas = [.. ReservedAreas.Select(a => a.Copy())];
         copy.WalkingPaths = [.. WalkingPaths.Select(p => p.Copy())];
         copy.Acknowledgements = [.. Acknowledgements.Select(a => a.Copy())];
         copy.RevisionLog = [.. RevisionLog];

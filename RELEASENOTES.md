@@ -1,5 +1,34 @@
 # Release notes
 
+## Release 1.8.0
+
+Released 2026-12-18.
+
+### Drawings
+
+- **Reserved areas** (`ReservedArea`, `LayoutDrawing.ReservedAreas`): areas of the locality reserved for something else at
+  one meeting, e.g. another layout, with an optional label and note; written as `reservedAreas` in layout drawing files.
+  Older readers ignore them.
+- **Walking paths that belong to a module** (`WalkingPath.Attachment`, `WalkingPathAttachment`): along a side of a placed
+  module, or through one of its duck-under areas. The centre line is still stored, so readers that don't know the
+  attachment draw the path as before.
+- Where such paths run, in module coordinates (`ModuleDrawingExtensionsForWalkingPaths`): `WalkingPathAlong` runs half the
+  path's width outside a side, stepping out round the operator spaces of that side (`OperatorSpaceDepths`; a space drawn by
+  hand belongs to the nearest side); `WalkingPathThrough` crosses a duck-under area at right angles to the track, out to
+  where the paths along the sides run.
+- **Texts as large as fit in their areas** (`Components.AreaLabel`): along the longer side of a rectangle, never smaller
+  than the drawing's other texts. The locality's no-go zones are labelled this way.
+
+## Release 1.7.1
+
+Released 2026-12-17.
+
+### Drawings
+
+- **Tracks split at a slip** (`TrackPlanCheck`): four track ends meeting at a point marked as a single or double slip
+  (`ModuleDrawing.CrossingSlips`), going straight on as two tracks through it, are no longer reported as too many tracks
+  meeting. Elsewhere, and where they don't go straight on, they still are.
+
 ## Release 1.7.0
 
 Released 2026-12-16.
