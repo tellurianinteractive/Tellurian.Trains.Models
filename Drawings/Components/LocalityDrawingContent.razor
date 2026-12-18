@@ -72,6 +72,11 @@
             {
                 var label = AreaLabel.Fit(zone.Area, zone.Reason, TextSize);
                 <WorldText At="label.Center" Text="@zone.Reason" Size="label.Size" Rotation="label.Rotation" Class="ld-label" />
+                @* Its measures, so that it can be marked out where it is. *@
+                @foreach (var dimension in AreaDimensions.Of(zone.Area, TextSize * MeasureOffsetPerText))
+                {
+                    <DimensionLine Dimension="dimension" TextSize="TextSize * MeasureTextPerText" Format="MeasureFormat" Stroke="#b32121" Class="ld-zone-measure" />
+                }
             }
         }
         @if (Show(LocalityDrawingLayers.Obstacles))
@@ -120,6 +125,15 @@
 
     /// <summary>The text height in millimetres.</summary>
     [Parameter] public double TextSize { get; set; } = 200;
+
+    /// <summary>How a measure in mm is written, e.g. in metres; whole millimetres without it.</summary>
+    [Parameter] public Func<double, string>? MeasureFormat { get; set; }
+
+    /// <summary>How far outside a no-go zone its measures are, relative to the text height.</summary>
+    public const double MeasureOffsetPerText = 1.2;
+
+    /// <summary>The height of the measures' texts, relative to the other texts.</summary>
+    public const double MeasureTextPerText = 0.8;
 
     /// <summary>Shows handles on the corners of the walls and on the selected items, for editing.</summary>
     [Parameter] public bool ShowCorners { get; set; }

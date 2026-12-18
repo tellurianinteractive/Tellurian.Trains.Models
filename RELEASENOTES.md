@@ -1,5 +1,15 @@
 # Release notes
 
+## Release 1.8.1
+
+Released 2026-12-18.
+
+### Drawings
+
+- **Measures of areas** (`Components.AreaDimensions`): the width and depth of a rectangular area, or the length of each
+  straight side of another shape, as dimensions outside it. The locality's no-go zones show them, in metres when the host
+  gives `LocalityDrawingContent.MeasureFormat`.
+
 ## Release 1.8.0
 
 Released 2026-12-18.
