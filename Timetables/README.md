@@ -29,6 +29,7 @@ using Tellurian.Trains.Models.Timetables.Json;  // plan files and seed data
 | `DriverDuty` | A loco driver's duty of train parts |
 | `CallNote` and its kinds | The notes for loco drivers and stations at a call: couple, uncouple, meet, shunting, free text and more, localised |
 | `DispatchStretch`, `TimetableStretch` | The stretches dispatched between two stations, and those shown in a timetable |
+| `LayoutTopology` | The track of the layout as places and the lines between them (`timetable.ToLayoutTopology()`), made of the sections trains occupy: a `StationTrackSection` for each station track and a `LineTrackSection` for each track of a line. `line.TrackFrom(locationId)` is the track a train uses by the traffic side |
 | `TrainController` | A train controller (*Zugleiter*) of the meeting, who works the trains on a line of unstaffed locations by telephone (`Timetable.TrainControllers`, `LocationPlanning.TrainControllerId`) |
 | `TrainControllerClearance` | A call of a train a train controller handles, and how (`train.TrainControllerClearances`): the one rule behind the loco driver's notes to phone the controller and the controller's dispatch rows |
 | `ValidationSettings`, `ValidationError` | What to validate (`PlanSettings.Validation`), and a conflict found, with its location, time and trains |
