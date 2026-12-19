@@ -1,5 +1,30 @@
 # Release notes
 
+## Release 1.9.0
+
+Released 2026-12-19.
+
+### Diagrams (new package)
+
+- **`Tellurian.Trains.Models.Diagrams`** draws the topology of a layout in different styles. A style (`IDiagramStyle`) is
+  given the topology and what is on it now (`DiagramContent`: free, reserved and occupied sections, and trains with their
+  delay), and gives the shapes to show (`Diagram`).
+- **The print style** (`DiagramStyles.Print`): on white, in the colours of the timetable stretches, as the Timetable Planner
+  draws the topology.
+- **`Components.DiagramView`** shows a diagram as SVG. Its content is drawn on top, in the same coordinates.
+
+### Timetables
+
+- **The topology of a layout as sections** (`timetable.ToLayoutTopology()`): the places, where the planner has them, and the
+  lines between them. Every station track and every track of a line is a section (`StationTrackSection`,
+  `LineTrackSection`) that a train can occupy. `TopologyLine.TrackFrom` gives the track a train uses on double track.
+
+### Layouts
+
+- **The traffic side** (`TrafficSide`, `country.TrafficSide`): left-hand in Sweden, the United Kingdom, France, Switzerland,
+  Italy and Belgium, right-hand in all other countries. Where the countries at the ends of a line differ, the layout's
+  default country decides.
+
 ## Release 1.8.2
 
 Released 2026-12-18.
