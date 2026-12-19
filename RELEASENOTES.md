@@ -2,7 +2,7 @@
 
 ## Release 1.9.2
 
-Not released yet.
+Released 2026-12-19.
 
 ### Diagrams
 
