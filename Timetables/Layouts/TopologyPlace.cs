@@ -15,4 +15,8 @@ public sealed record TopologyPlace(
     string Signature,
     double X,
     double Y,
-    IReadOnlyList<StationTrackSection> Tracks);
+    IReadOnlyList<StationTrackSection> Tracks)
+{
+    /// <summary>The side of the place where its signature is clearest of the lines, when it is drawn as a point.</summary>
+    public TopologyLabelSide LabelSide { get; init; }
+}

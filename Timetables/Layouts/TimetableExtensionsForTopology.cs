@@ -49,7 +49,10 @@ public static class TimetableExtensionsForTopology
             new(location.Id, location.Kind, location.Name, location.Signature, node.X, node.Y,
                 [.. location.Tracks
                     .OrderBy(track => track.DisplayOrder)
-                    .Select(track => new StationTrackSection(location.Id, track.Id, track.Designation))]);
+                    .Select(track => new StationTrackSection(location.Id, track.Id, track.Designation))])
+            {
+                LabelSide = node.LabelSide,
+            };
     }
 
     extension(TopologySection section)

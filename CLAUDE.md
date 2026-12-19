@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Tellurian.Trains.Models (formerly Tellurian.Trains.Schedules) is a .NET 11.0 solution that holds the shared model of the Tellurian Trains suite: the operating layout, the drawn layout with its read-only Blazor views, the timetable plan, and reading and writing them in every format (plan and drawing files, XPLN spreadsheets, relational databases through Entity Framework Core). It publishes five NuGet packages, all with the one version in `Directory.Build.props`:
+Tellurian.Trains.Models (formerly Tellurian.Trains.Schedules) is a .NET 11.0 solution that holds the shared model of the Tellurian Trains suite: the operating layout, the drawn layout with its read-only Blazor views, the timetable plan, and reading and writing them in every format (plan and drawing files, XPLN spreadsheets, relational databases through Entity Framework Core). It publishes six NuGet packages, all with the one version in `Directory.Build.props`:
 
 | Package (folder) | Namespaces | Depends on |
 |---|---|---|
@@ -13,6 +13,7 @@ Tellurian.Trains.Models (formerly Tellurian.Trains.Schedules) is a .NET 11.0 sol
 | `Tellurian.Trains.Models.Timetables` (`Timetables/`) | root, `.Json` | Layouts |
 | `Tellurian.Trains.Models.Timetables.Xpln` (`Timetables.Xpln/`) | root, `.DataSetProviders`, `.Extensions` | Timetables |
 | `Tellurian.Trains.Models.Timetables.Database` (`Timetables.Database/`) | root, `.Mappings` | Timetables |
+| `Tellurian.Trains.Models.Diagrams` (`Diagrams/`, Razor SDK) | root, `.Components` | Timetables |
 
 `AssemblyName` and `RootNamespace` are `Tellurian.Trains.Models.$(MSBuildProjectName)`. Folders inside a project only group files: Drawings and Timetables each have one flat root namespace (`IDE0130` is suppressed there), plus the sub-namespaces listed above.
 
@@ -37,7 +38,7 @@ dotnet test Timetables.Tests/Timetables.Tests.csproj -- --filter "FullyQualified
 dotnet pack Tellurian.Trains.Models.slnx --configuration Release --output ./nupkgs
 ```
 
-Test projects: `Layouts.Tests`, `Drawings.Tests`, `Timetables.Tests`, `Timetables.Xpln.Tests` and `Timetables.Database.Tests` (SQLite, so it runs on Linux too).
+Test projects: `Layouts.Tests`, `Drawings.Tests`, `Timetables.Tests`, `Timetables.Xpln.Tests`, `Timetables.Database.Tests` (SQLite, so it runs on Linux too) and `Diagrams.Tests`.
 
 ## Architecture
 
@@ -70,7 +71,9 @@ Layouts/              → The operating layout: Layout, OperationLocation (close
                         the seed-data services. Never depends on Drawings
           ↑
           ├─ Timetables.Xpln/      → XPLN ODS/XLSX importer
-          └─ Timetables.Database/  → Entity Framework Core support (PlanDbContext, DatabaseExportService, DatabaseImportService)
+          ├─ Timetables.Database/  → Entity Framework Core support (PlanDbContext, DatabaseExportService, DatabaseImportService)
+          └─ Diagrams/             → Draws the LayoutTopology in a style (IDiagramStyle; the print style here, EBICOS 900 in
+                                     Dispatch) as shapes (Diagram), shown as SVG by Components/DiagramView
 ```
 
 ### Key patterns
@@ -109,8 +112,8 @@ Test projects use MSTest.Sdk (version in `global.json`) with the Microsoft.Testi
 
 Single workflow (`.github/workflows/publish.yml`; the file name is part of the nuget.org Trusted Publishing policy: owner `tellurian`, repository `tellurianinteractive/Tellurian.Trains.Models`, workflow `publish.yml`, environment `nuget`, so never rename it). The .NET SDK comes from `global.json`. Two jobs:
 
-1. **test** - Every push to any branch, every pull request and every manual run: builds the solution in Release and runs all five test projects
-2. **publish** - Only on a push to `master` (or a manual run on `master`), after the tests pass, and only when nuget.org has no `Tellurian.Trains.Models.Layouts` with the `<Version>` in `Directory.Build.props` yet (a manual run publishes the packages still missing): packs the five packages and pushes them to NuGet.org with Trusted Publishing
+1. **test** - Every push to any branch, every pull request and every manual run: builds the solution in Release and runs all six test projects
+2. **publish** - Only on a push to `master` (or a manual run on `master`), after the tests pass, and only when nuget.org has no `Tellurian.Trains.Models.Layouts` with the `<Version>` in `Directory.Build.props` yet (a manual run publishes the packages still missing): packs the six packages and pushes them to NuGet.org with Trusted Publishing
 
 To release, bump `<Version>` in `Directory.Build.props` and push to `master`. No tags are pushed by hand.
 

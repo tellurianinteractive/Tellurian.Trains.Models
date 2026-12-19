@@ -1,0 +1,20 @@
+@* Its own component, since a text element inside code is Razor's own. *@
+<text x="@DiagramView.Number(Text.X)" y="@DiagramView.Number(Text.Y)" text-anchor="@Anchor" transform="@Transform"
+      font-size="@DiagramView.Number(Text.FontSize)" font-family="@Text.FontFamily" font-weight="@Text.FontWeight" fill="@Text.Color">@Text.Text</text>
+
+@code {
+    /// <summary>The text to show.</summary>
+    [Parameter, EditorRequired]
+    public DiagramText Text { get; set; } = null!;
+
+    private string Anchor => Text.Anchor switch
+    {
+        DiagramTextAnchor.Start => "start",
+        DiagramTextAnchor.End => "end",
+        _ => "middle",
+    };
+
+    private string? Transform => Text.Angle == 0
+        ? null
+        : $"rotate({DiagramView.Number(Text.Angle)} {DiagramView.Number(Text.X)} {DiagramView.Number(Text.Y)})";
+}

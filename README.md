@@ -9,7 +9,7 @@ own functionality and user interface. The repository was formerly Tellurian.Trai
 
 ## NuGet packages
 
-All five packages share one version.
+All six packages share one version.
 
 | Package | Description |
 |---------|-------------|
@@ -18,6 +18,7 @@ All five packages share one version.
 | [Tellurian.Trains.Models.Timetables](Timetables/README.md) | The timetable plan: trains and station calls, timetable settings, companies, schedules, driver duties, call notes, validation; plan files |
 | [Tellurian.Trains.Models.Timetables.Xpln](Timetables.Xpln/README.md) | Imports XPLN ODS/XLSX spreadsheets into a plan, with validation |
 | [Tellurian.Trains.Models.Timetables.Database](Timetables.Database/README.md) | Entity Framework Core support: a plan written to a relational database and read back |
+| [Tellurian.Trains.Models.Diagrams](Diagrams/README.md) | Draws the topology of a layout: the interface for diagram styles, the print style and the Blazor view that shows a diagram as SVG |
 
 ```
 dotnet add package Tellurian.Trains.Models.Layouts
@@ -25,12 +26,14 @@ dotnet add package Tellurian.Trains.Models.Drawings
 dotnet add package Tellurian.Trains.Models.Timetables
 dotnet add package Tellurian.Trains.Models.Timetables.Xpln
 dotnet add package Tellurian.Trains.Models.Timetables.Database
+dotnet add package Tellurian.Trains.Models.Diagrams
 ```
 
 ```
 Layouts  ←  Drawings
 Layouts  ←  Timetables  ←  Timetables.Xpln
                         ←  Timetables.Database
+                        ←  Diagrams
 ```
 
 Timetables never depends on Drawings: a layout drawing gives a `Layout` (`layoutDrawing.Layout.ToLayout()`), and the plan
@@ -72,8 +75,8 @@ dotnet build Tellurian.Trains.Models.slnx
 dotnet test Timetables.Tests/Timetables.Tests.csproj
 ```
 
-The test projects are `Layouts.Tests`, `Drawings.Tests`, `Timetables.Tests`, `Timetables.Xpln.Tests` and
-`Timetables.Database.Tests`.
+The test projects are `Layouts.Tests`, `Drawings.Tests`, `Timetables.Tests`, `Timetables.Xpln.Tests`,
+`Timetables.Database.Tests` and `Diagrams.Tests`.
 
 ### Line endings
 This repository uses **LF** line endings for all text files. This is enforced by two

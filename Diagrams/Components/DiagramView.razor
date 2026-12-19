@@ -1,0 +1,50 @@
+@* Shows a drawn diagram as SVG. It prints as it is seen: browsers may leave out backgrounds of elements when printing,
+   but never shapes, so the background is one. *@
+
+<svg @ref="Element" viewBox="@($"{Number(Diagram.Frame.X)} {Number(Diagram.Frame.Y)} {Number(Diagram.Frame.Width)} {Number(Diagram.Frame.Height)}")"
+     width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" @attributes="Attributes">
+    <rect x="@Number(Diagram.Frame.X)" y="@Number(Diagram.Frame.Y)" width="@Number(Diagram.Frame.Width)" height="@Number(Diagram.Frame.Height)" fill="@Diagram.Background" />
+    @foreach (var shape in Diagram.Shapes)
+    {
+        switch (shape)
+        {
+            case DiagramLine line:
+                <line x1="@Number(line.X1)" y1="@Number(line.Y1)" x2="@Number(line.X2)" y2="@Number(line.Y2)"
+                      stroke="@line.Color" stroke-width="@Number(line.Width)" stroke-linecap="@(line.HasRoundEnds ? "round" : "butt")"
+                      stroke-dasharray="@line.Dashes" stroke-dashoffset="@(line.Dashes is null ? null : Number(line.DashOffset))" />
+                break;
+            case DiagramCircle circle:
+                <circle cx="@Number(circle.X)" cy="@Number(circle.Y)" r="@Number(circle.Radius)"
+                        fill="@circle.Fill" stroke="@circle.Stroke" stroke-width="@Number(circle.StrokeWidth)" />
+                break;
+            case DiagramRectangle rectangle:
+                <rect x="@Number(rectangle.Area.X)" y="@Number(rectangle.Area.Y)" width="@Number(rectangle.Area.Width)" height="@Number(rectangle.Area.Height)"
+                      fill="@rectangle.Fill" stroke="@rectangle.Stroke" stroke-width="@Number(rectangle.StrokeWidth)" />
+                break;
+            case DiagramText text:
+                <DiagramTextView Text="text" />
+                break;
+        }
+    }
+    @ChildContent
+</svg>
+
+@code {
+    /// <summary>The diagram to show.</summary>
+    [Parameter, EditorRequired]
+    public Diagram Diagram { get; set; } = null!;
+
+    /// <summary>More SVG on top of the diagram, in its coordinates, such as what can be dragged.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Further attributes of the <c>svg</c> element, such as its class and what it is called to screen readers.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    /// <summary>The <c>svg</c> element, once rendered.</summary>
+    public ElementReference Element { get; private set; }
+
+    // SVG takes a point as the decimal separator, whatever the language.
+    internal static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

@@ -12,6 +12,8 @@
   </Folder>
   <Project Path="Timetables.Xpln.Tests/Timetables.Xpln.Tests.csproj" />
   <Project Path="Timetables.Xpln/Timetables.Xpln.csproj" />
+  <Project Path="Diagrams.Tests/Diagrams.Tests.csproj" />
+  <Project Path="Diagrams/Diagrams.csproj" />
   <Project Path="Drawings.Tests/Drawings.Tests.csproj" />
   <Project Path="Drawings/Drawings.csproj" />
   <Project Path="Layouts.Tests/Layouts.Tests.csproj" />
