@@ -92,9 +92,9 @@ public class LayoutTopologyTests
     }
 
     [TestMethod]
-    [DataRow("SE", TrafficSide.LeftHand)]
-    [DataRow("DK", TrafficSide.RightHand)]
-    public void DefaultCountryDecidesWhereTheEndsDiffer(string defaultCountryCode, TrafficSide expected)
+    [DataRow("SE", TrafficSide.RightHand)]
+    [DataRow("DK", TrafficSide.LeftHand)]
+    public void TheOtherCountrysSideIsKeptToTheDefaultCountryWhereTheEndsDiffer(string defaultCountryCode, TrafficSide expected)
     {
         _timetable.Settings.Identity.DefaultCountryId = Country.ByCountryCode(defaultCountryCode)!.Id;
         _layout.OperationLocations.Single(l => l.Id == A).CountryCode = "SE";

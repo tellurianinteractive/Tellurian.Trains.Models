@@ -27,12 +27,13 @@ public static class TimetableExtensionsForTopology
                 .DistinctBy(location => location.Id)
                 .ToDictionary(location => location.Id);
 
-        // Where the two ends differ, the layout's default country decides, until locations can be marked as
-        // transition stations between the sides.
+        // Where the two ends differ, trains keep the side of the other country until they reach the location with the
+        // side of the layout's default country, as from Denmark to Lekby in Sweden at Värnamo. This holds until
+        // locations can be marked as transition stations between the sides.
         private TrafficSide TrafficSideBetween(OperationLocation from, OperationLocation to)
         {
             var side = timetable.TrafficSideAt(from);
-            return side == timetable.TrafficSideAt(to) ? side : timetable.DefaultTrafficSide;
+            return side == timetable.DefaultTrafficSide ? timetable.TrafficSideAt(to) : side;
         }
 
         private TrafficSide TrafficSideAt(OperationLocation location) =>

@@ -1,5 +1,15 @@
 # Release notes
 
+## Release 1.9.1
+
+Released 2026-12-19.
+
+### Timetables
+
+- **The traffic side of a line across a border** (`TopologyLine.TrafficSide`): where the countries at its ends have
+  different sides, trains keep the side of the other country until they reach the layout's default country. Before, the
+  default country decided.
+
 ## Release 1.9.0
 
 Released 2026-12-19.
