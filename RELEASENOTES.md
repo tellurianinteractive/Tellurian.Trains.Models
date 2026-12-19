@@ -1,5 +1,14 @@
 # Release notes
 
+## Release 1.9.2
+
+Not released yet.
+
+### Diagrams
+
+- A train in a diagram tells where it comes from (`DiagramTrain.ComesFromLocationId`), so that a style can show from which
+  side a train arrived at its final destination.
+
 ## Release 1.9.1
 
 Released 2026-12-19.

@@ -13,6 +13,12 @@ public sealed record DiagramTrain(string Number, TrackSection Section)
     /// </summary>
     public int? TowardsLocationId { get; init; }
 
+    /// <summary>
+    /// The <see cref="Layouts.OperationLocation.Id"/> of the neighbouring location the train comes from;
+    /// <see langword="null"/> when it starts here, or when it is not known.
+    /// </summary>
+    public int? ComesFromLocationId { get; init; }
+
     /// <summary>How many whole minutes the train is late; negative when it is early.</summary>
     public int DelayMinutes { get; init; }
 }
