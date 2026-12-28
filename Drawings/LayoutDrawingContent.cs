@@ -38,6 +38,9 @@ public sealed class LayoutDrawingContent
     /// <summary>The joints the planner has decided something for (HP-11); the other joints follow the rules.</summary>
     public ICollection<Joint> Joints { get; set; } = [];
 
+    /// <summary>The modules that belong together under a name and are moved as one piece (HP-25).</summary>
+    public ICollection<ModuleGroup> ModuleGroups { get; set; } = [];
+
     /// <summary>Every end profile that the <see cref="Modules"/> use, each once.</summary>
     public ICollection<EndProfile> EndProfiles { get; set; } = [];
 
@@ -93,6 +96,7 @@ public sealed class LayoutDrawingContent
         Add(block, ModulesProperty, Modules);
         Add(block, "lines", Lines);
         Add(block, "joints", Joints);
+        if (ModuleGroups.Count > 0) Add(block, ModuleGroupsProperty, ModuleGroups);
         Add(block, "endProfiles", EndProfiles);
         Add(block, "standards", Standards);
         Add(block, "overrides", Overrides);
@@ -117,6 +121,7 @@ public sealed class LayoutDrawingContent
             Modules = Take<ICollection<PlacedModule>>(rest, ModulesProperty) ?? [],
             Lines = Take<ICollection<Line>>(rest, "lines") ?? [],
             Joints = Take<ICollection<Joint>>(rest, "joints") ?? [],
+            ModuleGroups = Take<ICollection<ModuleGroup>>(rest, ModuleGroupsProperty) ?? [],
             EndProfiles = Take<ICollection<EndProfile>>(rest, "endProfiles") ?? [],
             Standards = Take<ICollection<ModuleStandard>>(rest, "standards") ?? [],
             Overrides = Take<ICollection<EndProfileCompatibilityOverride>>(rest, "overrides") ?? [],
@@ -130,6 +135,7 @@ public sealed class LayoutDrawingContent
     }
 
     private const string ModulesProperty = "modules";
+    private const string ModuleGroupsProperty = "moduleGroups";
     private const string RailSystemProperty = "railSystem";
     private const string PermitsTwoRailCompatibleModulesProperty = "permitsTwoRailCompatibleModules";
 

@@ -104,6 +104,32 @@ public class LayoutBlockTests
     }
 
     [TestMethod]
+    public void ModuleGroupsAreWrittenOnlyWhenThereAreAny()
+    {
+        var drawn = LayoutDrawingLayout();
+        Assert.IsFalse(drawn.ToBlock().ContainsKey("moduleGroups"));
+        var group = drawn.Add(new ModuleGroup { Name = "Tellby station", ModuleIds = [1, 2] });
+
+        var read = LayoutDrawingContent.FromBlock(JsonNode.Parse(drawn.ToBlock().ToJsonString())!.AsObject());
+
+        Assert.AreEqual(1, group.Id);
+        Assert.AreEqual("Tellby station", read.ModuleGroupOf(2)!.Name);
+        Assert.IsNull(read.ModuleGroupOf(3));
+        CollectionAssert.AreEqual(new[] { 1, 2 }, read.FindModuleGroup(1)!.ModuleIds);
+        Assert.AreEqual(2, read.Add(new ModuleGroup { Name = "Ytterby" }).Id);
+    }
+
+    [TestMethod]
+    public void ACopiedModuleGroupHasModulesOfItsOwn()
+    {
+        var original = new ModuleGroup { Id = 1, Name = "Tellby station", ModuleIds = [1, 2] };
+
+        original.Copy().ModuleIds.Add(3);
+
+        Assert.HasCount(2, original.ModuleIds);
+    }
+
+    [TestMethod]
     public void AnEarlierKindIsReadToo()
     {
         var block = LayoutDrawingLayout().ToBlock();

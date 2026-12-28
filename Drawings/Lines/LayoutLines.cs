@@ -36,6 +36,12 @@ public static class LayoutLines
         /// <summary>What the planner has decided for the joint between two exits, in either order, if anything.</summary>
         public Joint? FindJoint(ExitReference a, ExitReference b) => layout.Joints.FirstOrDefault(j => j.Connects(a, b));
 
+        /// <summary>The module group with <paramref name="id"/>, if any.</summary>
+        public ModuleGroup? FindModuleGroup(int id) => layout.ModuleGroups.FirstOrDefault(g => g.Id == id);
+
+        /// <summary>The module group that the module <paramref name="moduleId"/> is in, if any.</summary>
+        public ModuleGroup? ModuleGroupOf(int moduleId) => layout.ModuleGroups.FirstOrDefault(g => g.ModuleIds.Contains(moduleId));
+
         /// <summary>The end profile with <paramref name="id"/>, if any.</summary>
         public EndProfile? FindEndProfile(Guid id) => layout.EndProfiles.FirstOrDefault(p => p.Id == id);
 
@@ -72,6 +78,15 @@ public static class LayoutLines
             if (line.Id <= 0 || layout.Lines.Any(l => l.Id == line.Id)) line.Id = Next(layout.Lines.Select(l => l.Id));
             layout.Lines.Add(line);
             return line;
+        }
+
+        /// <summary>Adds <paramref name="group"/>, giving it the next id unless it has one not in use; returns it.</summary>
+        public ModuleGroup Add(ModuleGroup group)
+        {
+            ArgumentNullException.ThrowIfNull(group);
+            if (group.Id <= 0 || layout.FindModuleGroup(group.Id) is not null) group.Id = Next(layout.ModuleGroups.Select(g => g.Id));
+            layout.ModuleGroups.Add(group);
+            return group;
         }
 
         /// <summary>
