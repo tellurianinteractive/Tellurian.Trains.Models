@@ -25,7 +25,7 @@ The Timetable Planner is in its own repository, `Tellurian.Trains.Planning`, and
 # Build the solution
 dotnet build Tellurian.Trains.Models.slnx
 
-# Build release (also packs, GeneratePackageOnBuild; Directory.Build.targets copies the packages to C:\NuGets)
+# Build release (also packs, GeneratePackageOnBuild; Directory.Build.targets copies the packages to the local feed)
 dotnet build Tellurian.Trains.Models.slnx --configuration Release
 
 # Run one test project (Microsoft.Testing.Platform; a wrong path gives "Zero tests ran", exit code 5)
@@ -122,15 +122,15 @@ To release, bump `<Version>` in `Directory.Build.props` and push to `master`. No
 - C# with nullable reference types enabled
 - Implicit usings enabled
 - SourceLink GitHub integration for debugging
-- A local Release build copies the packages to the local feed `C:\NuGets\` (`Directory.Build.targets`)
+- A local Release build copies the packages to the local feed, `C:\NuGets` on Windows and `~/NuGets` on a Mac (`Directory.Build.targets`)
 
 ## Local NuGet development
 
-This repo produces NuGet packages consumed by other Tellurian.Trains projects. During active development, iterate through the local feed `C:\NuGets` instead of publishing every experimental version to nuget.org.
+This repo produces NuGet packages consumed by other Tellurian.Trains projects. During active development, iterate through the local feed (`C:\NuGets` on Windows, `~/NuGets` on a Mac) instead of publishing every experimental version to nuget.org.
 
-- Only bump version once from the one published NuGet, for subsequent interations overwrite same version: bump `<Version>` in `Directory.Build.props` (patch), `dotnet pack`, push to `C:\NuGets`. Do NOT edit `RELEASENOTES.md`.
+- Only bump version once from the one published NuGet, for subsequent interations overwrite same version: bump `<Version>` in `Directory.Build.props` (patch), `dotnet pack`, push to the local feed. Do NOT edit `RELEASENOTES.md`.
 - At publication: consolidate iterations into one `RELEASENOTES.md` entry, decide patch/minor/major, push to nuget.org.
-- CI runners don't have `C:\NuGets` — a consumer pinned to a local-only version cannot ship (NU1101). Intended safety net.
+- CI runners don't have the local feed — a consumer pinned to a local-only version cannot ship (NU1101). Intended safety net.
 
 Full workflow: user-level `local-nuget-development` skill.
 
