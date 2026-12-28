@@ -1,5 +1,16 @@
 # Release notes
 
+## Release 1.10.0
+
+Released 2026-12-28.
+
+### Drawings
+
+- **Module groups in a layout drawing** (`LayoutDrawingContent.ModuleGroups`, `ModuleGroup`): modules that follow each other
+  in a line and belong together under a name, e.g. those of a station, which an editor moves as one piece. `layout.Add(group)`
+  gives a group its id, and `FindModuleGroup` and `ModuleGroupOf` find one. Where the modules stand doesn't depend on them.
+- In layout drawing files they are written as `moduleGroups` in the layout, only when there are any. No new schema version.
+
 ## Release 1.9.2
 
 Released 2026-12-19.
