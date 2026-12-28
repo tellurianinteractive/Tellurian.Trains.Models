@@ -119,6 +119,25 @@ public sealed class LayoutDrawingTests
         Assert.IsNull(placed.LabelPosition);
     }
 
+    [TestMethod]
+    public void ThePersonWhoBringsAModuleIsReadBackAndWrittenOnlyWhenKnown()
+    {
+        var plan = Plan();
+        var tellby = plan.Layout.FindModule(1)!;
+        var changed = tellby.WithResponsiblePerson(" Anna Andersson ");
+        plan.Layout.Modules = [.. plan.Layout.Modules.Select(m => m.Id == 1 ? changed : m)];
+
+        var written = Exporter.Write(plan, ExportOptions.Default);
+        var read = Read(written);
+
+        Assert.AreEqual("Anna Andersson", read.Layout.FindModule(1)!.ResponsiblePerson);
+        Assert.IsNull(read.Layout.FindModule(2)!.ResponsiblePerson);
+        Assert.AreEqual(1, Count(written, "\"responsiblePerson\""), "Written only for the module where it is known.");
+        Assert.AreSame(tellby.Module, changed.Module);
+        Assert.IsNull(tellby.ResponsiblePerson, "The original is as it was.");
+        Assert.IsNull(changed.WithResponsiblePerson(" ").ResponsiblePerson);
+    }
+
     private static int Count(string text, string part) => (text.Length - text.Replace(part, "", StringComparison.Ordinal).Length) / part.Length;
 
     [TestMethod]

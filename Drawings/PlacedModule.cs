@@ -36,6 +36,13 @@ public sealed class PlacedModule : LayoutPart
     public Point? LabelPosition { get; set; }
 
     /// <summary>
+    /// The name of the person who brings the module to the meeting and is responsible for it there; null when not known.
+    /// Always a person, never a group, and not necessarily an owner of the module (<see cref="Module.ModuleOwners"/>).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ResponsiblePerson { get; set; }
+
+    /// <summary>
     /// What other systems keep about the module, with one entry per system, copied unchanged from its source, e.g. the
     /// Module Registry's module id. An import uses it to find the same module again.
     /// </summary>
@@ -50,6 +57,17 @@ public sealed class PlacedModule : LayoutPart
         var copy = (PlacedModule)base.Copy();
         copy.LabelPlacement = placement;
         copy.LabelPosition = position;
+        return copy;
+    }
+
+    /// <summary>
+    /// A copy with the same module and <paramref name="name"/> as the person who brings it, none when it is blank: for an
+    /// edited layout drawing, which shares the modules with the one before it.
+    /// </summary>
+    public PlacedModule WithResponsiblePerson(string? name)
+    {
+        var copy = (PlacedModule)base.Copy();
+        copy.ResponsiblePerson = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
         return copy;
     }
 
