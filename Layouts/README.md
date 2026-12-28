@@ -30,6 +30,7 @@ files) is in `Tellurian.Trains.Models.Drawings`; a layout drawing gives a `Layou
 | `OperationLocationRules` | The rules between properties, as checks with a code per broken rule |
 | `Layout` | The locations and stretches of a layout, its countries and regions, and, when made from a layout drawing, its source and revision, scale and standard, the modules without their drawings (`LayoutModule`) and the order of the locations along each line (`StretchLine`) |
 | `TrackStretch` | The line between neighbouring locations: distance, tracks, speed, time, and what the layout drawing measured (`MeasuredDistance`, `MeasuredSpeed`) |
+| `TrackPlan` | How the tracks of a location are joined, as its drawing has them (`Layout.TrackPlans`), and which ways trains can run: `plan.IsReachable(trackId, neighbourId)`, `plan.PathBetween(...)`, `plan.IsThrough(...)`. A location entered by hand has none |
 | `LayoutComparison`, `LayoutUpdate` | The differences between a layout and a newer revision of its source, such as a layout drawing, and taking those that change only distances and speeds |
 | `Scale` | A scale, from the suite's list of scales (`Scale.Scales`) |
 
