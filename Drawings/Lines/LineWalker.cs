@@ -136,14 +136,14 @@ internal sealed class LineWalker
     private sealed record Part(PlacedModule Module, double? Length);
 
     /// <summary>
-    /// The parts of the stretch along the main paths, in order: the start location's module from its centre to the exit,
+    /// The parts of the stretch along the paths the modules are measured along (<see cref="ModuleTrackPath"/>), in order: the start location's module from its centre to the exit,
     /// each plain-line module whole, and the end location's module from the exit to its centre.
     /// </summary>
     private List<Part> MainPathParts(LineStretch stretch, PlacedModule startModule, PlacedModule endModule) =>
     [
-        new(startModule, FromCentre(stretch.Start, startModule, stretch.StartSide)),
-        .. stretch.ModuleIds.Select(id => new Part(_joins.Modules[id], MainPathLength(_joins.Modules[id]))),
-        new(endModule, FromCentre(stretch.End, endModule, stretch.EndSide)),
+        new(startModule, FromCentre(stretch.Start, startModule, stretch.StartExit)),
+        .. stretch.ModuleIds.Select(id => new Part(_joins.Modules[id], MeasuredLength(_joins.Modules[id]))),
+        new(endModule, FromCentre(stretch.End, endModule, stretch.EndExit)),
     ];
 
     /// <summary>
@@ -162,19 +162,24 @@ internal sealed class LineWalker
         return (int)Math.Round(speed, MidpointRounding.AwayFromZero);
     }
 
-    /// <summary>Millimetres along the main path from the location's centre to the exit on <paramref name="side"/>, if they can be told.</summary>
-    private double? FromCentre(OperationLocation location, PlacedModule module, ExitSide side)
+    /// <summary>
+    /// Millimetres from the location's centre to <paramref name="exit"/>, if they can be told: along the main path, or, in
+    /// a module without one, along the tracks from the exit, where the centre is halfway unless it is stated.
+    /// </summary>
+    private double? FromCentre(OperationLocation location, PlacedModule module, ExitReference exit)
     {
         if (_joins.Modules.Values.Count(m => LocationOf(m)?.Id == location.Id) != 1) return null;
-        if (MainPathLength(module) is not double length) return null;
+        var drawing = module.Module.Drawing;
+        var hasMainPath = drawing.MainPath is not null;
+        if ((hasMainPath ? MeasuredLength(module) : ModuleTrackPath.LengthFrom(drawing, exit.Place)) is not double length) return null;
         var centre = location.Centre * StationTrackMeasurement.MillimetresPerMetre ?? length / 2;
-        return side switch
+        return exit.Side switch
         {
             ExitSide.Left => centre,
             ExitSide.Right => length - centre,
-            _ => null,
+            _ => hasMainPath ? null : length / 2,
         };
     }
 
-    private static double? MainPathLength(PlacedModule module) => module.Module.Drawing.MainPath?.ToPath().Length;
+    private static double? MeasuredLength(PlacedModule module) => ModuleTrackPath.Of(module.Module.Drawing)?.Length;
 }

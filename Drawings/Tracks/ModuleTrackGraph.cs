@@ -36,6 +36,24 @@ public sealed class ModuleTrackGraph
     {
         ArgumentNullException.ThrowIfNull(from);
         ArgumentNullException.ThrowIfNull(to);
+        var (last, previous, _) = Search(from, to);
+        return last is int state ? RouteTo(previous, state) : null;
+    }
+
+    /// <summary>
+    /// How far, mm, a train can run from <paramref name="from"/> without turning back: the length of the shortest route to
+    /// the piece of track that is farthest away. Null when no track starts there.
+    /// </summary>
+    public double? FarthestFrom(ModuleRouteEnd from)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        var reached = Search(from, null).Distance.Where(double.IsFinite).ToList();
+        return reached.Count == 0 ? null : reached.Max();
+    }
+
+    /// <summary>Dijkstra over the directed pieces: the first state that ends at <paramref name="to"/>, or everything reached when it is null.</summary>
+    private (int? Last, int[] Previous, double[] Distance) Search(ModuleRouteEnd from, ModuleRouteEnd? to)
+    {
         var distance = Enumerable.Repeat(double.PositiveInfinity, _directed.Count).ToArray();
         var previous = Enumerable.Repeat(-1, _directed.Count).ToArray();
         var queue = new PriorityQueue<int, double>();
@@ -49,7 +67,7 @@ public sealed class ModuleTrackGraph
         {
             if (reached > distance[state]) continue;
             var piece = _directed[state];
-            if (to.Ends(piece)) return RouteTo(previous, state);
+            if (to?.Ends(piece) == true) return (state, previous, distance);
             var arrival = piece.Path.EndPose;
             for (var next = 0; next < _directed.Count; next++)
             {
@@ -64,7 +82,7 @@ public sealed class ModuleTrackGraph
                 queue.Enqueue(next, total);
             }
         }
-        return null;
+        return (null, previous, distance);
     }
 
     private ModuleRoute RouteTo(int[] previous, int last)

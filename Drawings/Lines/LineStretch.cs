@@ -27,8 +27,9 @@ public sealed record LineStretch
 
     /// <summary>
     /// The distance in metres from centre to centre along the main paths of the modules: each module's average length,
-    /// on a double-track curve the mean of its tracks (survey 3.4, the owner's choice); null when a module has no main path, a location leaves across its main path (up or down) or spans more than one
-    /// module.
+    /// on a double-track curve the mean of its tracks (survey 3.4, the owner's choice). A module without a main path is
+    /// measured along its tracks (<see cref="ModuleTrackPath"/>). Null when a module has neither, a location leaves across
+    /// its main path (up or down) or spans more than one module.
     /// </summary>
     public double? MainPathDistance { get; init; }
 
