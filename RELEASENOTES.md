@@ -1,5 +1,32 @@
 # Release notes
 
+## Release 1.11.0
+
+Released 2026-12-28.
+
+### Layouts
+
+- **How the tracks of a location are joined** (`Layout.TrackPlans`, `TrackPlan`): the points, the track between them, which
+  ways a train can run where tracks meet, slips included, and which track leaves towards which neighbour.
+  `plan.IsReachable(trackId, neighbourId)` tells whether a train can run between a station track and a line without turning
+  back, `PathBetween` the way there, and `IsThrough` whether it can run through on a track. It is null where the drawing
+  doesn't tell. Written as `trackPlans` in plan files; no new schema version, and older readers keep it unread.
+- `LayoutUpdate` takes the track plans of a newer revision, with the ids of the current layout.
+
+### Drawings
+
+- `content.ToLayout()` makes the track plans from the drawn tracks, for each location that is one module. Layout drawing files are
+  unchanged: the track plans are worked out when a file is read.
+- **Stretches are measured also where modules have no main path**: along the drawn tracks, from halfway through each location. Before,
+  a stretch to a station drawn without a main path had no distance.
+
+### Timetables
+
+- `TopologyPlace.TrackPlan`, and `topology.IsReachable(track, lineTrack)` and `topology.PathBetween(track, lineTrack)` between a station
+  track and a track of a line.
+- **Track that leads to station tracks is a section** (`TrackLeadSection`), which can be reserved for a train. **Breaking** for code that
+  switches over every kind of `TrackSection`: there is one more.
+
 ## Release 1.10.0
 
 Released 2026-12-28.
