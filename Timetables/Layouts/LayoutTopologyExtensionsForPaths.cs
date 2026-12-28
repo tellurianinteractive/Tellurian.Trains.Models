@@ -9,17 +9,18 @@ public static class LayoutTopologyExtensionsForPaths
     extension(LayoutTopology topology)
     {
         /// <summary>
-        /// The <see cref="TrackPlanSegment.Id"/>s a train runs over between a station track and a track of a line, in order
-        /// from the station track; <see langword="null"/> when there is no way, or it isn't known.
+        /// The track a train runs over between a station track and a track of a line, in order from the station track;
+        /// <see langword="null"/> when there is no way, or it isn't known.
         /// </summary>
         /// <param name="track">The station track.</param>
         /// <param name="lineTrack">The track of a line that the place is at one end of.</param>
-        public IReadOnlyList<int>? PathBetween(StationTrackSection track, LineTrackSection lineTrack)
+        public IReadOnlyList<TrackLeadSection>? PathBetween(StationTrackSection track, LineTrackSection lineTrack)
         {
             ArgumentNullException.ThrowIfNull(track);
             ArgumentNullException.ThrowIfNull(lineTrack);
             return topology.ExitOf(track, lineTrack) is var (plan, neighbourId, trackFromLeft)
-                ? plan.PathBetween(track.StationTrackId, neighbourId, trackFromLeft)
+                && plan.PathBetween(track.StationTrackId, neighbourId, trackFromLeft) is { } path
+                ? [.. path.Select(segmentId => new TrackLeadSection(track.LocationId, segmentId))]
                 : null;
         }
 
