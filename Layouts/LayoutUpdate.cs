@@ -136,14 +136,6 @@ public static class LayoutUpdate
         layout.TrackPlans = [.. TrackPlansOf(comparison)];
     }
 
-    /// <summary>
-    /// Takes the track plans of <paramref name="source"/>, the layout of the same layout drawing, into
-    /// <paramref name="layout"/>. <see cref="ApplyAutomatic"/> does it too; this is for after a location or track has been
-    /// added, removed or renamed, when more of them match.
-    /// </summary>
-    public static void TakeTrackPlans(Layout layout, Layout source) =>
-        layout.TrackPlans = [.. TrackPlansOf(LayoutComparison.Compare(layout, source))];
-
     /// <summary>The newer layout's track plans of the locations of the current one, with the ids of its locations and tracks.</summary>
     private static IEnumerable<TrackPlan> TrackPlansOf(LayoutComparison comparison)
     {
