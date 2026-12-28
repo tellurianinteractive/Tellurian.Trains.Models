@@ -1,5 +1,16 @@
 # Release notes
 
+## Release 1.10.1
+
+Released 2026-12-28.
+
+### Drawings
+
+- **Who brings a module** (`PlacedModule.ResponsiblePerson`): the name of the person who brings a module to the meeting and
+  is responsible for it there, always a person and not necessarily an owner. `placed.WithResponsiblePerson(name)` gives a
+  changed copy.
+- In layout drawing files it is written as `responsiblePerson` on a placed module, only when known. No new schema version.
+
 ## Release 1.10.0
 
 Released 2026-12-28.
