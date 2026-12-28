@@ -1,9 +1,10 @@
 <Project>
-  <!-- Auto-copy packed packages to the local NuGet feed (C:\NuGets) on developer machines.
+  <!-- Auto-copy packed packages to the local NuGet feed (C:\NuGets, or ~/NuGets on Mac and Linux) on developer machines.
        CI-safe: skipped on CI, only for packable projects, and only when the package actually
        exists (so `dotnet publish` of the app does not fail when libraries pack transitively). -->
   <PropertyGroup>
-    <LocalNuGetFeed>C:\NuGets\</LocalNuGetFeed>
+    <LocalNuGetFeed Condition="'$(LocalNuGetFeed)' == '' AND '$(OS)' == 'Windows_NT'">C:\NuGets\</LocalNuGetFeed>
+    <LocalNuGetFeed Condition="'$(LocalNuGetFeed)' == ''">$(HOME)/NuGets/</LocalNuGetFeed>
     <IsCiBuild Condition="'$(CI)' == 'true' OR '$(GITHUB_ACTIONS)' == 'true' OR '$(TF_BUILD)' == 'true'">true</IsCiBuild>
   </PropertyGroup>
   <Target Name="CopyPackageToLocalFeed" AfterTargets="Pack"
