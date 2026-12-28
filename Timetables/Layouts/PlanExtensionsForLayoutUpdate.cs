@@ -72,6 +72,7 @@ public static class PlanExtensionsForLayoutUpdate
         }
         layout.StretchLines = [.. source.StretchLines.Select(l => l.Copy())];
         layout.Modules = [.. source.Modules.Select(m => m.Copy())];
+        layout.TrackPlans = [.. source.TrackPlans.Select(p => p.Copy())];
         layout.SourceId = source.SourceId;
         layout.SourceRevision = source.SourceRevision;
         layout.Scale = source.Scale;

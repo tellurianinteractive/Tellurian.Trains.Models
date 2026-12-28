@@ -123,6 +123,40 @@ public class LayoutUpdateFromSourceTests
     }
 
     [TestMethod]
+    public void AReloadTakesTheTrackPlansWithTheIdsOfThePlan()
+    {
+        var plan = PlanFactory.CreatePlan(ReadFromFile(WithTracks(LinedLayoutDrawing(), isLinked: false)), "en");
+        var tellby = plan.Layout.OperationLocations.Single(l => l.Signature == "Tby");
+        var ytterby = plan.Layout.OperationLocations.Single(l => l.Signature == "Yb");
+        var track = tellby.Tracks.Single();
+        track.Id = 77;
+        Assert.IsNull(TrackPlanOf(plan, tellby).IsReachable(track.Id, ytterby.Id), "not linked yet");
+
+        plan.UpdateFromSource(ReadFromFile(WithTracks(LinedLayoutDrawing(revision: 2), isLinked: true)));
+
+        Assert.IsTrue(TrackPlanOf(plan, tellby).IsReachable(track.Id, ytterby.Id));
+        var read = PlanFile.Read(PlanFile.Write(plan));
+        Assert.IsTrue(TrackPlanOf(read, tellby).IsReachable(track.Id, ytterby.Id), "kept in the plan file");
+        Assert.IsTrue(read.Timetable.ToLayoutTopology().IsReachable(new(tellby.Id, track.Id, "1"), new(tellby.Id, ytterby.Id, 1)));
+    }
+
+    private static TrackPlan TrackPlanOf(Plan plan, OperationLocation location) => plan.Layout.TrackPlans.Single(p => p.LocationId == location.Id);
+
+    /// <summary>The layout drawing with a track along each station, listed as track 1 and, when linked, drawn as that track.</summary>
+    private static LayoutDrawingContent WithTracks(LayoutDrawingContent drawn, bool isLinked)
+    {
+        foreach (var module in drawn.Modules.Select(m => m.Module).Where(m => m.OperationLocation is not null))
+        {
+            var track = new StationTrack(module.OperationLocation!.Id * 10, "1");
+            module.Tracks.Add(track);
+            module.Drawing.TrackElements.Add(new Tellurian.Trains.Models.Drawings.FlexTrack { Id = 1, StationTrackId = isLinked ? track.Id : null, Path = module.Drawing.MainPath! });
+            module.Drawing.Exits.Add(new() { Label = "L", Direction = ExitSide.Left, Pose = new(new(0, 0), new(180)) });
+            module.Drawing.Exits.Add(new() { Label = "R", Direction = ExitSide.Right, Pose = new(new(2000, 0), new(0)) });
+        }
+        return drawn;
+    }
+
+    [TestMethod]
     public void AReloadTakesTheNewDistanceAndKeepsAnEnteredSpeed()
     {
         var plan = PlanFactory.CreatePlan(ReadFromFile(LinedLayoutDrawing()), "en");

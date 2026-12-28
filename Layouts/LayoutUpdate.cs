@@ -133,6 +133,34 @@ public static class LayoutUpdate
             return copy;
         })];
         layout.StretchLines = [.. source.StretchLines.Select(line => Matched(line, bySource, source))];
+        layout.TrackPlans = [.. TrackPlansOf(comparison)];
+    }
+
+    /// <summary>
+    /// Takes the track plans of <paramref name="source"/>, the layout of the same layout drawing, into
+    /// <paramref name="layout"/>. <see cref="ApplyAutomatic"/> does it too; this is for after a location or track has been
+    /// added, removed or renamed, when more of them match.
+    /// </summary>
+    public static void TakeTrackPlans(Layout layout, Layout source) =>
+        layout.TrackPlans = [.. TrackPlansOf(LayoutComparison.Compare(layout, source))];
+
+    /// <summary>The newer layout's track plans of the locations of the current one, with the ids of its locations and tracks.</summary>
+    private static IEnumerable<TrackPlan> TrackPlansOf(LayoutComparison comparison)
+    {
+        var currentIds = comparison.Matched.ToDictionary(match => match.Value.Id, match => match.Key.Id);
+        foreach (var (location, sourceLocation) in comparison.Matched)
+        {
+            if (comparison.Source.TrackPlans.FirstOrDefault(p => p.LocationId == sourceLocation.Id) is not { } plan) continue;
+            var trackIds = sourceLocation.Tracks
+                .Select(track => (track.Id, Current: location.Tracks.FirstOrDefault(t => string.Equals(t.Designation, track.Designation, StringComparison.OrdinalIgnoreCase))))
+                .Where(track => track.Current is not null)
+                .ToDictionary(track => track.Id, track => track.Current!.Id);
+            var copy = plan.Copy();
+            copy.LocationId = location.Id;
+            copy.Segments = [.. plan.Segments.Select(s => s with { StationTrackId = s.StationTrackId is int id && trackIds.TryGetValue(id, out var current) ? current : null })];
+            copy.Exits = [.. plan.Exits.Select(e => e with { NeighbourId = e.NeighbourId is int id && currentIds.TryGetValue(id, out var current) ? current : null })];
+            yield return copy;
+        }
     }
 
     /// <summary>

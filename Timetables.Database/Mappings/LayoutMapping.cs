@@ -32,6 +32,7 @@ internal static class LayoutMapping
                 // JSON in the contract's own form (Layout.JsonSerializerOptions).
                 entity.Property(e => e.Modules).HasContractJson();
                 entity.Property(e => e.StretchLines).HasContractJson();
+                entity.Property(e => e.TrackPlans).HasContractJson();
                 entity.Property(e => e.Scale).HasContractJson();
                 entity.Property(e => e.StandardName).HasMaxLength(100);
 

@@ -92,6 +92,7 @@ public sealed class LayoutDrawingContent
     {
         var block = JsonSerializer.SerializeToNode(Layout, LayoutTypeInfo)!.AsObject();
         block.Remove(ModulesProperty); // the module summaries are the planner's; the block has the modules themselves
+        block.Remove(TrackPlansProperty); // worked out from the drawings whenever the layout is read
         Add(block, "preferredStandard", PreferredStandard);
         Add(block, ModulesProperty, Modules);
         Add(block, "lines", Lines);
@@ -135,6 +136,9 @@ public sealed class LayoutDrawingContent
     }
 
     private const string ModulesProperty = "modules";
+
+    /// <summary>The operating layout's track plans, which a layout drawing file doesn't have.</summary>
+    internal const string TrackPlansProperty = "trackPlans";
     private const string ModuleGroupsProperty = "moduleGroups";
     private const string RailSystemProperty = "railSystem";
     private const string PermitsTwoRailCompatibleModulesProperty = "permitsTwoRailCompatibleModules";

@@ -38,7 +38,16 @@ public sealed class PlanRoundTripTests
     [TestMethod]
     public async Task APlanMadeFromALayoutDrawingKeepsWhatTheLayoutDrawingGaveIt()
     {
+        const int TrackId = 5;
         var plan = PlanFactory.CreatePlan(LayoutDrawingLayout(), "en");
+        plan.Layout.TrackPlans.Add(new()
+        {
+            LocationId = plan.Layout.OperationLocations.Single(l => l.Signature == "Tby").Id,
+            Nodes = [new(1, 0, 0), new(2, 500, 0), new(3, 1000, 20)],
+            Segments = [new(1, 1, 2) { StationTrackId = TrackId, Length = 500 }, new(2, 2, 3) { Length = 500, Y = 10 }],
+            Passages = [new(2, 1, 2)],
+            Exits = [new(3, ExitSide.Right) { NeighbourId = plan.Layout.OperationLocations.Single(l => l.Signature == "Yb").Id }],
+        });
         var staffed = plan.Layout.OperationLocations.Single(l => l.Signature == "Yb");
         plan.Timetable.EnsurePlanningOf(staffed).StaffPosts.Add(new StaffPost { Roles = StaffRoles.Dispatcher | StaffRoles.Shuntman, ExtensionData = new() { ["shift"] = JsonElementOf("\"night\"") } });
         plan.Timetable.Settings.TimeAndSpeed.StationTimings.ExtensionData = new() { ["futureTiming"] = JsonElementOf("5") };
@@ -56,6 +65,7 @@ public sealed class PlanRoundTripTests
         Assert.AreEqual("H0", layout.Scale?.ShortName);
         Assert.AreEqual(9.5, layout.TrackStretches.First().MeasuredDistance);
         Assert.AreEqual(70, layout.TrackStretches.First().MeasuredSpeed);
+        Assert.IsTrue(layout.TrackPlans.Single().IsReachable(TrackId, ytterby.Id));
         Assert.IsTrue(layout.StretchLines.Single().Legs.Single().Joins(tellby.Id, ytterby.Id));
         Assert.AreSame(ytterby, tellby.LockKey?.HeldAt, "a lock key is held at the layout's own station");
         Assert.AreEqual("4711", tellby.ExternalReferences?["registry"].GetString());

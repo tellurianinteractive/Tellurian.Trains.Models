@@ -66,6 +66,7 @@ public static partial class DeletionRules
             plan.Timetable.ForgetTopologyPositionOf(location);
             plan.Timetable.ForgetPlanningOf(location);
             layout.RemoveFromStretchLines(location);
+            layout.TrackPlans = [.. layout.TrackPlans.Where(p => p.LocationId != location.Id)];
             layout.OperationLocations.Remove(location);
             if (preview.RegeneratesDispatchStretches) plan.Timetable.DispatchStretches = plan.Timetable.CreateDispatchStretches();
             return new DeletionResult.Success(location);

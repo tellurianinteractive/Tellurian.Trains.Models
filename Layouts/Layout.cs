@@ -17,6 +17,7 @@ public sealed class Layout : LayoutPart, IEquatable<Layout>
         TrackStretches = [];
         StretchLines = [];
         Modules = [];
+        TrackPlans = [];
     }
 
     /// <summary>The identity of the layout.</summary>
@@ -60,6 +61,12 @@ public sealed class Layout : LayoutPart, IEquatable<Layout>
     /// a layout entered from scratch.
     /// </summary>
     public ICollection<LayoutModule> Modules { get; set; }
+
+    /// <summary>
+    /// How the tracks of each location are joined, for the locations whose tracks are drawn in the layout drawing the
+    /// layout was made in; empty for a layout entered from scratch.
+    /// </summary>
+    public ICollection<TrackPlan> TrackPlans { get; set; }
 
     /// <inheritdoc/>
     public bool Equals(Layout? other) => other is not null && Id == other.Id;

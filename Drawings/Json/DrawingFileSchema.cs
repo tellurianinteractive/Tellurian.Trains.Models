@@ -98,6 +98,10 @@ public static class DrawingFileSchema
     {
         var layout = SharedLayout.JsonSerializerOptions.GetTypeInfo(typeof(SharedLayout)).GetJsonSchemaAsNode(exporterOptions);
         definitions[DefinitionName(typeof(LayoutDrawing))]["properties"]!["layout"] = NonNullable(layout);
+        // What only the operating layout has: a layout drawing file has the drawings it is worked out from.
+        definitions[DefinitionName(typeof(SharedLayout))]["properties"]!.AsObject().Remove(LayoutDrawingContent.TrackPlansProperty);
+        foreach (var type in new[] { typeof(TrackPlan), typeof(TrackPlanNode), typeof(TrackPlanSegment), typeof(TrackPassage), typeof(TrackPlanExit) })
+            definitions.Remove(DefinitionName(type));
     }
 
     private static JsonNode Transform(JsonSchemaExporterContext context, JsonNode schema)

@@ -14,7 +14,7 @@ public static class TimetableExtensionsForTopology
             var diagram = TopologyDiagram.Build(timetable);
             var locations = diagram.Sections.Count == 0 ? [] : timetable.LocationsById;
             return new LayoutTopology(
-                [.. diagram.Nodes.Select(node => locations[node.LocationId].ToTopologyPlace(node))],
+                [.. diagram.Nodes.Select(node => locations[node.LocationId].ToTopologyPlace(node) with { TrackPlan = timetable.Layout.TrackPlans.FirstOrDefault(plan => plan.LocationId == node.LocationId) })],
                 [.. diagram.Sections.Select(section => section.ToTopologyLine(
                     timetable.TrafficSideBetween(locations[section.FromLocationId], locations[section.ToLocationId])))]);
         }

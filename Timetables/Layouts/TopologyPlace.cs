@@ -19,4 +19,10 @@ public sealed record TopologyPlace(
 {
     /// <summary>The side of the place where its signature is clearest of the lines, when it is drawn as a point.</summary>
     public TopologyLabelSide LabelSide { get; init; }
+
+    /// <summary>
+    /// How the tracks are joined, when the location's drawing is known; <see langword="null"/> when any track is taken
+    /// to lead to any line.
+    /// </summary>
+    public TrackPlan? TrackPlan { get; init; }
 }

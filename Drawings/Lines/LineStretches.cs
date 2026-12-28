@@ -14,13 +14,14 @@ public static class LineStretches
         /// The operating layout the planner takes from the drawn one (<c>ModelSurfaceAnalysis.md</c> 3.3): a copy of
         /// <see cref="LayoutDrawingContent.Layout"/> with its track stretches worked out from the lines when there are any
         /// (<see cref="UpdateTrackStretchesFromLines"/>), the order of the locations along each line, the modules without
-        /// their drawings, and the scale and name of the preferred standard. The drawn layout is not changed.
+        /// their drawings, how the tracks of each location are joined (<see cref="Layout.TrackPlans"/>), and the scale and name of the preferred standard. The drawn layout is not changed.
         /// </summary>
         public Layout ToLayout()
         {
             var copy = drawn.Copy();
-            if (copy.Lines.Count > 0) copy.UpdateTrackStretchesFromLines();
+            var stretches = copy.Lines.Count > 0 ? copy.UpdateTrackStretchesFromLines().Stretches : [];
             var layout = copy.Layout;
+            layout.TrackPlans = [.. TrackPlanBuilder.TrackPlansOf(copy, stretches)];
             layout.Modules = [.. copy.Modules.Select(Summary)];
             layout.Scale = copy.PreferredStandard?.Scale;
             layout.StandardName = copy.PreferredStandard?.ShortName;
