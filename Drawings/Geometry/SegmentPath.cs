@@ -8,6 +8,10 @@ namespace Tellurian.Trains.Models.Drawings.Geometry;
 /// <remarks>
 /// Lines without length (<see cref="Segment.HasLength"/>) are among the <see cref="Segments"/>, but have no direction, so
 /// they are passed over wherever the direction of travel matters.
+/// <para>
+/// Segments meet within <see cref="Tolerance.Written"/>, since the path may have been read from a file: an arc worked out
+/// from rounded numbers doesn't end exactly where the next segment starts, or where a closed path starts.
+/// </para>
 /// </remarks>
 public sealed class SegmentPath
 {
@@ -22,10 +26,10 @@ public sealed class SegmentPath
         if (Segments.Count == 0) throw new ArgumentException("A path must have at least one segment.", nameof(segments));
         for (var i = 1; i < Segments.Count; i++)
         {
-            if (!Segments[i - 1].End.IsCloseTo(Segments[i].Start, Tolerance.Length))
+            if (!Segments[i - 1].End.IsCloseTo(Segments[i].Start, Tolerance.Written))
                 throw new ArgumentException($"Segment {i} doesn't start where segment {i - 1} ends.", nameof(segments));
         }
-        if (isClosed && !End.IsCloseTo(Start, Tolerance.Length))
+        if (isClosed && !End.IsCloseTo(Start, Tolerance.Written))
             throw new ArgumentException("A closed path must end where it starts.", nameof(isClosed));
         IsClosed = isClosed;
         _directed = [.. Segments.Where(s => s.HasLength)];

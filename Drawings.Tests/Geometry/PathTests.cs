@@ -32,6 +32,26 @@ public sealed class PathTests
         Assert.ThrowsExactly<ArgumentException>(() => new SegmentPath([new LineSegment(new(0, 0), new(1, 0)), new LineSegment(new(2, 0), new(3, 0))]));
 
     [TestMethod]
+    [DataRow(0.0001, true)]
+    [DataRow(0.02, false)]
+    public void SegmentsMeetWithinWhatWritingAFileRounds(double gap, bool isAccepted)
+    {
+        Segment[] segments = [new LineSegment(new(0, 0), new(100, 0)), new LineSegment(new(100, gap), new(0, 100))];
+        Segment[] closing = [new LineSegment(new(0, 0), new(100, 0)), new LineSegment(new(100, 0), new(0, 100)), new LineSegment(new(0, 100), new(0, gap))];
+
+        if (isAccepted)
+        {
+            Assert.HasCount(2, new SegmentPath(segments).Segments);
+            Assert.IsTrue(new SegmentPath(closing, isClosed: true).IsClosed);
+        }
+        else
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => new SegmentPath(segments));
+            Assert.ThrowsExactly<ArgumentException>(() => new SegmentPath(closing, isClosed: true));
+        }
+    }
+
+    [TestMethod]
     public void OpenPathCanNotBeClosed() =>
         Assert.ThrowsExactly<ArgumentException>(() => new SegmentPath(StraightThenCurve().Segments, isClosed: true));
 

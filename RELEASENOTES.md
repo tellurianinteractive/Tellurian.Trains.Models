@@ -1,5 +1,16 @@
 # Release notes
 
+## Release 1.11.1
+
+Released 2026-12-30.
+
+### Drawings
+
+- **A curved module can be opened again after its sections were cut anew.** Its outline then ends with an arc, which doesn't end
+  exactly where the outline starts when it is worked out from the rounded numbers of a file, and `ModuleView` failed with "A closed
+  path must end where it starts". The segments of a `SegmentPath` now meet within `Tolerance.Written` (0.01 mm). Files already
+  saved open without changes.
+
 ## Release 1.11.0
 
 Released 2026-12-28.
