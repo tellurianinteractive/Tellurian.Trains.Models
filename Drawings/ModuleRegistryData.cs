@@ -97,6 +97,11 @@ public sealed record ModuleRegistryData
     /// <summary>The module's measures: radius, angle, straight, length, width, sections. From the drawing.</summary>
     public ModuleMeasures? Measures { get; init; }
 
+    /// <summary>
+    /// The dimensions the Registry keeps, and whether they describe the module; null without a drawing. From the drawing.
+    /// </summary>
+    public ModuleRegistryDimensions? Dimensions { get; init; }
+
     /// <summary>The module's exits. From the drawing.</summary>
     public IReadOnlyList<ModuleRegistryExit> Exits { get; init; } = [];
 
@@ -142,6 +147,7 @@ public sealed record ModuleRegistryData
             IsTurntable = module.IsTurntable,
             IsSignalModule = module.IsSignalModule,
             Measures = module.HasDrawing ? ModuleMeasurement.Derive(drawing, Lookup) : null,
+            Dimensions = module.HasDrawing ? ModuleRegistryDimensions.From(drawing, Lookup) : null,
             Exits = [.. drawing.Exits.Select(exit => new ModuleRegistryExit(exit.Label, exit.EndProfile?.Id, exit.EndProfile?.Name, exit.Direction))],
             Location = module.OperationLocation is { } location ? ModuleRegistryLocation.From(location) : null,
         };

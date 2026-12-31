@@ -1,5 +1,20 @@
 # Release notes
 
+## Release 1.12.0
+
+Released 2026-12-31.
+
+### Drawings
+
+- **The dimensions the Module Registry keeps, and whether they describe the module** (`ModuleRegistryData.Dimensions`,
+  `ModuleRegistryDimensions`): only a straight, a curve of one radius turning one way, or both, with at most two end plates, is
+  *Regular* and has a straight, radius, angle and width. Other shapes are *Irregular*, and *Unknown* when the drawing doesn't tell;
+  they have only a length.
+- **The main path of a drawing without one** (`ModuleMainPath`), where its two end plates show it: a straight, a single curve, or
+  both when the drawn tracks follow them.
+- `ModuleMeasurement.Derive`, and so `ModuleRegistryData.From`, no longer throws when a side doesn't meet its end plate: only the
+  width is left out.
+
 ## Release 1.11.1
 
 Released 2026-12-30.

@@ -8,7 +8,6 @@ public static class ModuleMeasurement
     private const double PerMille = 1000;
 
     /// <exception cref="KeyNotFoundException">An exit's end profile isn't available.</exception>
-    /// <exception cref="InvalidOperationException">The sides don't meet the end plates.</exception>
     public static ModuleMeasures Derive(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
         ArgumentNullException.ThrowIfNull(drawing);
@@ -26,7 +25,7 @@ public static class ModuleMeasurement
             Straight = main is null ? null : lines.Sum(l => l.Length),
             Angle = main is null ? null : arcs.Sum(a => Math.Abs(a.SweepDegrees)),
             Radius = arcs.Count > 0 && arcs.All(a => Math.Abs(a.Radius - arcs[0].Radius) < Tolerance.Length) ? arcs[0].Radius : null,
-            Width = main is null ? null : Width(main, ModuleGeometry.Outline(drawing, endProfiles)),
+            Width = main is null ? null : Width(main, drawing, endProfiles),
             TrackLength = drawing.TrackElements.Sum(t => t.TrackLength),
             NumberOfSections = drawing.Sections.Count,
             RampHeightDifference = heightDifference,
@@ -34,12 +33,27 @@ public static class ModuleMeasurement
         };
     }
 
-    /// <summary>The vertices of a tessellated outline lie on its arcs, so the width is exact for sides concentric with the main path.</summary>
-    private static double? Width(SegmentPath main, SegmentPath? outline)
+    /// <summary>
+    /// The widest part of the module across its main path; null when it has no outline, also when its sides don't meet its end plates.
+    /// The vertices of a tessellated outline lie on its arcs, so the width is exact for sides concentric with the main path.
+    /// </summary>
+    internal static double? Width(SegmentPath main, ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
     {
-        if (outline is null) return null;
+        if (OutlineOf(drawing, endProfiles) is not { } outline) return null;
         var offsets = outline.Tessellate().Points.Select(p => main.Project(p).Offset).ToList();
         return offsets.Max() - offsets.Min();
+    }
+
+    private static SegmentPath? OutlineOf(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
+    {
+        try
+        {
+            return ModuleGeometry.Outline(drawing, endProfiles);
+        }
+        catch (InvalidOperationException)
+        {
+            return null; // A side doesn't meet its end plate, which Module Draw allows.
+        }
     }
 
     private static (double? HeightDifference, double? Gradient) Ramp(IReadOnlyList<ModuleExit> exits, SegmentPath? main)

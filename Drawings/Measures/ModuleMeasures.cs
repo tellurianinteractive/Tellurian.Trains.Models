@@ -23,7 +23,7 @@ public sealed record ModuleMeasures : ExtensibleRecord
     /// <summary>The total angle the main path's curves turn, regardless of direction.</summary>
     public double? Angle { get; init; }
 
-    /// <summary>The widest part of the module: the outline's maximum extent perpendicular to the main path; null without one.</summary>
+    /// <summary>The widest part of the module: the outline's maximum extent perpendicular to the main path; null without one, or when the sides don't meet the end plates.</summary>
     public double? Width { get; init; }
 
     /// <summary>The sum of the lengths of all track routes.</summary>
