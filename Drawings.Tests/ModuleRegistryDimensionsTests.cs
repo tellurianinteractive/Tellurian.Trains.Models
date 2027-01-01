@@ -95,6 +95,45 @@ public sealed class ModuleRegistryDimensionsTests
         Assert.IsNull(dimensions.Width);
     }
 
+    /// <summary>A junction without a main path: a straight track from plate 1 to 2, and a branch from it to plate 3, farther away.</summary>
+    private static ModuleDrawing Junction(bool isBranchJoined = true) => new()
+    {
+        EndPlates =
+        [
+            new() { Id = 1, Pose = new(Point.Origin, Angle.Half), Width = 100 },
+            new() { Id = 2, Pose = new(new(1000, 0), Angle.Zero), Width = 100 },
+            new() { Id = 3, Pose = new(new(1400, 300), Angle.Zero), Width = 100 },
+        ],
+        TrackElements =
+        [
+            new FlexTrack { Id = 1, Path = PathDrawing.Polyline([new(0, 0), new(1000, 0)]) },
+            new FlexTrack { Id = 2, Path = PathDrawing.Polyline([new(isBranchJoined ? 200 : 300, isBranchJoined ? 0 : 100), new(1000, 300), new(1400, 300)]) },
+        ],
+    };
+
+    [TestMethod]
+    public void AModuleWithMoreThanTwoEndPlatesHasTheLengthOfItsLongestWayAlongTheTracks()
+    {
+        var dimensions = Of(Junction());
+
+        Assert.AreEqual(ModuleShape.Irregular, dimensions.Shape);
+        Assert.AreEqual(200 + Math.Sqrt(800 * 800 + 300 * 300) + 400, dimensions.Length!.Value, Precision);
+        Assert.AreEqual(1000, Of(Junction(isBranchJoined: false)).Length!.Value, Precision, "No tracks join the third end plate.");
+    }
+
+    [TestMethod]
+    public void WithoutTracksBetweenEndPlatesThereIsNoLength()
+    {
+        var drawing = Junction();
+        drawing.TrackElements = [new FlexTrack { Id = 1, Path = PathDrawing.Polyline([new(0, 0), new(600, 0)]) }];
+        Assert.IsNull(Of(drawing).Length);
+
+        drawing.EndPlates = [drawing.EndPlates[0]];
+        Assert.AreEqual(600, Of(drawing).Length!.Value, Precision, "With one end plate, to the end of the track.");
+        drawing.TrackElements = [];
+        Assert.IsNull(Of(drawing).Length);
+    }
+
     [TestMethod]
     public void SeveralEndProfilesOnTwoEndPlatesAreDescribed()
     {

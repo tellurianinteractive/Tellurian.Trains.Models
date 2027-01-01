@@ -25,6 +25,25 @@ public static class ModuleTrackPath
     }
 
     /// <summary>
+    /// The length, mm, of the longest way through the module along its drawn tracks: of the shortest routes between each two of its
+    /// end plates, the longest one. With one end plate, as at a terminus, it is to the track end farthest away. Null when no tracks join
+    /// two end plates.
+    /// </summary>
+    public static double? LongestLength(ModuleDrawing drawing, Func<Guid, EndProfile?> endProfiles)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        ArgumentNullException.ThrowIfNull(endProfiles);
+        if (drawing.TrackElements.Count == 0) return null;
+        var graph = new ModuleTrackGraph(drawing);
+        var ends = ModuleGeometry.AvailablePlates(drawing, endProfiles)
+            .Select(p => ModuleRouteEnd.Plate(new ModuleEndPlate { Pose = p.Pose, Width = p.Width }))
+            .ToList();
+        return ends.Count == 1
+            ? graph.FarthestFrom(ends[0])
+            : ends.SelectMany((from, i) => ends.Skip(i + 1).Select(to => graph.Route(from, to)?.Length)).Max();
+    }
+
+    /// <summary>
     /// The length, mm, along the tracks from the end plate of the exit at <paramref name="place"/>: the shortest route to
     /// another end plate, or, where no other can be reached, as at a terminus, to the track end farthest away. Null when
     /// the exit isn't on a drawn end plate or no track starts there.

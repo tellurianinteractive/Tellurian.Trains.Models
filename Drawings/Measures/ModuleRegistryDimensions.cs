@@ -26,7 +26,10 @@ public sealed record ModuleRegistryDimensions
     /// <summary>Whether the dimensions describe the module.</summary>
     public required ModuleShape Shape { get; init; }
 
-    /// <summary>The length of the main path, or else along the drawn tracks; null when the drawing has neither.</summary>
+    /// <summary>
+    /// The length of the main path, or else of the longest way along the drawn tracks (<see cref="ModuleTrackPath.LongestLength"/>);
+    /// null when the drawing has neither.
+    /// </summary>
     public double? Length { get; init; }
 
     /// <summary>The length of the straight part, 0 for only a curve.</summary>
@@ -50,7 +53,7 @@ public sealed record ModuleRegistryDimensions
         ArgumentNullException.ThrowIfNull(drawing);
         ArgumentNullException.ThrowIfNull(endProfiles);
         var plates = ModuleMainPath.PlatePoses(drawing).Count;
-        var length = drawing.MainPath?.ToPath().Length ?? ModuleTrackPath.AlongTracks(drawing)?.Length;
+        var length = drawing.MainPath?.ToPath().Length ?? ModuleTrackPath.LongestLength(drawing, endProfiles);
         if (plates > MaxEndPlates) return new() { Shape = ModuleShape.Irregular, Length = length };
         if (ModuleMainPath.Of(drawing) is not { } main) return new() { Shape = plates == 1 ? ModuleShape.Irregular : ModuleShape.Unknown, Length = length };
         if (!IsStraightAndCurve(main)) return new() { Shape = ModuleShape.Irregular, Length = main.Length };

@@ -1,5 +1,15 @@
 # Release notes
 
+## Release 1.12.1
+
+Released 2027-01-01.
+
+### Drawings
+
+- **The length of a module with more than two end plates and no main path** (`ModuleRegistryDimensions.Length`) is that of the longest
+  way along its drawn tracks between two end plates, and with one end plate to the farthest track end
+  (`ModuleTrackPath.LongestLength`). Before, it had none.
+
 ## Release 1.12.0
 
 Released 2026-12-31.
